@@ -27,9 +27,17 @@ documents, out of 6,177 cells in those tables; median 4% of an affected table,
 them, mostly narrow 2-column tables. Identical on CPU and GPU.
 **Resolution:** accepted for now: small against ~18,000 pages and 39,649 chunks.
 Re-opened if the question set misses an answer that sits in a table. The mode is
-already `accurate`; the lever left is `do_cell_matching=False` (no matching of the
-PDF's cells to the predicted grid), to be measured on the affected manuals first —
-it changes every table, and applying it re-parses the corpus.
+already `accurate`. `do_cell_matching=False` was measured on 2026-12-06 and
+**rejected**. 27 of the 29 affected manuals were re-parsed with it and compared
+with the stored chunks by word coverage: the words of each PDF's own text layer
+that are in none of its chunks. That is a relative measure, since Docling drops
+page furniture on purpose.
+- Words missing went up on every one of the 27, +23% overall (210,342 → 258,038).
+- In four manuals the chunks grew by up to 68% (`multi_structure_manager.pdf`,
+  546k → 914k characters): repeated text, not recovered text.
+- Parsing was up to 3x slower (`working_with_3d_models.pdf` 999 s against 314 s).
+
+Matching on loses less than it saves.
 
 ### 3. GPU parse: ~10x the CPU, same chunks; memory follows content
 2026-10-27/28, `runtime-gpu` on a T4 (torch 2.14.0+cu130, `parse.device: cuda`):
