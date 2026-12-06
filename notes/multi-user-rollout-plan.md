@@ -676,8 +676,13 @@ health-check target; `/mcp` stays streamable HTTP with a bearer header.
    identical top-3 on 30, max score shift 0.004. No question changes verdict, so no
    label decides it and the full human label check is dropped (labels are only read
    where two runs disagree). By the rule "fp32 only if it wins questions" **DECIDED
-   2026-12-06: fp16 stays** (no re-embed; the fp32 copy is deleted). **Next:** the Mac mini's `teamcenter_14_2`
-   (CPU INT8) on the same set. The post-deploy canary (`tools/canary/`) passed its first
+   2026-12-06: fp16 stays** (no re-embed; the fp32 copy is deleted). The Mac mini's `teamcenter_14_2` (CPU INT8,
+   its own ingest, doc ids without the subject prefix: `--doc-prefix teamcenter-14.2/=`;
+   `notes/gate2/retrieval-14.2-macmini-int8.json`): 26/29, MRR 0.83, 8.3 s/search, the
+   same three misses and the same control answering. It ranks two answers second that
+   EC2 ranks first, and in both its first result also answers: tc142-022 the identical
+   AM_ACL table in utilities_reference (label widened), tc142-002 a teamcenter_basics
+   chunk on viewing progress as a non-participant (label left to the user). The post-deploy canary (`tools/canary/`) passed its first
    run on EC2 (7/7 at rank 1, controls abstain, 33 s ingest).
 4. **Gate 2** (§5): embed determinism, reranker A/B, first-stage sanity, cost refresh
    off the pilot library.

@@ -252,6 +252,7 @@ questions:
     status: draft
     expect:
       - {doc: "teamcenter-14.2/site_consolidation.pdf", contains: "AM_ACL"}
+      - {doc: "teamcenter-14.2/utilities_reference.pdf", contains: "AM_ACL"}
     evidence: "AccessManager, Selection by = Access Control List. AccessManager, Class name = AM_ACL."
 
   - id: tc142-023
