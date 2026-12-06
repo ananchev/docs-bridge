@@ -11,7 +11,14 @@ and upserts to a target collection using the SAME point ids/payload. So:
     comparable by chunk_id.
 
     python tools/reembed_to_collection.py --config /config/config.yaml \
-        --source aig --target aig_onnx --model-dir /data/cache/bge-m3-onnx --int8 --fresh
+        --source aig --target aig_onnx --model-dir /data/cache/bge-m3-onnx \
+        --device cpu --precision int8 --fresh
+
+or, on EC2, through an embedder service (embed_service.py) -- e.g. a second one
+started at another precision next to the live one:
+
+    python tools/eval/reembed_to_collection.py --source teamcenter-14.2 \
+        --target teamcenter_14_2_fp32 --embed-url http://embedder-fp32:8090 --fresh
 """
 
 from __future__ import annotations
@@ -20,6 +27,7 @@ import argparse
 import time
 
 from docs_bridge import config, qdrant_io
+from docs_bridge.embed import ServiceEmbedder
 from docs_bridge.embed_onnx import OnnxEmbedder
 from docs_bridge.models import Chunk
 
@@ -38,14 +46,21 @@ def main() -> int:
     ap.add_argument("--config", default="/config/config.yaml")
     ap.add_argument("--source", required=True, help="source subject name (e.g. aig)")
     ap.add_argument("--target", required=True, help="target collection (e.g. aig_onnx)")
-    ap.add_argument("--model-dir", required=True)
-    ap.add_argument("--device", required=True, choices=["cpu", "cuda"])
-    ap.add_argument("--precision", required=True, choices=["int8", "fp16", "fp32"])
+    ap.add_argument("--embed-url", help="an embedder service; else --model-dir, "
+                    "--device and --precision for OnnxEmbedder in-process")
+    ap.add_argument("--model-dir")
+    ap.add_argument("--device", choices=["cpu", "cuda"])
+    ap.add_argument("--precision", choices=["int8", "fp16", "fp32"])
     ap.add_argument("--batch", type=int, default=64)
     ap.add_argument("--fresh", action="store_true", help="drop target first")
     ap.add_argument("--limit", type=int, default=0,
                     help="stop after ~N chunks (speed probe); 0 = whole collection")
     args = ap.parse_args()
+    local = (args.model_dir, args.device, args.precision)
+    if args.embed_url and any(local):
+        ap.error("--embed-url excludes --model-dir/--device/--precision")
+    if not args.embed_url and not all(local):
+        ap.error("give --embed-url, or all of --model-dir, --device and --precision")
 
     cfg = config.load(args.config)
     src = cfg.subject(args.source).collection
@@ -56,9 +71,13 @@ def main() -> int:
         client.delete_collection(args.target)
     qdrant_io.ensure_collection(client, cfg, args.target)  # same dim/quant as the app
 
-    emb = OnnxEmbedder(args.model_dir, device=args.device, precision=args.precision)
-    print(f"re-embedding {src} -> {args.target} ({args.precision} on {args.device}, "
-          f"batch={args.batch})")
+    if args.embed_url:
+        emb = ServiceEmbedder(args.embed_url)
+        how = f"service {args.embed_url}: {emb.fingerprint}"
+    else:
+        emb = OnnxEmbedder(args.model_dir, device=args.device, precision=args.precision)
+        how = f"{args.precision} on {args.device}"
+    print(f"re-embedding {src} -> {args.target} ({how}, batch={args.batch})")
 
     done = 0
     t0 = time.time()
