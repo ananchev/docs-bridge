@@ -647,6 +647,19 @@ health-check target; `/mcp` stays streamable HTTP with a bearer header.
    reached over an SSM port forward. Operator pipelines in bnl-docs-bridge:
    `MODULE=subject` (documents from the transfer bucket), `MODULE=ingest`
    (start/stop/status with per-subject progress), `MODULE=librechat`.
+
+   **Worker on the GPU DONE 2026-10-27** (`runtime-gpu`, torch cu130; `parse.device`
+   required): ~10x the CPU parse with identical chunks; memory cap 10g after a 7g
+   OOM kill (`images/ingest-worker/FINDINGS.md` 3).
+
+   **Test collection `teamcenter_14_2` DONE 2026-10-28:** 78 PDFs, ~18,000 pages,
+   **39,649 chunks — the Mac mini's count exactly**; fp16 embedder stamp;
+   `verify-corpus.py` clean (checked 2026-12-06). Final run 66 min: parse ~0.18 s/page
+   on the T4, embed 22 ms/chunk incl. the Qdrant upsert, 2.2 chunks/page (§5.4's
+   numbers for this hardware). Docling dropped 299 table cells in 29 PDFs — accepted
+   for now (`images/ingest-worker/FINDINGS.md` 2). Daily snapshots of the data volume
+   run, also with the host stopped. **Next: the 14.2 question set** — fp16 vs fp32
+   embedder, against the Mac mini's CPU INT8 results.
 4. **Gate 2** (§5): embed determinism, reranker A/B, first-stage sanity, cost refresh
    off the pilot library.
 5. **Gate 3** (§6): the concurrency changes, the liveness test, pool statelessness;

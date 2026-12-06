@@ -14,3 +14,28 @@ every `FROM` before it prunes the stages the target does not need.
 `localhost/runtime-cpu-needs-build-arg-models-image:unset`. `runtime-service` never
 resolves it; `runtime-cpu` without the arg fails pulling it, and the name says why.
 It is not a default model: no build can produce an image from it.
+
+### 2. Docling drops some table cells, and their text is in no chunk
+Teamcenter 14.2 on EC2, 2026-10-28 (docling-ibm-models 4.0.3, TableFormer's default
+mode, `do_cell_matching` on): `MatchingPostProcessor: N of M pdf cells matched neither
+a row nor a column band of the RxC grid and were dropped from the table`. The
+library's own comment calls it "a real content loss": the cell's text is in no
+table cell, and the layout cluster that claimed it is not emitted as text either.
+Measured over the 78 PDFs: 299 PDF text cells dropped from 61 tables in 29
+documents, out of 6,177 cells in those tables; median 4% of an affected table,
+3 tables at half or more; one manual, `working_with_3d_models.pdf`, holds 124 of
+them, mostly narrow 2-column tables. Identical on CPU and GPU.
+**Resolution:** accepted for now: small against ~18,000 pages and 39,649 chunks.
+Re-opened if the question set misses an answer that sits in a table. The levers
+are TableFormer's mode (`accurate`) and `do_cell_matching=False`, which keeps
+the model's own cell text instead of matching PDF cells; each re-parses the corpus.
+
+### 3. GPU parse: ~10x the CPU, same chunks; memory follows content
+2026-10-27/28, `runtime-gpu` on a T4 (torch 2.14.0+cu130, `parse.device: cuda`):
+`access_manager.pdf` 375.7 s on 4 vCPUs → 36.6 s, with identical chunks (769,
+203,590 characters); the full 14.2 parse pass ~17,000 pages in 52 min (~0.18 s/page);
+GPU memory peak ≤ 1.4 GB. Host memory does not move to the GPU: Docling holds a
+whole document while parsing it, and the largest manuals peak at 6.3-7.8 GiB RSS by
+content, not by page count (945 pages: 7.83 GiB; 1,319 pages: 6.29 GiB).
+**Resolution:** the operator sizes the worker's memory cap above the corpus's
+largest peak (bnl-docs-bridge: 10g on the 15 GiB host, after 7g OOM-killed one).
