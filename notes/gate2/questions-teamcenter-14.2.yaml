@@ -39,6 +39,7 @@ questions:
     expect:
       - {doc: "teamcenter-14.2/workflow_viewer.pdf", contains: "even if you are not a participating member"}
       - {doc: "teamcenter-14.2/teamcenter_basics.pdf", contains: "even if you are not a participating member"}
+      - {doc: "teamcenter-14.2/teamcenter_basics.pdf", contains: "in which you are not a participant"}
     evidence: "Workflow Viewer allows you to view the progress of a workflow process, even if you are not a participating member of that particular workflow process."
 
   - id: tc142-003

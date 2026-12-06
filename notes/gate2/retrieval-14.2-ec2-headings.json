@@ -1,0 +1,2115 @@
+{
+  "label": "ec2-headings",
+  "subject": "teamcenter-14.2",
+  "k": 6,
+  "versions": {
+    "onnxruntime-gpu": "1.30.0",
+    "tokenizers": "0.23.2",
+    "numpy": "2.4.6"
+  },
+  "embed": {
+    "mode": "service",
+    "device": null,
+    "precision": null
+  },
+  "doc_prefix": null,
+  "rerank": {
+    "top_n": 40,
+    "multi_top_n": 60,
+    "device": "cuda",
+    "precision": "fp16",
+    "bucket": 8
+  },
+  "summary": {
+    "questions": 29,
+    "controls": 3,
+    "hit_at_k": 0.9655172413793104,
+    "mrr": 0.9080459770114943,
+    "controls_abstaining": 2,
+    "draft_labels": 32,
+    "median_seconds": 0.5629752864999773,
+    "k": 6
+  },
+  "questions": [
+    {
+      "id": "tc142-001",
+      "question": "How do I export a BOM to a Briefcase file without Teamcenter Integration Framework?",
+      "kind": "procedure",
+      "status": "draft",
+      "seconds": 0.5926677059999292,
+      "first_hit_rank": 1,
+      "max_score": 8.46875,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/data_exchange.pdf:191",
+          "doc_id": "teamcenter-14.2/data_exchange.pdf",
+          "section": "Exporting a bill of materials to a Briefcase file",
+          "score": 8.46875,
+          "hit": true,
+          "snippet": "Exporting a bill of materials to a Briefcase file\nUse the following steps to export a configured bill of materials (BOM) to an offline site as a Briefcase file "
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/manufacturing_process_planner.pdf:998",
+          "doc_id": "teamcenter-14.2/manufacturing_process_planner.pdf",
+          "section": "Partial-configured collaboration context briefcase export",
+          "score": 4.4296875,
+          "hit": false,
+          "snippet": "Partial-configured collaboration context briefcase export\nPartial-configured briefcase export allows you to export portions of a collaboration context. For exam"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/multi-site_collaboration.pdf:1004",
+          "doc_id": "teamcenter-14.2/multi-site_collaboration.pdf",
+          "section": "Caution:",
+          "score": 4.36328125,
+          "hit": false,
+          "snippet": "Caution:\nIf you are transferring through a hub site, perform this step only at the hub site. Do not check out objects to a site from the originating site.\n- a. "
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/data_exchange.pdf:190",
+          "doc_id": "teamcenter-14.2/data_exchange.pdf",
+          "section": "Repeating a previous export of a specific BOM configuration",
+          "score": 3.16796875,
+          "hit": false,
+          "snippet": "Repeating a previous export of a specific BOM configuration\nYou can repeat the most recent export of a particular export configuration. Doing so helps address s"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/smart_discovery_4gd.pdf:402",
+          "doc_id": "teamcenter-14.2/smart_discovery_4gd.pdf",
+          "section": "Export 4GD data with briefcase",
+          "score": 2.90625,
+          "hit": false,
+          "snippet": "Export 4GD data with briefcase\n1. Select a shared object that you wish to export, and then choose Tools\u2192Export\u2192To Briefcase.\n2. Teamcenter displays the Export t"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/data_exchange.pdf:181",
+          "doc_id": "teamcenter-14.2/data_exchange.pdf",
+          "section": "Exporting a configured bill of materials (BOM)",
+          "score": 2.19140625,
+          "hit": false,
+          "snippet": "Exporting a configured bill of materials (BOM)\nYou can export a configured BOM from My Teamcenter. You can also export a configured BOM from a command line usin"
+        }
+      ]
+    },
+    {
+      "id": "tc142-002",
+      "question": "Can I view a workflow process when I am not a participant in it?",
+      "kind": "fact",
+      "status": "draft",
+      "seconds": 0.46244032399999924,
+      "first_hit_rank": 1,
+      "max_score": 6.91796875,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/teamcenter_basics.pdf:704",
+          "doc_id": "teamcenter-14.2/teamcenter_basics.pdf",
+          "section": "Viewing a workflow process",
+          "score": 6.91796875,
+          "hit": true,
+          "snippet": "Viewing a workflow process\nHow you view workflow task progress depends on whether you are a participant in the workflow.\n- To use Workflow Viewer to view the pr"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/workflow_viewer.pdf:11",
+          "doc_id": "teamcenter-14.2/workflow_viewer.pdf",
+          "section": "Note:",
+          "score": 6.41796875,
+          "hit": true,
+          "snippet": "Note:\nPrivileges granted with the WORKFLOW_adhoc_process preference are required to edit active workflow processes.\n- Perform workflow tasks.\n- Override task ac"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/teamcenter_basics.pdf:710",
+          "doc_id": "teamcenter-14.2/teamcenter_basics.pdf",
+          "section": "What is Workflow Viewer?",
+          "score": 6.0390625,
+          "hit": true,
+          "snippet": "What is Workflow Viewer?\nWorkflow Viewer is an application that provides more functionality than is available in My Teamcenter for workflows. In Workflow Viewer"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/workflow_viewer.pdf:38",
+          "doc_id": "teamcenter-14.2/workflow_viewer.pdf",
+          "section": "Opening a workflow process from an object",
+          "score": 1.0771484375,
+          "hit": false,
+          "snippet": "Opening a workflow process from an object\nYou can open workflow processes in Workflow Viewer by selecting any object associated with a workflow process and choo"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/workflow_viewer.pdf:10",
+          "doc_id": "teamcenter-14.2/workflow_viewer.pdf",
+          "section": "What is Workflow Viewer?",
+          "score": 0.414794921875,
+          "hit": false,
+          "snippet": "What is Workflow Viewer?\nWorkflow Viewer is an application that provides more functionality than is available in My Teamcenter for workflows. In Workflow Viewer"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/teamcenter_basics.pdf:692",
+          "doc_id": "teamcenter-14.2/teamcenter_basics.pdf",
+          "section": "Workflow participants",
+          "score": -0.1168212890625,
+          "hit": false,
+          "snippet": "Workflow participants\nWorkflow participant roles include the process initiator, also known as the process owner, and zero or more responsible parties.\n- A proce"
+        }
+      ]
+    },
+    {
+      "id": "tc142-003",
+      "question": "What value does TCAE_installation_level get after installing GM Overlay?",
+      "kind": "identifier",
+      "status": "draft",
+      "seconds": 0.5015278429998489,
+      "first_hit_rank": 1,
+      "max_score": 4.6796875,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf:20",
+          "doc_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf",
+          "section": "Enabling GM Overlay",
+          "score": 4.6796875,
+          "hit": true,
+          "snippet": "Enabling GM Overlay\nTo enable the GM Overlay functionality, you must install the required license files that allow you to run GM Overlay. Siemens Digital Indust"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf:104",
+          "doc_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf",
+          "section": "A. Using GM Overlay preferences",
+          "score": 2.13671875,
+          "hit": true,
+          "snippet": "A. Using GM Overlay preferences\nThe following table describes some of the GM Overlay preferences. Use these preferences to determine such behavior as how item r"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf:13",
+          "doc_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf",
+          "section": "Enabling Teamcenter Automotive Edition",
+          "score": 0.6083984375,
+          "hit": true,
+          "snippet": "Enabling Teamcenter Automotive Edition\nTo enable Teamcenter Automotive Edition functionality, you must install the required license files that allow you to run "
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf:19",
+          "doc_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf",
+          "section": "Install GM Overlay",
+          "score": -1.125,
+          "hit": false,
+          "snippet": "Install GM Overlay\nInstall the GM Overlay using Teamcenter Environment Manager.\nGM Overlay, Description = Installs the GM Overlay feature. Installing GM Overlay"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf:31",
+          "doc_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf",
+          "section": "Configuring Teamcenter Automotive Edition-GM Overlay features",
+          "score": -1.4765625,
+          "hit": false,
+          "snippet": "Configuring Teamcenter Automotive Edition-GM Overlay features\nAfter installing the Teamcenter Automotive Edition and GM Overlay features on the server and the G"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf:3",
+          "doc_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf",
+          "section": "Getting started with Teamcenter Automotive Edition and GM Overlay",
+          "score": -1.8876953125,
+          "hit": false,
+          "snippet": "Getting started with Teamcenter Automotive Edition and GM Overlay\nGetting started with Teamcenter Automotive Edition and GM Overlay \u2500\u2500, 1 = 1-1. Getting started"
+        }
+      ]
+    },
+    {
+      "id": "tc142-004",
+      "question": "How do I put a percent sign in the text of a rubber stamp markup?",
+      "kind": "fact",
+      "status": "draft",
+      "seconds": 0.6076158599998962,
+      "first_hit_rank": 1,
+      "max_score": 4.3359375,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/working_with_2d_images.pdf:104",
+          "doc_id": "teamcenter-14.2/working_with_2d_images.pdf",
+          "section": "What are rubber stamps?",
+          "score": 4.3359375,
+          "hit": true,
+          "snippet": "What are rubber stamps?\nA rubber stamp markup is a markup that is composed of text the you create. You can specify the font size and font type for the text mess"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/working_with_2d_images.pdf:90",
+          "doc_id": "teamcenter-14.2/working_with_2d_images.pdf",
+          "section": "Set 2D markup preferences",
+          "score": 1.6162109375,
+          "hit": false,
+          "snippet": "Set 2D markup preferences\nselected.. Rubber Stamp, Use this option = Edit. Rubber Stamp, To do this = Select the stamp text for editing.. Rubber Stamp, Use this"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/working_with_2d_images.pdf:105",
+          "doc_id": "teamcenter-14.2/working_with_2d_images.pdf",
+          "section": "Example:",
+          "score": 0.60546875,
+          "hit": false,
+          "snippet": "Example:\nFor example, to create a rubber stamp markup that includes Reduce this cost by 15%, in the rubber stamp text file you would type Reduce this cost by 15"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/ecad_quick_tour.pdf:12",
+          "doc_id": "teamcenter-14.2/ecad_quick_tour.pdf",
+          "section": "Add a text markup",
+          "score": -0.443115234375,
+          "hit": false,
+          "snippet": "Add a text markup\nIn this activity, you will:\n- Learn how to use the Rubber Stamp to add predefined text markups to ECAD documents.\n- Learn how to add a text ma"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/working_with_2d_images.pdf:107",
+          "doc_id": "teamcenter-14.2/working_with_2d_images.pdf",
+          "section": "Create a new rubber stamp",
+          "score": -1.220703125,
+          "hit": false,
+          "snippet": "Create a new rubber stamp\n%b, To get this result = Abbreviated month name. %B, To get this result = Full month name. %c, To get this result = Date and time repr"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/working_with_2d_images.pdf:106",
+          "doc_id": "teamcenter-14.2/working_with_2d_images.pdf",
+          "section": "Create a new rubber stamp",
+          "score": -1.4658203125,
+          "hit": false,
+          "snippet": "Create a new rubber stamp\n1. In a text editor, create a text file that includes the following elements:\n2. (Optional) On a separate line for each option, use th"
+        }
+      ]
+    },
+    {
+      "id": "tc142-005",
+      "question": "How can I check which locales are supported on a Linux host?",
+      "kind": "procedure",
+      "status": "draft",
+      "seconds": 0.45403934000000845,
+      "first_hit_rank": 1,
+      "max_score": 7.00390625,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/server_unix.pdf:97",
+          "doc_id": "teamcenter-14.2/server_unix.pdf",
+          "section": "Verify that your locale is supported",
+          "score": 7.00390625,
+          "hit": true,
+          "snippet": "Verify that your locale is supported\nTo verify that the desired locales are supported on your host, type the following command:\nlocale -a\nThis command returns a"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/localization.pdf:109",
+          "doc_id": "teamcenter-14.2/localization.pdf",
+          "section": "Verify that your locale is supported",
+          "score": 5.91015625,
+          "hit": true,
+          "snippet": "Verify that your locale is supported\nOn Windows systems, if you do not use UTF-8, ensure the locale you want to use is supported on your host. Perform the follo"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/upgrade.pdf:93",
+          "doc_id": "teamcenter-14.2/upgrade.pdf",
+          "section": "Verify required character set",
+          "score": 1.0791015625,
+          "hit": true,
+          "snippet": "Verify required character set\nYou must have the same locale installed on your Teamcenter host as you use to communicate with your database server, and the datab"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/server_win.pdf:98",
+          "doc_id": "teamcenter-14.2/server_win.pdf",
+          "section": "Verify that your locale is supported",
+          "score": 0.4130859375,
+          "hit": false,
+          "snippet": "Verify that your locale is supported\nIf you do not use UTF-8, ensure the locale you want to use is supported on your host. Perform the following steps to set th"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/Deploying_Administering_Visualization.pdf:164",
+          "doc_id": "teamcenter-14.2/Deploying_Administering_Visualization.pdf",
+          "section": "For Linux systems",
+          "score": 0.409423828125,
+          "hit": true,
+          "snippet": "For Linux systems\n1. Run the following command to list all languages currently available on the machine: locale -a.\n2. To configure the VSM to support a particu"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/environment_variables_reference.pdf:52",
+          "doc_id": "teamcenter-14.2/environment_variables_reference.pdf",
+          "section": "LANG",
+          "score": 0.363525390625,
+          "hit": true,
+          "snippet": "LANG\nDefines non-English locales on Linux systems. Specify the system locale by setting this environment variable and the LC_ALL environment variable using the "
+        }
+      ]
+    },
+    {
+      "id": "tc142-006",
+      "question": "How do I run the Visualization Server Manager as a Linux daemon?",
+      "kind": "procedure",
+      "status": "draft",
+      "seconds": 0.5228765960000601,
+      "first_hit_rank": 1,
+      "max_score": 6.91796875,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/server_win.pdf:371",
+          "doc_id": "teamcenter-14.2/server_win.pdf",
+          "section": "Optional: Start the VSM as a Linux daemon",
+          "score": 6.91796875,
+          "hit": true,
+          "snippet": "Optional: Start the VSM as a Linux daemon\nAlternatively, you can start the Visualization Server Manager as a daemon by running the installservice.sh command for"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/server_unix.pdf:389",
+          "doc_id": "teamcenter-14.2/server_unix.pdf",
+          "section": "Optional: Start the VSM as a Linux daemon",
+          "score": 6.91796875,
+          "hit": true,
+          "snippet": "Optional: Start the VSM as a Linux daemon\nAlternatively, you can start the Visualization Server Manager as a daemon by running the installservice.sh command for"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/Deploying_Administering_Visualization.pdf:62",
+          "doc_id": "teamcenter-14.2/Deploying_Administering_Visualization.pdf",
+          "section": "Optional: Start the VSM as a Linux daemon",
+          "score": 6.91796875,
+          "hit": true,
+          "snippet": "Optional: Start the VSM as a Linux daemon\nAlternatively, you can start the Visualization Server Manager as a daemon by running the installservice.sh command for"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/server_unix.pdf:388",
+          "doc_id": "teamcenter-14.2/server_unix.pdf",
+          "section": "Start the Visualization Server Manager on Linux",
+          "score": 5.87890625,
+          "hit": false,
+          "snippet": "Start the Visualization Server Manager on Linux\nTo start the Visualization Server Manager (VSM) on a Linux machine, type the following command:\nTC_ROOT/vispoolm"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/server_win.pdf:370",
+          "doc_id": "teamcenter-14.2/server_win.pdf",
+          "section": "Start the Visualization Server Manager on Linux",
+          "score": 5.87890625,
+          "hit": false,
+          "snippet": "Start the Visualization Server Manager on Linux\nTo start the Visualization Server Manager (VSM) on a Linux machine, type the following command:\nTC_ROOT/vispoolm"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/Deploying_Administering_Visualization.pdf:61",
+          "doc_id": "teamcenter-14.2/Deploying_Administering_Visualization.pdf",
+          "section": "Start the Visualization Server Manager on Linux",
+          "score": 5.87890625,
+          "hit": false,
+          "snippet": "Start the Visualization Server Manager on Linux\nTo start the Visualization Server Manager (VSM) on a Linux machine, type the following command:\nTC_ROOT/vispoolm"
+        }
+      ]
+    },
+    {
+      "id": "tc142-007",
+      "question": "What format must the GM Overlay prefix ID have?",
+      "kind": "fact",
+      "status": "draft",
+      "seconds": 0.4861270559999866,
+      "first_hit_rank": 1,
+      "max_score": 4.91796875,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/environment_manager.pdf:541",
+          "doc_id": "teamcenter-14.2/environment_manager.pdf",
+          "section": "Configuring Teamcenter Automotive Edition-GM Overlay",
+          "score": 4.91796875,
+          "hit": true,
+          "snippet": "Configuring Teamcenter Automotive Edition-GM Overlay\nIn this step, you configure Teamcenter Automotive Edition-GM Overlay.\nGMO Prefix ID, Description = Specifie"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf:37",
+          "doc_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf",
+          "section": "Naming rules",
+          "score": 3.220703125,
+          "hit": false,
+          "snippet": "Naming rules\nNaming rules define the data entry format for a business object property. After you create a naming rule, you must attach it to the business object"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf:38",
+          "doc_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf",
+          "section": "Naming rules",
+          "score": 2.205078125,
+          "hit": false,
+          "snippet": "Naming rules\n- The item revision ID uses a three-digit pattern for all item revisions in GM Overlay. The initial value for the ItemRevision ID attribute is 001;"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf:49",
+          "doc_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf",
+          "section": "Add a new GM Overlay preference",
+          "score": 0.0175018310546875,
+          "hit": false,
+          "snippet": "Add a new GM Overlay preference\nTo add a new GM Overlay preference in the gmo_preferences_override.xml file, the preference name must be new and must not exist "
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf:6",
+          "doc_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf",
+          "section": "Getting started with Teamcenter Automotive Edition and GM Overlay",
+          "score": -1.4150390625,
+          "hit": false,
+          "snippet": "Getting started with Teamcenter Automotive Edition and GM Overlay\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500, 1 = 2-10. Rule handlers \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500, 1 = 2-10"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf:18",
+          "doc_id": "teamcenter-14.2/teamcenter_automotive_edition.pdf",
+          "section": "GM Overlay prerequisites",
+          "score": -2.046875,
+          "hit": false,
+          "snippet": "GM Overlay prerequisites\nThe GM Overlay installation requires:\n- Teamcenter database\n- Base Teamcenter installation\n- Installed Teamcenter Automotive Edition fe"
+        }
+      ]
+    },
+    {
+      "id": "tc142-008",
+      "question": "What are the steps to deploy product-scoped cacheless search?",
+      "kind": "procedure",
+      "status": "draft",
+      "seconds": 0.6252001099999234,
+      "first_hit_rank": 1,
+      "max_score": 6.99609375,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/cacheless_search_deployment.pdf:27",
+          "doc_id": "teamcenter-14.2/cacheless_search_deployment.pdf",
+          "section": "Setting up product-scoped cacheless search",
+          "score": 6.99609375,
+          "hit": true,
+          "snippet": "Setting up product-scoped cacheless search\n1. Ensure you have enabled or upgraded cacheless search with Teamcenter Environment Manager (TEM) before you begin th"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/cacheless_search_deployment.pdf:26",
+          "doc_id": "teamcenter-14.2/cacheless_search_deployment.pdf",
+          "section": "Setting up product-scoped cacheless search",
+          "score": 4.93359375,
+          "hit": true,
+          "snippet": "Setting up product-scoped cacheless search\nAt some customer sites, a significant proportion of the product structure data in the databases is no longer in use, "
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/cacheless_search_deployment.pdf:25",
+          "doc_id": "teamcenter-14.2/cacheless_search_deployment.pdf",
+          "section": "Deploying cacheless search",
+          "score": 4.50390625,
+          "hit": false,
+          "snippet": "Deploying cacheless search\nWhen you deploy cacheless search, you must choose between a product-scoped deployment strategy and a full database deployment strateg"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/cacheless_search_deployment.pdf:29",
+          "doc_id": "teamcenter-14.2/cacheless_search_deployment.pdf",
+          "section": "Setting up full database cacheless search",
+          "score": 3.71875,
+          "hit": false,
+          "snippet": "Setting up full database cacheless search\nSiemens Digital Industries Software recommends that you process both the bounding boxes and spatial indexes in batches"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/cacheless_search_deployment.pdf:4",
+          "doc_id": "teamcenter-14.2/cacheless_search_deployment.pdf",
+          "section": "Getting Started",
+          "score": 3.703125,
+          "hit": true,
+          "snippet": "Getting Started\nProduct Scoped Cacheless Search, 1 = . Preparing your data \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500, 1 = 2-1. Upgrade legacy transforms \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/cacheless_search_deployment.pdf:39",
+          "doc_id": "teamcenter-14.2/cacheless_search_deployment.pdf",
+          "section": "Enabling product-scoped cacheless search",
+          "score": 3.517578125,
+          "hit": true,
+          "snippet": "Enabling product-scoped cacheless search\nPrior to running the product-scoped cacheless search, you must enable it by running the qsearch_process_queue command o"
+        }
+      ]
+    },
+    {
+      "id": "tc142-009",
+      "question": "In what order are Shape Search results shown?",
+      "kind": "fact",
+      "status": "draft",
+      "seconds": 0.4939935449999666,
+      "first_hit_rank": 1,
+      "max_score": 5.74609375,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/query_builder.pdf:94",
+          "doc_id": "teamcenter-14.2/query_builder.pdf",
+          "section": "Presentation of search results",
+          "score": 5.74609375,
+          "hit": true,
+          "snippet": "Presentation of search results\nThe results of the Shape Search appear as a grid of thumbnails in the Shape Search Results view in the current application or per"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/query_builder.pdf:96",
+          "doc_id": "teamcenter-14.2/query_builder.pdf",
+          "section": "Display a large set of results",
+          "score": 2.1328125,
+          "hit": false,
+          "snippet": "Display a large set of results\nLarger sets of Shape Search results are usually divided into pages. A typical page might consist of 30 items (the exact number th"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/query_builder.pdf:102",
+          "doc_id": "teamcenter-14.2/query_builder.pdf",
+          "section": "Access previous searches",
+          "score": 1.0625,
+          "hit": false,
+          "snippet": "Access previous searches\nYou can see a list of the saved searches in the Shape Search Results view. This displays a list of the most recent searches, with the o"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/query_builder.pdf:99",
+          "doc_id": "teamcenter-14.2/query_builder.pdf",
+          "section": "Modify the default search",
+          "score": -0.79443359375,
+          "hit": false,
+          "snippet": "Modify the default search\nTo modify the default search, select the Preferences option.\n- The Search preferences control the minimum and maximum size filters and"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/query_builder.pdf:95",
+          "doc_id": "teamcenter-14.2/query_builder.pdf",
+          "section": "Examine individual items in search results",
+          "score": -1.267578125,
+          "hit": false,
+          "snippet": "Examine individual items in search results\nParts can be selected from the array: the selected part has a blue border. When in the My Teamcenter application, the"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/query_builder.pdf:97",
+          "doc_id": "teamcenter-14.2/query_builder.pdf",
+          "section": "Modify search criteria",
+          "score": -1.9716796875,
+          "hit": false,
+          "snippet": "Modify search criteria\nModify the current search by selecting Modify Search. The Shape Match control displayed in this dialog box and in Preferences can be chan"
+        }
+      ]
+    },
+    {
+      "id": "tc142-010",
+      "question": "What does the preference Fnd0AllowSuggestiveLocationCode control?",
+      "kind": "identifier",
+      "status": "draft",
+      "seconds": 0.5474961259999418,
+      "first_hit_rank": 1,
+      "max_score": 0.9453125,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/aerospace_and_defense_install_config.pdf:31",
+          "doc_id": "teamcenter-14.2/aerospace_and_defense_install_config.pdf",
+          "section": "Fnd0AllowSuggestiveLocationCode",
+          "score": 0.9453125,
+          "hit": true,
+          "snippet": "Fnd0AllowSuggestiveLocationCode\nDetermines whether an end user is allowed to enter a location code that does not exist for any company location when creating a "
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/business_modeler_ide.pdf:1349",
+          "doc_id": "teamcenter-14.2/business_modeler_ide.pdf",
+          "section": "\u00b7 fnd0LocationCodePref",
+          "score": -1.8125,
+          "hit": false,
+          "snippet": "\u00b7 fnd0LocationCodePref\nAutomatically assigns the original location code to an item when it is initially created. This property is found on the TC_UserContext bu"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/business_modeler_ide.pdf:1351",
+          "doc_id": "teamcenter-14.2/business_modeler_ide.pdf",
+          "section": "\u00b7 fnd0OriginalLocationCode",
+          "score": -2.1171875,
+          "hit": false,
+          "snippet": "\u00b7 fnd0OriginalLocationCode\nStores the original location for the item. This property is found on the Item business object.\nThis property is optional by default. "
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/aerospace_and_defense_install_config.pdf:32",
+          "doc_id": "teamcenter-14.2/aerospace_and_defense_install_config.pdf",
+          "section": "Fnd0DisplayLocationCodeLov",
+          "score": -2.79296875,
+          "hit": false,
+          "snippet": "Fnd0DisplayLocationCodeLov\nDetermines if the Location Code box in the User Setting field should be a text box or should display a list of values (LOV) with CAGE"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/aerospace_and_defense_install_config.pdf:30",
+          "doc_id": "teamcenter-14.2/aerospace_and_defense_install_config.pdf",
+          "section": "Fnd0MaintainUniqueLocationCode",
+          "score": -3.0859375,
+          "hit": false,
+          "snippet": "Fnd0MaintainUniqueLocationCode\nMaintains a unique CAGE code for each company location. This is used when an end user creates a new CompanyLocation business obje"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/lifecycle_visualization_integration.pdf:156",
+          "doc_id": "teamcenter-14.2/lifecycle_visualization_integration.pdf",
+          "section": "Product view system constraints and preferences",
+          "score": -3.142578125,
+          "hit": false,
+          "snippet": "Product view system constraints and preferences\nYou or your site administrator can use system constraints and site preferences to control the appearance and beh"
+        }
+      ]
+    },
+    {
+      "id": "tc142-011",
+      "question": "What FMS read cache size is recommended when the host acts as a cache server?",
+      "kind": "fact",
+      "status": "draft",
+      "seconds": 0.7099344660000497,
+      "first_hit_rank": 1,
+      "max_score": 6.375,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/server_unix.pdf:70",
+          "doc_id": "teamcenter-14.2/server_unix.pdf",
+          "section": "Installing the FMS server cache",
+          "score": 6.375,
+          "hit": true,
+          "snippet": "Installing the FMS server cache\nRead cache directory and size?, Description = For FMS to operate correctly, the location you specify must be on the local host. "
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/server_win.pdf:70",
+          "doc_id": "teamcenter-14.2/server_win.pdf",
+          "section": "Installing the FMS server cache",
+          "score": 6.0546875,
+          "hit": true,
+          "snippet": "Installing the FMS server cache\nRead cache directory and size?, Description = For FMS to operate correctly, the location you specify must be on the local host. "
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/environment_manager.pdf:273",
+          "doc_id": "teamcenter-14.2/environment_manager.pdf",
+          "section": "Description",
+          "score": 5.77734375,
+          "hit": true,
+          "snippet": "Description\nMax. Size (MB), Tip: For FMS to operate correctly, the location you specify must be on the local host. = Specifies the size in megabytes for the rea"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/environment_manager.pdf:274",
+          "doc_id": "teamcenter-14.2/environment_manager.pdf",
+          "section": "Description",
+          "score": 5.3359375,
+          "hit": false,
+          "snippet": "Description\n, Description = recommends accepting the default cache size (10 megabytes). Do not specify 0; specifying 0 creates a file cache with a default size "
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/server_unix.pdf:72",
+          "doc_id": "teamcenter-14.2/server_unix.pdf",
+          "section": "Installing the FMS server cache",
+          "score": 2.765625,
+          "hit": false,
+          "snippet": "Installing the FMS server cache\nvolume.. Default settings for the FCC?, Description = \u2022 Default maximum size in megabytes of the segment file cache used by the "
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/environment_manager.pdf:278",
+          "doc_id": "teamcenter-14.2/environment_manager.pdf",
+          "section": "Description",
+          "score": 2.125,
+          "hit": false,
+          "snippet": "Description\n, Description = This default setting can be overridden by the FMS client cache configuration file. Tip: \u2022 If no or few rich client users in the netw"
+        }
+      ]
+    },
+    {
+      "id": "tc142-012",
+      "question": "Why does the ODS daemon release its license and restart?",
+      "kind": "fact",
+      "status": "draft",
+      "seconds": 0.5222437709999213,
+      "first_hit_rank": 1,
+      "max_score": 4.59375,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/multi-site_collaboration.pdf:1119",
+          "doc_id": "teamcenter-14.2/multi-site_collaboration.pdf",
+          "section": "Fix an ODS returning an ACS or licensing error",
+          "score": 4.59375,
+          "hit": true,
+          "snippet": "Fix an ODS returning an ACS or licensing error\nThe ODS daemon attempts to obtain an ODS server license on the first Multi-Site Collaboration request that it get"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/multi-site_collaboration.pdf:131",
+          "doc_id": "teamcenter-14.2/multi-site_collaboration.pdf",
+          "section": "ODS licenses",
+          "score": 3.40234375,
+          "hit": false,
+          "snippet": "ODS licenses\nThe ODS license controls the number of ODS sites that can be run in the network. It is allocated when an ODS daemon starts and released when the da"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/multi-site_collaboration.pdf:1120",
+          "doc_id": "teamcenter-14.2/multi-site_collaboration.pdf",
+          "section": "Fix an ODS returning an ACS or licensing error",
+          "score": -0.01116943359375,
+          "hit": false,
+          "snippet": "Fix an ODS returning an ACS or licensing error\nrestarting it, check for a syslog file created when it terminates. The syslog file is created in the or /var/tmp."
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/multi-site_collaboration.pdf:1117",
+          "doc_id": "teamcenter-14.2/multi-site_collaboration.pdf",
+          "section": "Fix an ODS server connection error",
+          "score": -0.50341796875,
+          "hit": false,
+          "snippet": "Fix an ODS server connection error\nps -ef | grep ods\nThis command lists all processes in the system and then display the ones with the ods string. This should s"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/multi-site_collaboration.pdf:1118",
+          "doc_id": "teamcenter-14.2/multi-site_collaboration.pdf",
+          "section": "Fix an ODS server connection error",
+          "score": -0.55419921875,
+          "hit": false,
+          "snippet": "Fix an ODS server connection error\nIf the ODS daemon continues to terminate prematurely after trying the previous fixes and restarting it, check for a syslog fi"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/multi-site_collaboration.pdf:91",
+          "doc_id": "teamcenter-14.2/multi-site_collaboration.pdf",
+          "section": "ODS and IDSM daemons",
+          "score": -0.7099609375,
+          "hit": false,
+          "snippet": "ODS and IDSM daemons\nThe ODS requires a server process or daemon. When using RPC communications, the IDSM also requires a daemon. The network nodes that run the"
+        }
+      ]
+    },
+    {
+      "id": "tc142-013",
+      "question": "What is the strong data model library for C++ called on Linux servers?",
+      "kind": "identifier",
+      "status": "draft",
+      "seconds": 0.5674289749999843,
+      "first_hit_rank": 1,
+      "max_score": 4.1953125,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/server_customization.pdf:256",
+          "doc_id": "teamcenter-14.2/server_customization.pdf",
+          "section": "\u00b7 Client language bindings",
+          "score": 4.1953125,
+          "hit": true,
+          "snippet": "\u00b7 Client language bindings\nFor example, if a prefix is set to xyz3 and the solution name is MyCustom, the strong data model library file for C++ is named libxyz"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/server_customization.pdf:258",
+          "doc_id": "teamcenter-14.2/server_customization.pdf",
+          "section": "\u00b7 WSDL bindings",
+          "score": 1.818359375,
+          "hit": true,
+          "snippet": "\u00b7 WSDL bindings\nServer, Language / Technology = C++. Server, Libraries to use (Windows) = libxyz3myquery.dll. Server, Libraries to use (Linux) = libxyz3myquery."
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/server_customization.pdf:255",
+          "doc_id": "teamcenter-14.2/server_customization.pdf",
+          "section": "\u00b7 Client language bindings",
+          "score": 0.76611328125,
+          "hit": false,
+          "snippet": "\u00b7 Client language bindings\nBased on the options specified, the corresponding language client bindings are created for services. For Java alone there are two typ"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/server_customization.pdf:259",
+          "doc_id": "teamcenter-14.2/server_customization.pdf",
+          "section": "\u00b7 WSDL bindings",
+          "score": 0.68359375,
+          "hit": false,
+          "snippet": "\u00b7 WSDL bindings\nxyz3StrongModelMyCustom.dll. Client, Libraries to use (Linux) = . Client, Language / Technology = Rich client. Client, Libraries to use (Windows"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/server_customization.pdf:15",
+          "doc_id": "teamcenter-14.2/server_customization.pdf",
+          "section": "Before you begin",
+          "score": 0.59423828125,
+          "hit": false,
+          "snippet": "Before you begin\nPrerequisites The following are required for both data-model-based framework customization and Integration Toolkit (ITK) customization:\n- A too"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/teamcenter_services.pdf:64",
+          "doc_id": "teamcenter-14.2/teamcenter_services.pdf",
+          "section": "Deprecation of C++ strong client libraries",
+          "score": 0.42919921875,
+          "hit": false,
+          "snippet": "Deprecation of C++ strong client libraries\nIn the C++ bindings, the strong.dll bindings are deprecated in favor of the strongmngd.dll bindings. Adding improved "
+        }
+      ]
+    },
+    {
+      "id": "tc142-014",
+      "question": "What happens when I open a ValidationRuleSet dataset from the rich client?",
+      "kind": "procedure",
+      "status": "draft",
+      "seconds": 0.5630166220000774,
+      "first_hit_rank": 1,
+      "max_score": 4.9453125,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/validation_manager.pdf:94",
+          "doc_id": "teamcenter-14.2/validation_manager.pdf",
+          "section": "Set up the Validation Rule Editor",
+          "score": 4.9453125,
+          "hit": true,
+          "snippet": "Set up the Validation Rule Editor\nYou can create the validation rule XML file manually using the preferred editing tools, or create it using the Validation Rule"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/business_modeler_ide.pdf:565",
+          "doc_id": "teamcenter-14.2/business_modeler_ide.pdf",
+          "section": "Named references",
+          "score": 0.171875,
+          "hit": false,
+          "snippet": "Named references\nNamed references are files attached to a dataset object. A single dataset object may have one or more named references. To view the named refer"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/rich_client_customization.pdf:43",
+          "doc_id": "teamcenter-14.2/rich_client_customization.pdf",
+          "section": "Rich client procedure",
+          "score": 0.0237884521484375,
+          "hit": false,
+          "snippet": "Rich client procedure\nThe rich client follows the following steps:\n1. Search for a *REGISTEREDTO helper preference.\n2. These preferences are based on the name o"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/teamcenter_basics.pdf:594",
+          "doc_id": "teamcenter-14.2/teamcenter_basics.pdf",
+          "section": "Uploading and downloading named references",
+          "score": -0.0258331298828125,
+          "hit": false,
+          "snippet": "Uploading and downloading named references\n- The rich client lets you upload and attach multiple files of the same reference type to a dataset object. If you th"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/structure_manager.pdf:1211",
+          "doc_id": "teamcenter-14.2/structure_manager.pdf",
+          "section": "Example: Apply constraints and allow validation rules to expand through rich client",
+          "score": -0.53662109375,
+          "hit": false,
+          "snippet": "Example: Apply constraints and allow validation rules to expand through rich client\nThe Apply Constraints selection in the Variant Configuration view allows use"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/plm00188.pdf:190",
+          "doc_id": "teamcenter-14.2/plm00188.pdf",
+          "section": "Example: Apply constraints and allow validation rules to expand through rich client",
+          "score": -0.53662109375,
+          "hit": false,
+          "snippet": "Example: Apply constraints and allow validation rules to expand through rich client\nThe Apply Constraints selection in the Variant Configuration view allows use"
+        }
+      ]
+    },
+    {
+      "id": "tc142-015",
+      "question": "How do I find and clean up corrupted datasets?",
+      "kind": "procedure",
+      "status": "draft",
+      "seconds": 0.49555414500014194,
+      "first_hit_rank": 1,
+      "max_score": 6.16015625,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/utilities_reference.pdf:5120",
+          "doc_id": "teamcenter-14.2/utilities_reference.pdf",
+          "section": "CLEANING UP DATASETS AND REPAIRING REVISION ANCHORS",
+          "score": 6.16015625,
+          "hit": true,
+          "snippet": "CLEANING UP DATASETS AND REPAIRING REVISION ANCHORS\nPerform the following steps to clean up corrupted datasets:\n1. Use the dataset_cleanup utility to generate a"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/site_consolidation.pdf:393",
+          "doc_id": "teamcenter-14.2/site_consolidation.pdf",
+          "section": "CLEANING UP DATASETS AND REPAIRING REVISION ANCHORS",
+          "score": 6.16015625,
+          "hit": true,
+          "snippet": "CLEANING UP DATASETS AND REPAIRING REVISION ANCHORS\nPerform the following steps to clean up corrupted datasets:\n1. Use the dataset_cleanup utility to generate a"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/site_consolidation.pdf:391",
+          "doc_id": "teamcenter-14.2/site_consolidation.pdf",
+          "section": "EXAMPLES",
+          "score": 2.921875,
+          "hit": true,
+          "snippet": "EXAMPLES\n- To generate a report file called myreportfile listing corrupted dataset objects, enter the following command on a single line:\n- To run the dataset_c"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/utilities_reference.pdf:5118",
+          "doc_id": "teamcenter-14.2/utilities_reference.pdf",
+          "section": "EXAMPLES",
+          "score": 2.921875,
+          "hit": true,
+          "snippet": "EXAMPLES\n- To generate a report file called myreportfile listing corrupted dataset objects, enter the following command on a single line:\n- To run the dataset_c"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/system_admin.pdf:40",
+          "doc_id": "teamcenter-14.2/system_admin.pdf",
+          "section": "dataset_cleanup",
+          "score": 1.71484375,
+          "hit": true,
+          "snippet": "dataset_cleanup\nRepairs corrupted datasets and removes orphaned revision anchors. Run during off-hours. A dataset is identified as corrupt if any of the followi"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/site_consolidation.pdf:376",
+          "doc_id": "teamcenter-14.2/site_consolidation.pdf",
+          "section": "dataset_cleanup",
+          "score": 1.490234375,
+          "hit": true,
+          "snippet": "dataset_cleanup\nRepairs corrupted datasets and removes orphaned datasets and revision anchors."
+        }
+      ]
+    },
+    {
+      "id": "tc142-016",
+      "question": "Where are the dataset files placed when exporting PLM XML?",
+      "kind": "fact",
+      "status": "draft",
+      "seconds": 0.48590269800001806,
+      "first_hit_rank": 1,
+      "max_score": 3.970703125,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/plm_tc_xml_export_import_admin.pdf:168",
+          "doc_id": "teamcenter-14.2/plm_tc_xml_export_import_admin.pdf",
+          "section": "Export forms and external files in a dataset",
+          "score": 3.970703125,
+          "hit": true,
+          "snippet": "Export forms and external files in a dataset\nBy default, forms and external files in a dataset are not exported as PLM XML elements. The following examples expl"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/gs_product_visualization.pdf:376",
+          "doc_id": "teamcenter-14.2/gs_product_visualization.pdf",
+          "section": "Export PLM XML files and datasets",
+          "score": 2.6015625,
+          "hit": false,
+          "snippet": "Export PLM XML files and datasets\nExport product structure as PLM XML.\n1. Choose File\u2192Export.\n2. In the Export dialog box, browse to the location where you want"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/plm_tc_xml_export_import_admin.pdf:170",
+          "doc_id": "teamcenter-14.2/plm_tc_xml_export_import_admin.pdf",
+          "section": "Note:",
+          "score": 2.474609375,
+          "hit": false,
+          "snippet": "Note:\nFor the forms and external files saved from NX, alternately, the NX ug_clone utility may be used by setting the PIE_IMF_FOR_CAD preference to a value of N"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/utilities_reference.pdf:2713",
+          "doc_id": "teamcenter-14.2/utilities_reference.pdf",
+          "section": "plmxml_export",
+          "score": 2.3046875,
+          "hit": false,
+          "snippet": "plmxml_export\nExports objects from Teamcenter in PLM XML format. If there are files for export, as determined by transfer mode, a directory is created and the f"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/manufacturing_process_planner.pdf:1795",
+          "doc_id": "teamcenter-14.2/manufacturing_process_planner.pdf",
+          "section": "Export incremental change data using PLM XML",
+          "score": 2.126953125,
+          "hit": false,
+          "snippet": "Export incremental change data using PLM XML\n1. Choose Tools\u2192Export\u2192To PLMXML.\nTeamcenter displays the PLMXML Export dialog box.\n2. Enter the required export di"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/structure_manager.pdf:947",
+          "doc_id": "teamcenter-14.2/structure_manager.pdf",
+          "section": "Export incremental change data using PLM XML",
+          "score": 2.126953125,
+          "hit": false,
+          "snippet": "Export incremental change data using PLM XML\n1. Choose Tools\u2192Export\u2192To PLMXML.\nTeamcenter displays the PLMXML Export dialog box.\n2. Enter the required export di"
+        }
+      ]
+    },
+    {
+      "id": "tc142-017",
+      "question": "How do I import weld points and datums into a structure?",
+      "kind": "procedure",
+      "status": "draft",
+      "seconds": 0.5629339509998772,
+      "first_hit_rank": 1,
+      "max_score": 6.5078125,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/manufacturing_process_planner.pdf:696",
+          "doc_id": "teamcenter-14.2/manufacturing_process_planner.pdf",
+          "section": "Import manufacturing features in Teamcenter",
+          "score": 6.5078125,
+          "hit": true,
+          "snippet": "Import manufacturing features in Teamcenter\nUsing a PLM XML file, you can import features-including weld points, weld arcs, and datum pointsinto a structure usi"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/multi-bom_manager.pdf:610",
+          "doc_id": "teamcenter-14.2/multi-bom_manager.pdf",
+          "section": "Import manufacturing features in Teamcenter",
+          "score": 6.46484375,
+          "hit": true,
+          "snippet": "Import manufacturing features in Teamcenter\nUsing a PLM XML file, you can import features-including weld points, weld arcs, and datum pointsinto a structure usi"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/manufacturing_process_planner.pdf:717",
+          "doc_id": "teamcenter-14.2/manufacturing_process_planner.pdf",
+          "section": "Feature datums",
+          "score": 3.841796875,
+          "hit": false,
+          "snippet": "Feature datums\nDatums (DatumPoint_1000002 below) are similar to weld points but have different forms.\nImported feature revisioning\nWhen you import weld, datum, "
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/manufacturing_process_planner.pdf:693",
+          "doc_id": "teamcenter-14.2/manufacturing_process_planner.pdf",
+          "section": "Importing features overview",
+          "score": 3.744140625,
+          "hit": false,
+          "snippet": "Importing features overview\nUsing a PLM XML file, you can import discrete and continuous manufacturing features-including weld points, continuous arc welds, and"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/multi-bom_manager.pdf:607",
+          "doc_id": "teamcenter-14.2/multi-bom_manager.pdf",
+          "section": "Importing features overview",
+          "score": 3.744140625,
+          "hit": false,
+          "snippet": "Importing features overview\nUsing a PLM XML file, you can import discrete and continuous manufacturing features-including weld points, continuous arc welds, and"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/structure_manager.pdf:281",
+          "doc_id": "teamcenter-14.2/structure_manager.pdf",
+          "section": "View welds and datum points",
+          "score": 3.408203125,
+          "hit": false,
+          "snippet": "View welds and datum points\nIf your NX design includes welds or datum points, they are exported to Teamcenter if you export the design through Teamcenter Integr"
+        }
+      ]
+    },
+    {
+      "id": "tc142-018",
+      "question": "Which attribute types can be tracked for changes on Vendor objects?",
+      "kind": "fact",
+      "status": "draft",
+      "seconds": 0.5898933930000112,
+      "first_hit_rank": 1,
+      "max_score": 4.640625,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/vendor_mgmt_admin.pdf:23",
+          "doc_id": "teamcenter-14.2/vendor_mgmt_admin.pdf",
+          "section": "Configure how to highlight changes made to Vendor and Vendor Part objects",
+          "score": 4.640625,
+          "hit": true,
+          "snippet": "Configure how to highlight changes made to Vendor and Vendor Part objects\nFor example, you can add these internal names in the Value field for tracking: first_n"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/vendor_mgmt_admin.pdf:22",
+          "doc_id": "teamcenter-14.2/vendor_mgmt_admin.pdf",
+          "section": "Configure how to highlight changes made to Vendor and Vendor Part objects",
+          "score": 3.47265625,
+          "hit": false,
+          "snippet": "Configure how to highlight changes made to Vendor and Vendor Part objects\nYou can configure the Teamcenter environment to highlight changes made to the Vendor o"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/vendor_mgmt_admin.pdf:20",
+          "doc_id": "teamcenter-14.2/vendor_mgmt_admin.pdf",
+          "section": "Configuring the Vendor Management data model",
+          "score": 0.51416015625,
+          "hit": false,
+          "snippet": "Configuring the Vendor Management data model\nYou can configure the Vendor Management data model to meet company requirements and user needs by creating:\n- Custo"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/vendor_mgmt_admin.pdf:25",
+          "doc_id": "teamcenter-14.2/vendor_mgmt_admin.pdf",
+          "section": "Configure how to highlight changes made to Vendor and Vendor Part objects",
+          "score": -0.734375,
+          "hit": false,
+          "snippet": "Configure how to highlight changes made to Vendor and Vendor Part objects\n9. To define which properties of the Vendor or Vendor Part object appear as columns in"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/vendor_mgmt_admin.pdf:24",
+          "doc_id": "teamcenter-14.2/vendor_mgmt_admin.pdf",
+          "section": "Configure how to highlight changes made to Vendor and Vendor Part objects",
+          "score": -1.9345703125,
+          "hit": false,
+          "snippet": "Configure how to highlight changes made to Vendor and Vendor Part objects\n- To enable highlighting for the ManufacturerPart object in the custom template, run t"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/vendor_mgmt_admin.pdf:26",
+          "doc_id": "teamcenter-14.2/vendor_mgmt_admin.pdf",
+          "section": "Configure how to highlight changes made to Vendor and Vendor Part objects",
+          "score": -2.1015625,
+          "hit": false,
+          "snippet": "Configure how to highlight changes made to Vendor and Vendor Part objects\nIn the style sheet for the Problem Items section, add the following:\n<section titleKey"
+        }
+      ]
+    },
+    {
+      "id": "tc142-019",
+      "question": "Is Multi-Site between Teamcenter Rapid Start 14 and an older Rapid Start version possible?",
+      "kind": "fact",
+      "status": "draft",
+      "seconds": 0.4724548369999866,
+      "first_hit_rank": 1,
+      "max_score": 6.45703125,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/installation_windows_client.pdf:165",
+          "doc_id": "teamcenter-14.2/installation_windows_client.pdf",
+          "section": "Note:",
+          "score": 6.45703125,
+          "hit": true,
+          "snippet": "Note:\nWhen you upgrade to Teamcenter 14, the TcRS Multisite Enablement feature is installed. This enables multisite collaboration for OOTB objects between Teamc"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/installation_client_linux.pdf:151",
+          "doc_id": "teamcenter-14.2/installation_client_linux.pdf",
+          "section": "Note:",
+          "score": 6.45703125,
+          "hit": true,
+          "snippet": "Note:\nWhen you upgrade to Teamcenter 14, the TcRS Multisite Enablement feature is installed. This enables multisite collaboration for OOTB objects between Teamc"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/installation_windows_client.pdf:168",
+          "doc_id": "teamcenter-14.2/installation_windows_client.pdf",
+          "section": "Note:",
+          "score": 6.3046875,
+          "hit": true,
+          "snippet": "Note:\n- Depending on the features in your configuration, TEM may display additional panels that are not described in the following procedures.\n- If you use Team"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/installation_client_linux.pdf:154",
+          "doc_id": "teamcenter-14.2/installation_client_linux.pdf",
+          "section": "Note:",
+          "score": 6.3046875,
+          "hit": true,
+          "snippet": "Note:\n- Depending on the features in your configuration, TEM may display additional panels that are not described in the following procedures.\n- If you use Team"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/server_win.pdf:671",
+          "doc_id": "teamcenter-14.2/server_win.pdf",
+          "section": "Teamcenter features",
+          "score": 3.712890625,
+          "hit": false,
+          "snippet": "Teamcenter features\n,  = . , Description = through its internal Jetty HTTP server, which services requests from the Teamcenter web tier. The MUX communicates wi"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/server_unix.pdf:613",
+          "doc_id": "teamcenter-14.2/server_unix.pdf",
+          "section": "Teamcenter features",
+          "score": 3.712890625,
+          "hit": false,
+          "snippet": "Teamcenter features\n,  = . , Description = through its internal Jetty HTTP server, which services requests from the Teamcenter web tier. The MUX communicates wi"
+        }
+      ]
+    },
+    {
+      "id": "tc142-020",
+      "question": "How does planar texture mapping work?",
+      "kind": "fact",
+      "status": "draft",
+      "seconds": 0.5545384479999029,
+      "first_hit_rank": 1,
+      "max_score": 5.97265625,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/working_with_3d_models.pdf:1774",
+          "doc_id": "teamcenter-14.2/working_with_3d_models.pdf",
+          "section": "Planar",
+          "score": 5.97265625,
+          "hit": true,
+          "snippet": "Planar\nSpherical\nusing the cylindrical mapping method, the texture will be evenly mapped on the curving surface and distorted at the top and bottom of the proje"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/working_with_3d_models.pdf:1775",
+          "doc_id": "teamcenter-14.2/working_with_3d_models.pdf",
+          "section": "For this",
+          "score": 0.7646484375,
+          "hit": false,
+          "snippet": "For this\nManually create texture coordinates\nFor texture mapping to have a visual effect on geometry, the geometry also needs texture coordinates. When you crea"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/working_with_3d_models.pdf:1753",
+          "doc_id": "teamcenter-14.2/working_with_3d_models.pdf",
+          "section": "Overview of texture layers",
+          "score": 0.72607421875,
+          "hit": false,
+          "snippet": "Overview of texture layers\nTexture maps are 2D images applied to the surfaces of 3D models. Common uses of texture maps include tiling a pattern across geometry"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/working_with_3d_models.pdf:1754",
+          "doc_id": "teamcenter-14.2/working_with_3d_models.pdf",
+          "section": "Note:",
+          "score": 0.1702880859375,
+          "hit": false,
+          "snippet": "Note:\n- Only texture layer 1 allows the full choice of texture coordinate types (planar, cubic, cylindrical, spherical). Texture layers 2 - 4 support only plana"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/working_with_3d_models.pdf:1778",
+          "doc_id": "teamcenter-14.2/working_with_3d_models.pdf",
+          "section": "Adjusting texture parameters",
+          "score": -0.084716796875,
+          "hit": false,
+          "snippet": "Adjusting texture parameters\nOverview of texture filters\nTexture maps are square or rectangular, but after being mapped to geometry and transformed, the individ"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/working_with_3d_models.pdf:1776",
+          "doc_id": "teamcenter-14.2/working_with_3d_models.pdf",
+          "section": "For this",
+          "score": -0.4609375,
+          "hit": false,
+          "snippet": "For this\nResize the texture coordinates, Do this = In the Dimensions section, do any of the following: \u2022 Enter a value for each parameter. \u2022 Use the sliders.. ,"
+        }
+      ]
+    },
+    {
+      "id": "tc142-021",
+      "question": "How do I negate several nationalities in an Access Manager condition?",
+      "kind": "identifier",
+      "status": "draft",
+      "seconds": 0.627607055999988,
+      "first_hit_rank": 2,
+      "max_score": 0.8076171875,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/security_admin.pdf:366",
+          "doc_id": "teamcenter-14.2/security_admin.pdf",
+          "section": "Access Manager rules for protecting data subject to ITAR",
+          "score": 0.8076171875,
+          "hit": false,
+          "snippet": "Access Manager rules for protecting data subject to ITAR\nUser Citizenship, Value = Two-character ISO 3166 codes identifying a country.. User Citizenship, Descri"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/access_manager.pdf:643",
+          "doc_id": "teamcenter-14.2/access_manager.pdf",
+          "section": "INPUT ARGUMENTS",
+          "score": 0.67822265625,
+          "hit": true,
+          "snippet": "INPUT ARGUMENTS\nnationality, 1 = Two-character ISO 3166 country codes identifying the nationality of the user.. , 1 = This condition accepts multiple nationalit"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/access_manager.pdf:112",
+          "doc_id": "teamcenter-14.2/access_manager.pdf",
+          "section": "INPUT ARGUMENTS",
+          "score": 0.349853515625,
+          "hit": true,
+          "snippet": "INPUT ARGUMENTS\nnationality, 1 = Two-character ISO 3166 country codes identifying the nationality of the group or organization.. , 1 = This condition accepts mu"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/security_admin.pdf:367",
+          "doc_id": "teamcenter-14.2/security_admin.pdf",
+          "section": "Access Manager rules for protecting data subject to ITAR",
+          "score": -1.6005859375,
+          "hit": false,
+          "snippet": "Access Manager rules for protecting data subject to ITAR\nSite Geography, Value = Two-character ISO 3166 codes. This condition accepts negation using a minus (-)"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/security_admin.pdf:361",
+          "doc_id": "teamcenter-14.2/security_admin.pdf",
+          "section": "Basic Access Manager concepts and terms related to ITAR",
+          "score": -1.634765625,
+          "hit": false,
+          "snippet": "Basic Access Manager concepts and terms related to ITAR\nThe following concepts are key to understanding how to apply Access Manager concepts to data subject to "
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/security_admin.pdf:381",
+          "doc_id": "teamcenter-14.2/security_admin.pdf",
+          "section": "Scenario for implementing ADA for government classified data",
+          "score": -2.529296875,
+          "hit": false,
+          "snippet": "Scenario for implementing ADA for government classified data\nIn this scenario, Access Manager rules, government classification, user nationality, geographic loc"
+        }
+      ]
+    },
+    {
+      "id": "tc142-022",
+      "question": "Which class name selects objects by Access Control List in -inputCriteria?",
+      "kind": "identifier",
+      "status": "draft",
+      "seconds": 0.6605692029997954,
+      "first_hit_rank": 1,
+      "max_score": 5.3203125,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/utilities_reference.pdf:1930",
+          "doc_id": "teamcenter-14.2/utilities_reference.pdf",
+          "section": "-inputCriteria",
+          "score": 5.3203125,
+          "hit": true,
+          "snippet": "-inputCriteria\nAccessManager, Selection by = Access Control List. AccessManager, Class name = AM_ACL. AccessManager, Example attribute = {ACL_Name=value}. Logic"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/site_consolidation.pdf:187",
+          "doc_id": "teamcenter-14.2/site_consolidation.pdf",
+          "section": "-inputCriteria",
+          "score": 5.3203125,
+          "hit": true,
+          "snippet": "-inputCriteria\nAccessManager, Selection by = Access Control List. AccessManager, Class name = AM_ACL. AccessManager, Example attribute = {ACL_Name=value}. Logic"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/utilities_reference.pdf:1931",
+          "doc_id": "teamcenter-14.2/utilities_reference.pdf",
+          "section": "-inputCriteria",
+          "score": 0.1151123046875,
+          "hit": false,
+          "snippet": "-inputCriteria\nStylesheet Name. Stylesheets, Class name = StylesheetByDatasetName. Stylesheets, Example attribute = {dataset_name=value}. Stylesheets, Selection"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/site_consolidation.pdf:188",
+          "doc_id": "teamcenter-14.2/site_consolidation.pdf",
+          "section": "-inputCriteria",
+          "score": 0.08465576171875,
+          "hit": false,
+          "snippet": "-inputCriteria\nStylesheet Name. Stylesheets, Class name = StylesheetByDatasetName. Stylesheets, Example attribute = {dataset_name=value}. Stylesheets, Selection"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/utilities_reference.pdf:2960",
+          "doc_id": "teamcenter-14.2/utilities_reference.pdf",
+          "section": "-input_critieria",
+          "score": -0.17041015625,
+          "hit": false,
+          "snippet": "-input_critieria\nIdentifies the criteria for specifying a root objects for export. The class name and attribute values are used to search for the object or obje"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/site_consolidation.pdf:947",
+          "doc_id": "teamcenter-14.2/site_consolidation.pdf",
+          "section": "-input_critieria",
+          "score": -0.17041015625,
+          "hit": false,
+          "snippet": "-input_critieria\nIdentifies the criteria for specifying a root objects for export. The class name and attribute values are used to search for the object or obje"
+        }
+      ]
+    },
+    {
+      "id": "tc142-023",
+      "question": "How much tablespace does PIMANEXPORTRECORD need during an Oracle upgrade?",
+      "kind": "fact",
+      "status": "draft",
+      "seconds": 0.5628630339999745,
+      "first_hit_rank": 1,
+      "max_score": 6.1484375,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/upgrade.pdf:102",
+          "doc_id": "teamcenter-14.2/upgrade.pdf",
+          "section": "Oracle databases:",
+          "score": 6.1484375,
+          "hit": true,
+          "snippet": "Oracle databases:\nTables found in step 2a, Space needed = 1.5 times current space. Tables found in step 2a, Where space is needed = Current tablespace of the gi"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/upgrade.pdf:181",
+          "doc_id": "teamcenter-14.2/upgrade.pdf",
+          "section": "Oracle databases:",
+          "score": 4.859375,
+          "hit": true,
+          "snippet": "Oracle databases:\n4. Determine the amount of additional free space you need to complete the upgrade to Teamcenter 14.2.\n5. Optionally, specify locations for new"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/upgrade.pdf:108",
+          "doc_id": "teamcenter-14.2/upgrade.pdf",
+          "section": "Create a new Oracle tablespace",
+          "score": 2.609375,
+          "hit": false,
+          "snippet": "Create a new Oracle tablespace\nOracle has a 32 GB limit on database file size. If you need more than 32 GBs for the temporary tablespace, you need to create mul"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/upgrade.pdf:107",
+          "doc_id": "teamcenter-14.2/upgrade.pdf",
+          "section": "Create a new Oracle tablespace",
+          "score": 2.32421875,
+          "hit": false,
+          "snippet": "Create a new Oracle tablespace\nIf you are upgrading from a Teamcenter version earlier than 11.2 and your environment uses Oracle, you must create a new, tempora"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/upgrade.pdf:180",
+          "doc_id": "teamcenter-14.2/upgrade.pdf",
+          "section": "Oracle databases:",
+          "score": 1.6728515625,
+          "hit": true,
+          "snippet": "Oracle databases:\n1. Back up existing Teamcenter data.\n2. Determine the tables affected by the upgrade to Teamcenter 14.2.\n- a. Enter the following SQL command:"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/upgrade.pdf:101",
+          "doc_id": "teamcenter-14.2/upgrade.pdf",
+          "section": "Oracle databases:",
+          "score": 1.5166015625,
+          "hit": true,
+          "snippet": "Oracle databases:\n1. Back up existing Teamcenter data.\n2. Determine the tables affected by the upgrade to Teamcenter 14.2.\n- a. Enter the following SQL command:"
+        }
+      ]
+    },
+    {
+      "id": "tc142-024",
+      "question": "What does the collaboration pane show in Multi-Structure Manager?",
+      "kind": "fact",
+      "status": "draft",
+      "seconds": 0.6351034199999503,
+      "first_hit_rank": 1,
+      "max_score": 6.6953125,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/multi_structure_manager.pdf:81",
+          "doc_id": "teamcenter-14.2/multi_structure_manager.pdf",
+          "section": "Multi-Structure Manager panes",
+          "score": 6.6953125,
+          "hit": true,
+          "snippet": "Multi-Structure Manager panes\nThe Multi-Structure Manager interface is divided into various panes.\nCollaboration pane, Purpose = The collaboration pane displays"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/multi_structure_manager.pdf:49",
+          "doc_id": "teamcenter-14.2/multi_structure_manager.pdf",
+          "section": "Multi-Structure Manager interface overview",
+          "score": 5.54296875,
+          "hit": false,
+          "snippet": "Multi-Structure Manager interface overview\n- 1 Collaboration pane\nShows all open structures in the application.\n- 2 Structure tabs\nShows each structure that is "
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/multi_structure_manager.pdf:95",
+          "doc_id": "teamcenter-14.2/multi_structure_manager.pdf",
+          "section": "Navigating the structure panes",
+          "score": 5.109375,
+          "hit": false,
+          "snippet": "Navigating the structure panes\nWhen you first open an object in the Multi-Structure Manager application, the collaboration pane and a structure pane are display"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/multi_structure_manager.pdf:96",
+          "doc_id": "teamcenter-14.2/multi_structure_manager.pdf",
+          "section": "Using the collaboration pane",
+          "score": 4.1171875,
+          "hit": false,
+          "snippet": "Using the collaboration pane\nYou can optionally use the collaboration pane to view the open component in a navigation tree. Any attachments are shown in the col"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/multi_structure_manager.pdf:93",
+          "doc_id": "teamcenter-14.2/multi_structure_manager.pdf",
+          "section": "Opening the Multi-Structure Manager application",
+          "score": 3.55078125,
+          "hit": false,
+          "snippet": "Opening the Multi-Structure Manager application\nThe first time you open Multi-Structure Manager, you see the empty structure pane. You must first create or open"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/multi_structure_manager.pdf:89",
+          "doc_id": "teamcenter-14.2/multi_structure_manager.pdf",
+          "section": "Multi-Structure Manager functions",
+          "score": 3.154296875,
+          "hit": false,
+          "snippet": "Multi-Structure Manager functions\nThe collaboration context object consists of one or more structure contexts, each with different configuration rules. The BOM "
+        }
+      ]
+    },
+    {
+      "id": "tc142-025",
+      "question": "Which Workflow Viewer button lets me edit a task's handlers?",
+      "kind": "fact",
+      "status": "draft",
+      "seconds": 0.644781944999977,
+      "first_hit_rank": 2,
+      "max_score": 5.55078125,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/workflow_designer.pdf:298",
+          "doc_id": "teamcenter-14.2/workflow_designer.pdf",
+          "section": "Edit task handlers",
+          "score": 5.55078125,
+          "hit": false,
+          "snippet": "Edit task handlers\nTo modify task handlers, you must edit the argument table. To edit a handler, perform the following steps from the Task Handlers dialog box i"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/workflow_viewer.pdf:30",
+          "doc_id": "teamcenter-14.2/workflow_viewer.pdf",
+          "section": "Workflow Viewer buttons",
+          "score": 4.71875,
+          "hit": true,
+          "snippet": "Workflow Viewer buttons\nTask Properties, Description = Displays the name, description, attributes, and handlers of the selected task.. Open By Name, Description"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/workflow_designer.pdf:295",
+          "doc_id": "teamcenter-14.2/workflow_designer.pdf",
+          "section": "Create task handlers based on existing handlers",
+          "score": 4.26171875,
+          "hit": false,
+          "snippet": "Create task handlers based on existing handlers\nYou can create new task handlers based on an existing handler. Use this procedure when one or more attributes of"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/workflow_designer.pdf:58",
+          "doc_id": "teamcenter-14.2/workflow_designer.pdf",
+          "section": "Task handlers",
+          "score": 3.287109375,
+          "hit": false,
+          "snippet": "Task handlers\nValue(s), Description = When a predefined handler is selected, this box displays the values of the handler's predefined arguments.. , Description "
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/workflow_viewer.pdf:114",
+          "doc_id": "teamcenter-14.2/workflow_viewer.pdf",
+          "section": "Edit an active workflow process",
+          "score": 3.2734375,
+          "hit": false,
+          "snippet": "Edit an active workflow process\n1. Open the active workflow process you want to edit in Workflow Viewer. Do so by locating an object involved in the workflow pr"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/workflow_designer.pdf:186",
+          "doc_id": "teamcenter-14.2/workflow_designer.pdf",
+          "section": "View task handlers",
+          "score": 3.177734375,
+          "hit": false,
+          "snippet": "View task handlers\nViewing task handlers in browse mode allows read access only.\n1. Click Browse Mode.\n2. Select the task whose handlers you want to view. To vi"
+        }
+      ]
+    },
+    {
+      "id": "tc142-026",
+      "question": "Which activity categories are allowed in Part Planner keywords?",
+      "kind": "identifier",
+      "status": "draft",
+      "seconds": 0.7173474530000021,
+      "first_hit_rank": null,
+      "max_score": -0.092529296875,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/part_planner.pdf:29",
+          "doc_id": "teamcenter-14.2/part_planner.pdf",
+          "section": "1. What is Part Planner?",
+          "score": -0.092529296875,
+          "hit": false,
+          "snippet": "1. What is Part Planner?\nPart Planner allows you to design a plan that details how to manufacture a piece part. The manufacturing process plan includes a top-le"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/part_planner.pdf:91",
+          "doc_id": "teamcenter-14.2/part_planner.pdf",
+          "section": "Part Planner interface overview",
+          "score": -1.1005859375,
+          "hit": false,
+          "snippet": "Part Planner interface overview\n1, 1 = Structure view. 1, 2 = Displays all the information pertaining to a structure.. 2, 1 = Multiple structure views. 2, 2 = S"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/part_planner.pdf:32",
+          "doc_id": "teamcenter-14.2/part_planner.pdf",
+          "section": "Displaying information",
+          "score": -2.263671875,
+          "hit": false,
+          "snippet": "Displaying information\nYou can display a variety of information in the primary and secondary views of Part Planner. Many of the secondary views are only availab"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/part_planner.pdf:3",
+          "doc_id": "teamcenter-14.2/part_planner.pdf",
+          "section": "Contents",
+          "score": -2.32421875,
+          "hit": false,
+          "snippet": "Contents\nWhat is Part Planner? 1-1, 1 = . Part planning process example 2-1, 1 = Part planning process example 2-1. Part Planner general functionality, 1 = . Di"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/part_planner.pdf:102",
+          "doc_id": "teamcenter-14.2/part_planner.pdf",
+          "section": "Part Planner menus",
+          "score": -2.58203125,
+          "hit": false,
+          "snippet": "Part Planner menus\nFile\u2192New\u2192Process, Purpose = Creates a new process under the selected line in the structure pane or as a new root process.. File\u2192New\u2192Operation"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/part_planner.pdf:42",
+          "doc_id": "teamcenter-14.2/part_planner.pdf",
+          "section": "List of manufacturing views",
+          "score": -2.8125,
+          "hit": false,
+          "snippet": "List of manufacturing views\noperation. Use this view to arrange the boxes and create a sequential flow of processes, operations, or activities within the select"
+        }
+      ]
+    },
+    {
+      "id": "tc142-027",
+      "question": "How do I create a service catalog in Linked Data Framework?",
+      "kind": "procedure",
+      "status": "draft",
+      "seconds": 0.585487804999957,
+      "first_hit_rank": 1,
+      "max_score": 9.21875,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/linked_data_framework.pdf:90",
+          "doc_id": "teamcenter-14.2/linked_data_framework.pdf",
+          "section": "Create a new service catalog",
+          "score": 9.21875,
+          "hit": true,
+          "snippet": "Create a new service catalog\nThe Linked Data Framework provider catalog typically reflects specific functionality in Teamcenter, and it is referred to as a serv"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/business_modeler_ide.pdf:936",
+          "doc_id": "teamcenter-14.2/business_modeler_ide.pdf",
+          "section": "Create a new service catalog",
+          "score": 9.21875,
+          "hit": true,
+          "snippet": "Create a new service catalog\nThe Linked Data Framework provider catalog typically reflects specific functionality in Teamcenter, and it is referred to as a serv"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/business_modeler_ide.pdf:937",
+          "doc_id": "teamcenter-14.2/business_modeler_ide.pdf",
+          "section": "Create a new Linked Data Framework service",
+          "score": 7.4765625,
+          "hit": false,
+          "snippet": "Create a new Linked Data Framework service\nThe Linked Data Framework services are used to create factory APIs that are used programmatically to link to external"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/linked_data_framework.pdf:91",
+          "doc_id": "teamcenter-14.2/linked_data_framework.pdf",
+          "section": "Create a new Linked Data Framework service",
+          "score": 7.4765625,
+          "hit": false,
+          "snippet": "Create a new Linked Data Framework service\nThe Linked Data Framework services are used to create factory APIs that are used programmatically to link to external"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/linked_data_framework.pdf:88",
+          "doc_id": "teamcenter-14.2/linked_data_framework.pdf",
+          "section": "Overview of exposing additional services using Linked Data Framework",
+          "score": 5.84375,
+          "hit": true,
+          "snippet": "Overview of exposing additional services using Linked Data Framework\nA third-party application can integrate with Teamcenter functionality such as Requirements "
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/linked_data_framework.pdf:54",
+          "doc_id": "teamcenter-14.2/linked_data_framework.pdf",
+          "section": "Create a Linked Data Framework site in Teamcenter representing the external application",
+          "score": 4.01171875,
+          "hit": false,
+          "snippet": "Create a Linked Data Framework site in Teamcenter representing the external application\n6. Type the secret phrase, the one you provided above, again in the Re-t"
+        }
+      ]
+    },
+    {
+      "id": "tc142-028",
+      "question": "What does the $PROJECT_MEMBER argument do in a workflow notification?",
+      "kind": "identifier",
+      "status": "draft",
+      "seconds": 0.5523480609999751,
+      "first_hit_rank": 3,
+      "max_score": 3.037109375,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/workflow_designer.pdf:1281",
+          "doc_id": "teamcenter-14.2/workflow_designer.pdf",
+          "section": "\u00b7 $PROJECT_ADMINISTRATOR",
+          "score": 3.037109375,
+          "hit": false,
+          "snippet": "\u00b7 $PROJECT_ADMINISTRATOR\n$PROJECT_TEAM_ADMINISTRATOR $PROJECT_AUTHOR $PROJECT_MEMBER\nThese values dynamically evaluate project team members belonging to the rol"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/workflow_designer.pdf:1381",
+          "doc_id": "teamcenter-14.2/workflow_designer.pdf",
+          "section": "\u00b7 $PROJECT_ADMINISTRATOR $PROJECT_MEMBER $PROJECT_TEAM_ADMINISTRATOR $PROJECT_AUTHOR",
+          "score": 2.8984375,
+          "hit": false,
+          "snippet": "\u00b7 $PROJECT_ADMINISTRATOR $PROJECT_MEMBER $PROJECT_TEAM_ADMINISTRATOR $PROJECT_AUTHOR\nDynamically evaluates project team members belonging to the role specified "
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/workflow_designer.pdf:1321",
+          "doc_id": "teamcenter-14.2/workflow_designer.pdf",
+          "section": "\u00b7 $UNDECIDED",
+          "score": 2.794921875,
+          "hit": true,
+          "snippet": "\u00b7 $UNDECIDED\nSends email to the users who have not set the decision for the task.\n- $PROJECT_ADMINISTRATOR\n$PROJECT_TEAM_ADMINISTRATOR\n$PROJECT_AUTHOR\n$PROJECT_"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/workflow_designer.pdf:809",
+          "doc_id": "teamcenter-14.2/workflow_designer.pdf",
+          "section": "\u00b7 $PROJECT_ADMINISTRATOR, $PROJECT_TEAM_ADMINISTRATOR, $PROJECT_AUTHOR, $PROJECT_MEMBER[group::role]",
+          "score": 2.5234375,
+          "hit": true,
+          "snippet": "\u00b7 $PROJECT_ADMINISTRATOR, $PROJECT_TEAM_ADMINISTRATOR, $PROJECT_AUTHOR, $PROJECT_MEMBER[group::role]\nDynamically adds the project team members belonging to the "
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/workflow_designer.pdf:1039",
+          "doc_id": "teamcenter-14.2/workflow_designer.pdf",
+          "section": "\u00b7 $TARGET_OWNER [type]",
+          "score": 2.138671875,
+          "hit": true,
+          "snippet": "\u00b7 $TARGET_OWNER [type]\nAdds the owner of the first target of the specified type to the signoff member list and as the responsible party. The type value is optio"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/workflow_designer.pdf:1008",
+          "doc_id": "teamcenter-14.2/workflow_designer.pdf",
+          "section": "\u00b7 $TARGET_OWNER [type]",
+          "score": 2.138671875,
+          "hit": true,
+          "snippet": "\u00b7 $TARGET_OWNER [type]\nAdds the owner of the first target of the specified type to the signoff member list and as the responsible party. The type value is optio"
+        }
+      ]
+    },
+    {
+      "id": "tc142-029",
+      "question": "What must the ingress controller allow when installing Teamcenter microservices on Kubernetes?",
+      "kind": "fact",
+      "status": "draft",
+      "seconds": 0.5451759380000567,
+      "first_hit_rank": 1,
+      "max_score": 5.546875,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/server_unix.pdf:277",
+          "doc_id": "teamcenter-14.2/server_unix.pdf",
+          "section": "Note:",
+          "score": 5.546875,
+          "hit": true,
+          "snippet": "Note:\nFor installation in a Kubernetes environment, two prerequisites must be in place before configuring a microservice node and its microservices. These prere"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/server_unix.pdf:281",
+          "doc_id": "teamcenter-14.2/server_unix.pdf",
+          "section": "Example:",
+          "score": 1.11328125,
+          "hit": false,
+          "snippet": "Example:\nContainer Registry URL, Do this = Enter the machine name or IP address and port of the container registry. Do not enter a protocol.. Container Reposito"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/server_unix.pdf:278",
+          "doc_id": "teamcenter-14.2/server_unix.pdf",
+          "section": "Example:",
+          "score": 0.9677734375,
+          "hit": false,
+          "snippet": "Example:\nFor an nginx ingress controller, the solution is to define the following setting (highlighted in yellow) in the nginx config map:\n- Set up a Persistent"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/server_unix.pdf:243",
+          "doc_id": "teamcenter-14.2/server_unix.pdf",
+          "section": "Microservices and the microservice framework",
+          "score": 0.6640625,
+          "hit": false,
+          "snippet": "Microservices and the microservice framework\nVarious Teamcenter solutions and applications include microservices as part of their deployment. For example:\n- The"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/server_win.pdf:246",
+          "doc_id": "teamcenter-14.2/server_win.pdf",
+          "section": "Microservices and the microservice framework",
+          "score": 0.6630859375,
+          "hit": false,
+          "snippet": "Microservices and the microservice framework\nVarious Teamcenter solutions and applications include microservices as part of their deployment. For example:\n- The"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/server_win.pdf:254",
+          "doc_id": "teamcenter-14.2/server_win.pdf",
+          "section": "Install Teamcenter microservices",
+          "score": 0.255859375,
+          "hit": false,
+          "snippet": "Install Teamcenter microservices\n1. In the Features panel in TEM, under Microservices, select Microservice Framework and the microservices you want to install.\n"
+        }
+      ]
+    },
+    {
+      "id": "tc142-c01",
+      "question": "How do I set up a VLAN trunk between two network switches?",
+      "kind": "control",
+      "status": "draft",
+      "seconds": 0.6306851570000163,
+      "first_hit_rank": null,
+      "max_score": -6.01171875,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/site_consolidation.pdf:1051",
+          "doc_id": "teamcenter-14.2/site_consolidation.pdf",
+          "section": "Install the shared network configuration files",
+          "score": -6.01171875,
+          "hit": false,
+          "snippet": "Install the shared network configuration files\n/> <transientvolume id=\"6b09e484075f338b6299c2eeb83164f9\" enterpriseid=\"513205560\" root=\"D:\\\\SCSE2\\\\transientVolu"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/web_app_deployment.pdf:78",
+          "doc_id": "teamcenter-14.2/web_app_deployment.pdf",
+          "section": "Configure Microsoft IIS load balancing",
+          "score": -6.75390625,
+          "hit": false,
+          "snippet": "Configure Microsoft IIS load balancing\n- d. In the Host Parameters dialog box, select 1 from the Priority list. Priority sets a unique ID for each node in the c"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/site_consolidation.pdf:1050",
+          "doc_id": "teamcenter-14.2/site_consolidation.pdf",
+          "section": "Install the shared network configuration files",
+          "score": -6.87109375,
+          "hit": false,
+          "snippet": "Install the shared network configuration files\noverridable=\"true\" /> </fccdefaults> <fscgroup id=\"scse_group\"> <fsc id=\"FSC_cii3p070_ntpriv_scse1\" address=\"http"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/web_app_deployment.pdf:77",
+          "doc_id": "teamcenter-14.2/web_app_deployment.pdf",
+          "section": "Configure Microsoft IIS load balancing",
+          "score": -6.9921875,
+          "hit": false,
+          "snippet": "Configure Microsoft IIS load balancing\n- c. If your server has more than one network adapter, click Unicast for the Cluster operation mode. If you are using a s"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/transition_enterprise_to_teamcenter.pdf:138",
+          "doc_id": "teamcenter-14.2/transition_enterprise_to_teamcenter.pdf",
+          "section": "Note:",
+          "score": -7.1328125,
+          "hit": false,
+          "snippet": "Note:\nYou can also create a switch from classic client. To do so, choose Create\u2192Administrative Classes\u2192GMS Classes\u2192Switch.\n2. Select Switch from the list of cla"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/transition_enterprise_to_teamcenter.pdf:112",
+          "doc_id": "teamcenter-14.2/transition_enterprise_to_teamcenter.pdf",
+          "section": "Create a transfer option set in Teamcenter Enterprise",
+          "score": -7.9609375,
+          "hit": false,
+          "snippet": "Create a transfer option set in Teamcenter Enterprise\n1. In Data Exchange Administration Editor, choose New\u2192Others from the left navigation pane.\nNote:\nYou can "
+        }
+      ]
+    },
+    {
+      "id": "tc142-c02",
+      "question": "What is a good recipe for sourdough bread?",
+      "kind": "control",
+      "status": "draft",
+      "seconds": 0.5787919770000371,
+      "first_hit_rank": null,
+      "max_score": -6.6875,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/smart_discovery_4gd.pdf:448",
+          "doc_id": "teamcenter-14.2/smart_discovery_4gd.pdf",
+          "section": "Creating and editing search recipes",
+          "score": -6.6875,
+          "hit": false,
+          "snippet": "Creating and editing search recipes\n- Click Down to move one or more selected terms in the parent group. Each click of the button moves the selection down by on"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/smart_discovery_4gd.pdf:447",
+          "doc_id": "teamcenter-14.2/smart_discovery_4gd.pdf",
+          "section": "Creating and editing search recipes",
+          "score": -6.69140625,
+          "hit": false,
+          "snippet": "Creating and editing search recipes\nIn 4GD, the combinations of criteria you use to make a specific search are referred to as a recipe. You can display and edit"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/smart_discovery_4gd.pdf:1115",
+          "doc_id": "teamcenter-14.2/smart_discovery_4gd.pdf",
+          "section": "Guidelines for creating search recipes",
+          "score": -6.875,
+          "hit": false,
+          "snippet": "Guidelines for creating search recipes\nIn the interest of better performance, search recipes have several restrictions:\n- A NOT operation is allowed only in sel"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/smart_discovery_4gd.pdf:435",
+          "doc_id": "teamcenter-14.2/smart_discovery_4gd.pdf",
+          "section": "Learn about views",
+          "score": -7.19140625,
+          "hit": false,
+          "snippet": "Learn about views\nContent Search, View type = Secondary. Content Search, Behavior of this type can exist per network. = Uses the same content structure as its p"
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/administering_manufacturing_planning.pdf:196",
+          "doc_id": "teamcenter-14.2/administering_manufacturing_planning.pdf",
+          "section": "Create an MBOM from a recipe",
+          "score": -7.296875,
+          "hit": false,
+          "snippet": "Create an MBOM from a recipe\nYou can automatically create an MBOM based on a recipe. A recipe consists of search criteria saved on each node of an MBOM template"
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/multi-bom_manager.pdf:457",
+          "doc_id": "teamcenter-14.2/multi-bom_manager.pdf",
+          "section": "Create an MBOM from a recipe",
+          "score": -7.296875,
+          "hit": false,
+          "snippet": "Create an MBOM from a recipe\nYou can automatically create an MBOM based on a recipe. A recipe consists of search criteria saved on each node of an MBOM template"
+        }
+      ]
+    },
+    {
+      "id": "tc142-c03",
+      "question": "How do I configure the Teamcenter Gateway for SAP (T4S) to transfer a material master?",
+      "kind": "control",
+      "status": "draft",
+      "seconds": 0.6395671939999374,
+      "first_hit_rank": null,
+      "max_score": 1.77734375,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "teamcenter-14.2/multi-site_collaboration.pdf:1004",
+          "doc_id": "teamcenter-14.2/multi-site_collaboration.pdf",
+          "section": "Caution:",
+          "score": 1.77734375,
+          "hit": false,
+          "snippet": "Caution:\nIf you are transferring through a hub site, perform this step only at the hub site. Do not check out objects to a site from the originating site.\n- a. "
+        },
+        {
+          "rank": 2,
+          "chunk_id": "teamcenter-14.2/data_exchange.pdf:181",
+          "doc_id": "teamcenter-14.2/data_exchange.pdf",
+          "section": "Exporting a configured bill of materials (BOM)",
+          "score": 0.380126953125,
+          "hit": false,
+          "snippet": "Exporting a configured bill of materials (BOM)\nYou can export a configured BOM from My Teamcenter. You can also export a configured BOM from a command line usin"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "teamcenter-14.2/transition_enterprise_to_teamcenter.pdf:9",
+          "doc_id": "teamcenter-14.2/transition_enterprise_to_teamcenter.pdf",
+          "section": "Deploying the Teamcenter Enterprise thin clients",
+          "score": 0.2159423828125,
+          "hit": false,
+          "snippet": "Deploying the Teamcenter Enterprise thin clients\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 GMS configuration \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500, 1 = 6-16 6-17. Initial GMS configura"
+        },
+        {
+          "rank": 4,
+          "chunk_id": "teamcenter-14.2/environment_manager.pdf:222",
+          "doc_id": "teamcenter-14.2/environment_manager.pdf",
+          "section": "Gateway security settings",
+          "score": -0.0826416015625,
+          "hit": false,
+          "snippet": "Gateway security settings\nIn this step, you configure settings for the Active Workspace Gateway.\nKeystore Zip File, Description = Specifies the location of the "
+        },
+        {
+          "rank": 5,
+          "chunk_id": "teamcenter-14.2/part_planner.pdf:738",
+          "doc_id": "teamcenter-14.2/part_planner.pdf",
+          "section": "Tip:",
+          "score": -0.390625,
+          "hit": false,
+          "snippet": "Tip:\n1. In the Work Instructions view, click .\n2. Teamcenter creates a placeholder for the table on the work instruction page.\n2. Save the work instruction.\n4. "
+        },
+        {
+          "rank": 6,
+          "chunk_id": "teamcenter-14.2/server_unix.pdf:343",
+          "doc_id": "teamcenter-14.2/server_unix.pdf",
+          "section": "10. In the Gateway Security Settings panel, enter the required values:",
+          "score": -0.52734375,
+          "hit": false,
+          "snippet": "10. In the Gateway Security Settings panel, enter the required values:\nKeystore Zip File, Description = Enter the location of the keystore zip file (keys.zip) g"
+        }
+      ]
+    }
+  ]
+}

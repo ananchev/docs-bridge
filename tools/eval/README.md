@@ -15,7 +15,8 @@ full flag/env list.
 |---|---|
 | `embed_upgrade_parity.py` | **Phase A gate (blocking for the Mac mini)** — does a new embedder *runtime* (onnxruntime/tokenizers/numpy) put text where the old one did, and no further from the stored vectors than the old runtime itself? `dump` inside each image, `compare` anywhere. Checks model bytes, token ids, old-vs-new vectors, and drift vs stored. |
 | `retrieval_ab.py` | **Gate 2, Mac mini old vs new** — the labelled question set (`notes/gate2/questions-*.yaml`) through the real `Searcher` in each image against the same collection: hit@k, MRR, control abstention; `compare` fails on any question the old image answered and the new one misses. |
-| `reembed_to_collection.py` | Re-embed an existing collection's chunks with the ONNX backend into a NEW collection — the substrate for Gate 2 and the embed-speed A/B. |
+| `reembed_to_collection.py` | Re-embed an existing collection's chunks into a NEW collection (same point ids), in-process or through an embedder service (`--embed-url`); `--heading-prefix` puts each chunk's headings in front of its text — measures a chunking change without a re-parse. |
+| `gold_ranks.py` | For a missed question: where its LABELLED answer chunks rank in dense, sparse and fused retrieval, and their rerank score next to the pool's k-th — a retrieval miss or a rerank miss. |
 | `recall_topn.py` | Decide whether lowering rerank `top_n` loses retrieval quality (one deep retrieve contains every smaller `top_n` as a prefix). |
 | `diag_channels.py` | Decompose hybrid retrieval to find WHICH first-stage channel fails to surface the rerank-confirmed gold chunk. |
 | `validate_union.py` | Score first-stage strategies against the globally-best (rerank-confirmed) answers, avoiding tie-jitter false losses. |

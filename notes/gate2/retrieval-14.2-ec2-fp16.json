@@ -12,6 +12,7 @@
     "device": null,
     "precision": null
   },
+  "doc_prefix": null,
   "rerank": {
     "top_n": 40,
     "multi_top_n": 60,
@@ -26,7 +27,7 @@
     "mrr": 0.8620689655172413,
     "controls_abstaining": 2,
     "draft_labels": 32,
-    "median_seconds": 0.47952985499998135,
+    "median_seconds": 0.49041351300002134,
     "k": 6
   },
   "questions": [
@@ -35,7 +36,7 @@
       "question": "How do I export a BOM to a Briefcase file without Teamcenter Integration Framework?",
       "kind": "procedure",
       "status": "draft",
-      "seconds": 0.5241645629999994,
+      "seconds": 0.5365742850001425,
       "first_hit_rank": 1,
       "max_score": 8.703125,
       "top": [
@@ -100,7 +101,7 @@
       "question": "Can I view a workflow process when I am not a participant in it?",
       "kind": "fact",
       "status": "draft",
-      "seconds": 0.349997511999959,
+      "seconds": 0.3587112140000954,
       "first_hit_rank": 1,
       "max_score": 6.70703125,
       "top": [
@@ -128,7 +129,7 @@
           "doc_id": "teamcenter-14.2/teamcenter_basics.pdf",
           "section": "Viewing a workflow process",
           "score": 6.34375,
-          "hit": false,
+          "hit": true,
           "snippet": "How you view workflow task progress depends on whether you are a participant in the workflow.\n- To use Workflow Viewer to view the progress of tasks in a workfl"
         },
         {
@@ -165,7 +166,7 @@
       "question": "What value does TCAE_installation_level get after installing GM Overlay?",
       "kind": "identifier",
       "status": "draft",
-      "seconds": 0.38421281600000157,
+      "seconds": 0.39537749099986286,
       "first_hit_rank": 1,
       "max_score": 4.91796875,
       "top": [
@@ -230,7 +231,7 @@
       "question": "How do I put a percent sign in the text of a rubber stamp markup?",
       "kind": "fact",
       "status": "draft",
-      "seconds": 0.5675680619999639,
+      "seconds": 0.5826427800000147,
       "first_hit_rank": 1,
       "max_score": 4.81640625,
       "top": [
@@ -295,7 +296,7 @@
       "question": "How can I check which locales are supported on a Linux host?",
       "kind": "procedure",
       "status": "draft",
-      "seconds": 0.37499187600002415,
+      "seconds": 0.3861716029998661,
       "first_hit_rank": 1,
       "max_score": 6.40234375,
       "top": [
@@ -360,7 +361,7 @@
       "question": "How do I run the Visualization Server Manager as a Linux daemon?",
       "kind": "procedure",
       "status": "draft",
-      "seconds": 0.47300760499996386,
+      "seconds": 0.4861496949999946,
       "first_hit_rank": 1,
       "max_score": 6.53125,
       "top": [
@@ -425,7 +426,7 @@
       "question": "What format must the GM Overlay prefix ID have?",
       "kind": "fact",
       "status": "draft",
-      "seconds": 0.3625165559999459,
+      "seconds": 0.3715849929999422,
       "first_hit_rank": 1,
       "max_score": 5.15234375,
       "top": [
@@ -490,7 +491,7 @@
       "question": "What are the steps to deploy product-scoped cacheless search?",
       "kind": "procedure",
       "status": "draft",
-      "seconds": 0.5742824010000049,
+      "seconds": 0.6028441349999412,
       "first_hit_rank": 1,
       "max_score": 6.38671875,
       "top": [
@@ -555,7 +556,7 @@
       "question": "In what order are Shape Search results shown?",
       "kind": "fact",
       "status": "draft",
-      "seconds": 0.4486011289999965,
+      "seconds": 0.4622313130000748,
       "first_hit_rank": 1,
       "max_score": 5.76953125,
       "top": [
@@ -620,7 +621,7 @@
       "question": "What does the preference Fnd0AllowSuggestiveLocationCode control?",
       "kind": "identifier",
       "status": "draft",
-      "seconds": 0.3158065469999656,
+      "seconds": 0.3244235720001143,
       "first_hit_rank": null,
       "max_score": -2.583984375,
       "top": [
@@ -685,7 +686,7 @@
       "question": "What FMS read cache size is recommended when the host acts as a cache server?",
       "kind": "fact",
       "status": "draft",
-      "seconds": 0.6633525400000053,
+      "seconds": 0.6838955900000201,
       "first_hit_rank": 1,
       "max_score": 6.28125,
       "top": [
@@ -750,7 +751,7 @@
       "question": "Why does the ODS daemon release its license and restart?",
       "kind": "fact",
       "status": "draft",
-      "seconds": 0.48605210499999885,
+      "seconds": 0.49467733100004807,
       "first_hit_rank": 1,
       "max_score": 4.9765625,
       "top": [
@@ -815,7 +816,7 @@
       "question": "What is the strong data model library for C++ called on Linux servers?",
       "kind": "identifier",
       "status": "draft",
-      "seconds": 0.5125149440000314,
+      "seconds": 0.5272331619999022,
       "first_hit_rank": 1,
       "max_score": 3.953125,
       "top": [
@@ -880,7 +881,7 @@
       "question": "What happens when I open a ValidationRuleSet dataset from the rich client?",
       "kind": "procedure",
       "status": "draft",
-      "seconds": 0.5089346579999869,
+      "seconds": 0.5232600859999366,
       "first_hit_rank": 1,
       "max_score": 5.390625,
       "top": [
@@ -945,7 +946,7 @@
       "question": "How do I find and clean up corrupted datasets?",
       "kind": "procedure",
       "status": "draft",
-      "seconds": 0.4348955170000295,
+      "seconds": 0.45075121400009266,
       "first_hit_rank": 1,
       "max_score": 6.24609375,
       "top": [
@@ -1010,7 +1011,7 @@
       "question": "Where are the dataset files placed when exporting PLM XML?",
       "kind": "fact",
       "status": "draft",
-      "seconds": 0.40316859300003216,
+      "seconds": 0.4144250940000802,
       "first_hit_rank": 1,
       "max_score": 3.919921875,
       "top": [
@@ -1075,7 +1076,7 @@
       "question": "How do I import weld points and datums into a structure?",
       "kind": "procedure",
       "status": "draft",
-      "seconds": 0.5242959519999886,
+      "seconds": 0.538802030999932,
       "first_hit_rank": 1,
       "max_score": 7.0,
       "top": [
@@ -1140,7 +1141,7 @@
       "question": "Which attribute types can be tracked for changes on Vendor objects?",
       "kind": "fact",
       "status": "draft",
-      "seconds": 0.4113075550000076,
+      "seconds": 0.41913475700016534,
       "first_hit_rank": 2,
       "max_score": 3.560546875,
       "top": [
@@ -1205,7 +1206,7 @@
       "question": "Is Multi-Site between Teamcenter Rapid Start 14 and an older Rapid Start version possible?",
       "kind": "fact",
       "status": "draft",
-      "seconds": 0.4252175940000029,
+      "seconds": 0.43744323600003554,
       "first_hit_rank": 1,
       "max_score": 6.89453125,
       "top": [
@@ -1270,7 +1271,7 @@
       "question": "How does planar texture mapping work?",
       "kind": "fact",
       "status": "draft",
-      "seconds": 0.5347986510000169,
+      "seconds": 0.5476714230001107,
       "first_hit_rank": 1,
       "max_score": 5.171875,
       "top": [
@@ -1335,7 +1336,7 @@
       "question": "How do I negate several nationalities in an Access Manager condition?",
       "kind": "identifier",
       "status": "draft",
-      "seconds": 0.46494217200000776,
+      "seconds": 0.4807019140000648,
       "first_hit_rank": 1,
       "max_score": 0.79296875,
       "top": [
@@ -1400,7 +1401,7 @@
       "question": "Which class name selects objects by Access Control List in -inputCriteria?",
       "kind": "identifier",
       "status": "draft",
-      "seconds": 0.6536850389999813,
+      "seconds": 0.6689256769998337,
       "first_hit_rank": 1,
       "max_score": 1.3466796875,
       "top": [
@@ -1419,7 +1420,7 @@
           "doc_id": "teamcenter-14.2/utilities_reference.pdf",
           "section": "-inputCriteria",
           "score": 1.3466796875,
-          "hit": false,
+          "hit": true,
           "snippet": "AccessManager, Selection by = Access Control List. AccessManager, Class name = AM_ACL. AccessManager, Example attribute = {ACL_Name=value}. LogicalObjects, Sele"
         },
         {
@@ -1436,7 +1437,7 @@
           "chunk_id": "teamcenter-14.2/site_consolidation.pdf:947",
           "doc_id": "teamcenter-14.2/site_consolidation.pdf",
           "section": "-input_critieria",
-          "score": -3.3203125,
+          "score": -3.322265625,
           "hit": false,
           "snippet": "Identifies the criteria for specifying a root objects for export. The class name and attribute values are used to search for the object or objects you want expo"
         },
@@ -1445,7 +1446,7 @@
           "chunk_id": "teamcenter-14.2/utilities_reference.pdf:2960",
           "doc_id": "teamcenter-14.2/utilities_reference.pdf",
           "section": "-input_critieria",
-          "score": -3.3203125,
+          "score": -3.322265625,
           "hit": false,
           "snippet": "Identifies the criteria for specifying a root objects for export. The class name and attribute values are used to search for the object or objects you want expo"
         },
@@ -1465,7 +1466,7 @@
       "question": "How much tablespace does PIMANEXPORTRECORD need during an Oracle upgrade?",
       "kind": "fact",
       "status": "draft",
-      "seconds": 0.5837362610000127,
+      "seconds": 0.6021628209998653,
       "first_hit_rank": 1,
       "max_score": 5.66796875,
       "top": [
@@ -1530,7 +1531,7 @@
       "question": "What does the collaboration pane show in Multi-Structure Manager?",
       "kind": "fact",
       "status": "draft",
-      "seconds": 0.5380232449999767,
+      "seconds": 0.5490014760000577,
       "first_hit_rank": 1,
       "max_score": 7.1875,
       "top": [
@@ -1595,7 +1596,7 @@
       "question": "Which Workflow Viewer button lets me edit a task's handlers?",
       "kind": "fact",
       "status": "draft",
-      "seconds": 0.54357741299998,
+      "seconds": 0.5549077059999945,
       "first_hit_rank": null,
       "max_score": 5.37890625,
       "top": [
@@ -1660,7 +1661,7 @@
       "question": "Which activity categories are allowed in Part Planner keywords?",
       "kind": "identifier",
       "status": "draft",
-      "seconds": 0.49494923600002494,
+      "seconds": 0.5030242910002016,
       "first_hit_rank": null,
       "max_score": -0.27685546875,
       "top": [
@@ -1725,14 +1726,14 @@
       "question": "How do I create a service catalog in Linked Data Framework?",
       "kind": "procedure",
       "status": "draft",
-      "seconds": 0.5392237319999822,
+      "seconds": 0.5503190399999767,
       "first_hit_rank": 1,
       "max_score": 8.6484375,
       "top": [
         {
           "rank": 1,
-          "chunk_id": "teamcenter-14.2/linked_data_framework.pdf:90",
-          "doc_id": "teamcenter-14.2/linked_data_framework.pdf",
+          "chunk_id": "teamcenter-14.2/business_modeler_ide.pdf:936",
+          "doc_id": "teamcenter-14.2/business_modeler_ide.pdf",
           "section": "Create a new service catalog",
           "score": 8.6484375,
           "hit": true,
@@ -1740,8 +1741,8 @@
         },
         {
           "rank": 2,
-          "chunk_id": "teamcenter-14.2/business_modeler_ide.pdf:936",
-          "doc_id": "teamcenter-14.2/business_modeler_ide.pdf",
+          "chunk_id": "teamcenter-14.2/linked_data_framework.pdf:90",
+          "doc_id": "teamcenter-14.2/linked_data_framework.pdf",
           "section": "Create a new service catalog",
           "score": 8.6484375,
           "hit": true,
@@ -1790,7 +1791,7 @@
       "question": "What does the $PROJECT_MEMBER argument do in a workflow notification?",
       "kind": "identifier",
       "status": "draft",
-      "seconds": 0.4616803300000356,
+      "seconds": 0.4743255280000085,
       "first_hit_rank": 2,
       "max_score": 3.2890625,
       "top": [
@@ -1855,7 +1856,7 @@
       "question": "What must the ingress controller allow when installing Teamcenter microservices on Kubernetes?",
       "kind": "fact",
       "status": "draft",
-      "seconds": 0.49782850700000836,
+      "seconds": 0.5116903699999966,
       "first_hit_rank": 1,
       "max_score": 5.6953125,
       "top": [
@@ -1920,7 +1921,7 @@
       "question": "How do I set up a VLAN trunk between two network switches?",
       "kind": "control",
       "status": "draft",
-      "seconds": 0.4633525719999625,
+      "seconds": 0.4758945280000262,
       "first_hit_rank": null,
       "max_score": -5.65625,
       "top": [
@@ -1985,7 +1986,7 @@
       "question": "What is a good recipe for sourdough bread?",
       "kind": "control",
       "status": "draft",
-      "seconds": 0.4567022199999542,
+      "seconds": 0.47104504799995084,
       "first_hit_rank": null,
       "max_score": -6.35546875,
       "top": [
@@ -2050,7 +2051,7 @@
       "question": "How do I configure the Teamcenter Gateway for SAP (T4S) to transfer a material master?",
       "kind": "control",
       "status": "draft",
-      "seconds": 0.395181612999977,
+      "seconds": 0.4056627259999459,
       "first_hit_rank": null,
       "max_score": 1.7255859375,
       "top": [

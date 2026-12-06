@@ -19,6 +19,11 @@ started at another precision next to the live one:
 
     python tools/eval/reembed_to_collection.py --source teamcenter-14.2 \
         --target teamcenter_14_2_fp32 --embed-url http://embedder-fp32:8090 --fresh
+
+--heading-prefix measures putting each chunk's headings in front of its text (what
+Docling's chunker.contextualize() does) without a re-parse: the copy's `text` -- the
+one the embedder and the reranker both see -- becomes the headings, one per line,
+then the chunk text.
 """
 
 from __future__ import annotations
@@ -37,8 +42,11 @@ _FIELDS = (
 )
 
 
-def _chunk_from_payload(p: dict) -> Chunk:
-    return Chunk(**{k: p.get(k) for k in _FIELDS})
+def _chunk_from_payload(p: dict, heading_prefix: bool) -> Chunk:
+    c = Chunk(**{k: p.get(k) for k in _FIELDS})
+    if heading_prefix and c.section_path:
+        c.text = "\n".join(c.section_path.split(" > ") + [c.text])
+    return c
 
 
 def main() -> int:
@@ -53,6 +61,8 @@ def main() -> int:
     ap.add_argument("--precision", choices=["int8", "fp16", "fp32"])
     ap.add_argument("--batch", type=int, default=64)
     ap.add_argument("--fresh", action="store_true", help="drop target first")
+    ap.add_argument("--heading-prefix", action="store_true",
+                    help="headings in front of each chunk's text (see above)")
     ap.add_argument("--limit", type=int, default=0,
                     help="stop after ~N chunks (speed probe); 0 = whole collection")
     args = ap.parse_args()
@@ -104,7 +114,7 @@ def main() -> int:
         for p in points:
             if not (p.payload or {}).get("text", "").strip():
                 continue
-            buf.append(_chunk_from_payload(p.payload))
+            buf.append(_chunk_from_payload(p.payload, args.heading_prefix))
             if len(buf) >= args.batch:
                 flush()
                 if args.limit and done >= args.limit:

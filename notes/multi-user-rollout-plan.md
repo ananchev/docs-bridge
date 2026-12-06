@@ -684,6 +684,22 @@ health-check target; `/mcp` stays streamable HTTP with a bearer header.
    AM_ACL table in utilities_reference (label widened), tc142-002 a teamcenter_basics
    chunk on viewing progress as a non-participant (label left to the user). The post-deploy canary (`tools/canary/`) passed its first
    run on EC2 (7/7 at rank 1, controls abstain, 33 s ingest).
+   **The three misses, 2026-12-07** (`tools/eval/gold_ranks.py`): tc142-010 and -026
+   never reach the reranker (the gold deep in both channels), tc142-025 does (fused 15
+   and 20) and scores just under the 6th (+2.47 vs +2.79). Re-parsing the two table
+   documents with Docling's markdown table serializer helps neither table question (the
+   markdown chunk scores at or below today's "row, col = value" one); the chunk's
+   headings in front of its text (`chunker.contextualize()`) moves both into retrieval
+   (dense ~rank 2). Measured on a copy without a re-parse
+   (`reembed_to_collection.py --heading-prefix`, `teamcenter_14_2_headings`, 18 min,
+   kept until decided; `notes/gate2/retrieval-14.2-ec2-headings.json`): **28/29, MRR
+   0.91** vs 26/29, 0.86; tc142-010 hit@1, -025 hit@2, none lost; controls abstain with
+   more margin, tc142-c03 unchanged (+1.78). tc142-026 still misses: its chunk is mid-table
+   with "List of keywords" as its only heading, "Part Planner" is only the document
+   title. Labels tc142-002 and -022 widened (a second chunk that answers). **Decision
+   pending:** adopt contextualized chunk text — parse.py + a re-embed of
+   `teamcenter_14_2` (the copy tool, no re-parse). Table format: no change. Corpus
+   noise (disclaimer/TOC chunks) and the c03 abstention threshold: deferred.
 4. **Gate 2** (§5): embed determinism, reranker A/B, first-stage sanity, cost refresh
    off the pilot library.
 5. **Gate 3** (§6): the concurrency changes, the liveness test, pool statelessness;
