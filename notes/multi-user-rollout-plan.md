@@ -667,10 +667,18 @@ health-check target; `/mcp` stays streamable HTTP with a bearer header.
    0.48 s/search; prose 20/20, tables 6/9. The misses: two table answers
    (tc142-025, -026) and an identifier only in a section heading (tc142-010, the
    heading is not in the embedded text). Controls: 2/3 abstain; tc142-c03 (T4S, not in
-   the 14.2 set) scores 1.73 on an unrelated Multi-Site chunk. **Next:** the human check
-   of the labels; the same set on the Mac mini's `teamcenter_14_2` (CPU INT8); an fp32
-   copy of the collection (`reembed_to_collection.py`, a new collection, the fp16 one
-   untouched) and the set against it — then fp16 or fp32.
+   the 14.2 set) scores 1.73 on an unrelated Multi-Site chunk.
+   **fp32 copy measured 2026-12-06:** `teamcenter_14_2_fp32` (same point ids, re-embedded
+   through a second, temporary embedder service at fp32, 53 min on the T4; the fp16
+   collection untouched; the copy kept until the decision) answers the set exactly as
+   fp16 (`notes/gate2/retrieval-14.2-ec2-fp32.json`): 26/29, MRR 0.86, the same three
+   misses and the same control answering; identical top-6 on 28 of 32 questions,
+   identical top-3 on 30, max score shift 0.004. No question changes verdict, so no
+   label decides it and the full human label check is dropped (labels are only read
+   where two runs disagree). By the rule "fp32 only if it wins questions" this points
+   to **fp16** — pending the user's decision. **Next:** the Mac mini's `teamcenter_14_2`
+   (CPU INT8) on the same set. The post-deploy canary (`tools/canary/`) passed its first
+   run on EC2 (7/7 at rank 1, controls abstain, 33 s ingest).
 4. **Gate 2** (§5): embed determinism, reranker A/B, first-stage sanity, cost refresh
    off the pilot library.
 5. **Gate 3** (§6): the concurrency changes, the liveness test, pool statelessness;
