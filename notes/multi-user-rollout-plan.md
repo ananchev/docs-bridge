@@ -658,8 +658,19 @@ health-check target; `/mcp` stays streamable HTTP with a bearer header.
    on the T4, embed 22 ms/chunk incl. the Qdrant upsert, 2.2 chunks/page (§5.4's
    numbers for this hardware). Docling dropped 299 table cells in 29 PDFs — accepted
    for now (`images/ingest-worker/FINDINGS.md` 2). Daily snapshots of the data volume
-   run, also with the host stopped. **Next: the 14.2 question set** — fp16 vs fp32
-   embedder, against the Mac mini's CPU INT8 results.
+   run, also with the host stopped.
+
+   **14.2 question set drafted 2026-12-06** (`notes/gate2/questions-teamcenter-14.2.yaml`):
+   29 questions from a seeded one-chunk-per-document sample, 9 answered in tables,
+   plus 3 controls; labels checked to occur in the collection, not yet human-verified.
+   EC2 fp16 (`notes/gate2/retrieval-14.2-ec2-fp16.json`): hit@6 26/29, MRR 0.86,
+   0.48 s/search; prose 20/20, tables 6/9. The misses: two table answers
+   (tc142-025, -026) and an identifier only in a section heading (tc142-010, the
+   heading is not in the embedded text). Controls: 2/3 abstain; tc142-c03 (T4S, not in
+   the 14.2 set) scores 1.73 on an unrelated Multi-Site chunk. **Next:** the human check
+   of the labels; the same set on the Mac mini's `teamcenter_14_2` (CPU INT8); an fp32
+   copy of the collection (`reembed_to_collection.py`, a new collection, the fp16 one
+   untouched) and the set against it — then fp16 or fp32.
 4. **Gate 2** (§5): embed determinism, reranker A/B, first-stage sanity, cost refresh
    off the pilot library.
 5. **Gate 3** (§6): the concurrency changes, the liveness test, pool statelessness;

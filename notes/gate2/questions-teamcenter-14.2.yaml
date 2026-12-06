@@ -1,0 +1,354 @@
+# Labelled question set -- the `teamcenter-14.2` test collection (plan §8 3b).
+#
+# The gate for the EC2 embedder: fp16 vs fp32 on the GPU, with the Mac mini's
+# `teamcenter_14_2` (CPU INT8) as the baseline. Run by tools/eval/retrieval_ab.py
+# (`run` in each setup, `compare` between two). Drafted 2026-12-06 from random chunks
+# of the EC2 collection (seeded, one chunk per document); every `contains` was checked
+# to occur in the collection, and every document whose chunks carry the same answer
+# is listed. Each label still needs a human check before it is `verified`.
+#
+# Schema: as notes/gate2/questions-teamcenter.yaml, plus
+#   table     true when the answer is in a table: Docling dropped cells in some
+#             (images/ingest-worker/FINDINGS.md 2), so these are read separately
+#
+# Controls are out of corpus and must ABSTAIN (best rerank score < 0). tc142-c03 is
+# near the domain on purpose: the Gateway guides are not in the 14.2 set.
+# (A Kubernetes control was dropped: server_unix covers the ingress controller for
+# the microservice framework -- tc142-029 asks it.)
+
+version: 1
+corpus: teamcenter-14.2
+questions:
+
+  - id: tc142-001
+    question: "How do I export a BOM to a Briefcase file without Teamcenter Integration Framework?"
+    kind: procedure
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/data_exchange.pdf", contains: "TIEConfiguredExportDefault"}
+    evidence: "Use the following steps to export a configured bill of materials (BOM) to an offline site as a Briefcase file without having middleware ... Select TIEConfiguredExportDefault from the Options Set list."
+
+  - id: tc142-002
+    question: "Can I view a workflow process when I am not a participant in it?"
+    kind: fact
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/workflow_viewer.pdf", contains: "even if you are not a participating member"}
+      - {doc: "teamcenter-14.2/teamcenter_basics.pdf", contains: "even if you are not a participating member"}
+    evidence: "Workflow Viewer allows you to view the progress of a workflow process, even if you are not a participating member of that particular workflow process."
+
+  - id: tc142-003
+    question: "What value does TCAE_installation_level get after installing GM Overlay?"
+    kind: identifier
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/teamcenter_automotive_edition.pdf", contains: "TCAE_installation_level"}
+    evidence: "After installing the GM Overlay feature, this preference is automatically set to 3"
+
+  - id: tc142-004
+    question: "How do I put a percent sign in the text of a rubber stamp markup?"
+    kind: fact
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/working_with_2d_images.pdf", contains: "type % %"}
+    evidence: "The percent sign is development code in rubber stamps. To display a percent sign in your text, type % %."
+
+  - id: tc142-005
+    question: "How can I check which locales are supported on a Linux host?"
+    kind: procedure
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/localization.pdf", contains: "locale -a"}
+      - {doc: "teamcenter-14.2/server_unix.pdf", contains: "locale -a"}
+      - {doc: "teamcenter-14.2/upgrade.pdf", contains: "locale -a"}
+      - {doc: "teamcenter-14.2/environment_variables_reference.pdf", contains: "locale -a"}
+      - {doc: "teamcenter-14.2/utilities_reference.pdf", contains: "locale -a"}
+      - {doc: "teamcenter-14.2/Deploying_Administering_Visualization.pdf", contains: "locale -a"}
+    evidence: "On Linux systems, to verify that the desired locales are supported on your host, type the following command: locale -a"
+
+  - id: tc142-006
+    question: "How do I run the Visualization Server Manager as a Linux daemon?"
+    kind: procedure
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/server_win.pdf", contains: "installservice.sh"}
+      - {doc: "teamcenter-14.2/server_unix.pdf", contains: "installservice.sh"}
+      - {doc: "teamcenter-14.2/Deploying_Administering_Visualization.pdf", contains: "installservice.sh"}
+    evidence: "you can start the Visualization Server Manager as a daemon by running the installservice.sh command for each jetty server"
+
+  - id: tc142-007
+    question: "What format must the GM Overlay prefix ID have?"
+    kind: fact
+    table: true
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/environment_manager.pdf", contains: "three uppercase alphabetical characters"}
+    evidence: "GMO Prefix ID ... Specifies three uppercase alphabetical characters to prefix GMO item IDs."
+
+  - id: tc142-008
+    question: "What are the steps to deploy product-scoped cacheless search?"
+    kind: procedure
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/cacheless_search_deployment.pdf", contains: "product-scoped cacheless search"}
+    evidence: "Setting up product-scoped cacheless search: 1. Ensure you have enabled or upgraded cacheless search with TEM ... 8. Process the queue"
+
+  - id: tc142-009
+    question: "In what order are Shape Search results shown?"
+    kind: fact
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/query_builder.pdf", contains: "decreasing order of similarity"}
+    evidence: "Parts are ordered in decreasing order of similarity from left to right and down the page."
+
+  - id: tc142-010
+    question: "What does the preference Fnd0AllowSuggestiveLocationCode control?"
+    kind: identifier
+    table: true
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/aerospace_and_defense_install_config.pdf", section: "Fnd0AllowSuggestiveLocationCode", contains: "CAGE code"}
+    evidence: "Determines whether an end user is allowed to enter a location code that does not exist for any company location when creating a new CompanyLocation business object."
+
+  - id: tc142-011
+    question: "What FMS read cache size is recommended when the host acts as a cache server?"
+    kind: fact
+    table: true
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/server_unix.pdf", contains: "1000 megabytes"}
+      - {doc: "teamcenter-14.2/server_win.pdf", contains: "1000 megabytes"}
+      - {doc: "teamcenter-14.2/environment_manager.pdf", contains: "1000 megabytes"}
+    evidence: "If you are not installing a volume on this host, FMS acts as a cache server. In this case, Siemens ... recommends increasing the value to 1000 megabytes."
+
+  - id: tc142-012
+    question: "Why does the ODS daemon release its license and restart?"
+    kind: fact
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/multi-site_collaboration.pdf", contains: "every 1000 requests"}
+    evidence: "In order to avoid using too much memory, the ODS daemon restarts itself automatically every 1000 requests ... the ODS daemon unallocates the ODS server license."
+
+  - id: tc142-013
+    question: "What is the strong data model library for C++ called on Linux servers?"
+    kind: identifier
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/server_customization.pdf", contains: "libxyz3modelmycustom.so"}
+    evidence: "the strong data model library file for C++ is named libxyz3modelmycustom.dll for Windows servers and libxyz3modelmycustom.so for Linux servers"
+
+  - id: tc142-014
+    question: "What happens when I open a ValidationRuleSet dataset from the rich client?"
+    kind: procedure
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/validation_manager.pdf", contains: "Validation Rule Editor starts"}
+    evidence: "When you open the ValidationRuleSet dataset from the rich client, a Validation Rule Editor starts a script."
+
+  - id: tc142-015
+    question: "How do I find and clean up corrupted datasets?"
+    kind: procedure
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/site_consolidation.pdf", contains: "dataset_cleanup"}
+      - {doc: "teamcenter-14.2/utilities_reference.pdf", contains: "dataset_cleanup"}
+      - {doc: "teamcenter-14.2/system_admin.pdf", contains: "dataset_cleanup"}
+    evidence: "Use the dataset_cleanup utility to generate a report file called myreportfile listing the corrupted dataset objects"
+
+  - id: tc142-016
+    question: "Where are the dataset files placed when exporting PLM XML?"
+    kind: fact
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/plm_tc_xml_export_import_admin.pdf", contains: "peer directory"}
+    evidence: "Datasets are exported and stored in a peer directory of the exported XML file."
+
+  - id: tc142-017
+    question: "How do I import weld points and datums into a structure?"
+    kind: procedure
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/multi-bom_manager.pdf", contains: "weld arcs, and datum points"}
+      - {doc: "teamcenter-14.2/manufacturing_process_planner.pdf", contains: "weld arcs, and datum points"}
+    evidence: "Using a PLM XML file, you can import features-including weld points, weld arcs, and datum points into a structure"
+
+  - id: tc142-018
+    question: "Which attribute types can be tracked for changes on Vendor objects?"
+    kind: fact
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/vendor_mgmt_admin.pdf", contains: "track only persistent properties"}
+    evidence: "You can track only persistent properties of the following attribute types: Boolean, Character, Date, Double, ExternalReference, Integer, LongString, String, TypedReference, UntypedReference"
+
+  - id: tc142-019
+    question: "Is Multi-Site between Teamcenter Rapid Start 14 and an older Rapid Start version possible?"
+    kind: fact
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/installation_windows_client.pdf", contains: "Rapid Start 14.x, and any version"}
+      - {doc: "teamcenter-14.2/installation_client_linux.pdf", contains: "Rapid Start 14.x, and any version"}
+    evidence: "Multisite collaboration for OOTB objects between Teamcenter Rapid Start 14.x, and any version of Teamcenter or Teamcenter Rapid Start prior to 14.x, is not possible."
+
+  - id: tc142-020
+    question: "How does planar texture mapping work?"
+    kind: fact
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/working_with_3d_models.pdf", contains: "planar mapping method"}
+    evidence: "The planar mapping method maps a texture onto a model by collapsing the model geometry onto a plane"
+
+  - id: tc142-021
+    question: "How do I negate several nationalities in an Access Manager condition?"
+    kind: identifier
+    table: true
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/access_manager.pdf", contains: "-(US,FR)"}
+    evidence: "When negating multiple nationality arguments, you must enclose the nationality arguments in parentheses. For example, -(US,FR)"
+
+  - id: tc142-022
+    question: "Which class name selects objects by Access Control List in -inputCriteria?"
+    kind: identifier
+    table: true
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/site_consolidation.pdf", contains: "AM_ACL"}
+    evidence: "AccessManager, Selection by = Access Control List. AccessManager, Class name = AM_ACL."
+
+  - id: tc142-023
+    question: "How much tablespace does PIMANEXPORTRECORD need during an Oracle upgrade?"
+    kind: fact
+    table: true
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/upgrade.pdf", contains: "PIMANEXPORTRECORD"}
+    evidence: "PIMANEXPORTRECORD, Space needed = 1.5 times current space ... Database user's default tablespace"
+
+  - id: tc142-024
+    question: "What does the collaboration pane show in Multi-Structure Manager?"
+    kind: fact
+    table: true
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/multi_structure_manager.pdf", contains: "collaboration pane displays"}
+    evidence: "The collaboration pane displays the collaboration context and any additional structures currently open in the application in a navigation tree."
+
+  - id: tc142-025
+    question: "Which Workflow Viewer button lets me edit a task's handlers?"
+    kind: fact
+    table: true
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/workflow_viewer.pdf", contains: "opens for edit task handlers"}
+      - {doc: "teamcenter-14.2/workflow_designer.pdf", contains: "opens for edit task handlers"}
+    evidence: "Task Handlers, Description = Displays and opens for edit task handlers for the selected task."
+
+  - id: tc142-026
+    question: "Which activity categories are allowed in Part Planner keywords?"
+    kind: identifier
+    table: true
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/part_planner.pdf", contains: "VA, NVA, NVABR"}
+      - {doc: "teamcenter-14.2/manufacturing_process_planner.pdf", contains: "VA, NVA, NVABR"}
+    evidence: "Activity, Header2 = Category ... Data value = VA, NVA, NVABR. Remark = Specifies the activity category."
+
+  - id: tc142-027
+    question: "How do I create a service catalog in Linked Data Framework?"
+    kind: procedure
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/linked_data_framework.pdf", contains: "New Service Catalog"}
+      - {doc: "teamcenter-14.2/business_modeler_ide.pdf", contains: "New Service Catalog"}
+    evidence: "Open the Extensions\\Linked Data Services folders, right-click an already-created protocol, and choose New Service Catalog."
+
+  - id: tc142-028
+    question: "What does the $PROJECT_MEMBER argument do in a workflow notification?"
+    kind: identifier
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/workflow_designer.pdf", contains: "$PROJECT_MEMBER[group::role]"}
+    evidence: "If the $PROJECT_MEMBER[group::role] argument is specified, only the project members of the qualifying projects which belong to the specified group and role are selected as recipients."
+
+  - id: tc142-029
+    question: "What must the ingress controller allow when installing Teamcenter microservices on Kubernetes?"
+    kind: fact
+    table: false
+    source: sampled
+    status: draft
+    expect:
+      - {doc: "teamcenter-14.2/server_unix.pdf", contains: "Set up an ingress controller of your choosing"}
+    evidence: "Set up an ingress controller of your choosing. The ingress controller must be configured to allow for attaching payloads of sufficient size in Active Workspace."
+
+  # --- controls: must abstain ---
+
+  - id: tc142-c01
+    question: "How do I set up a VLAN trunk between two network switches?"
+    kind: control
+    table: false
+    source: control
+    status: draft
+    expect: []
+
+  - id: tc142-c02
+    question: "What is a good recipe for sourdough bread?"
+    kind: control
+    table: false
+    source: control
+    status: draft
+    expect: []
+
+  - id: tc142-c03
+    question: "How do I configure the Teamcenter Gateway for SAP (T4S) to transfer a material master?"
+    kind: control
+    table: false
+    source: control
+    status: draft
+    expect: []

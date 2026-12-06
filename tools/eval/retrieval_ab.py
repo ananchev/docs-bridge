@@ -60,6 +60,15 @@ def _hits(result: dict, expect: list[dict]) -> bool:
     return False
 
 
+def _installed(dist: str) -> bool:
+    from importlib.metadata import PackageNotFoundError, version
+    try:
+        version(dist)
+        return True
+    except PackageNotFoundError:
+        return False
+
+
 # --- run (inside an image) ------------------------------------------------------
 def run(args) -> int:
     from importlib.metadata import version
@@ -103,7 +112,11 @@ def run(args) -> int:
               file=sys.stderr)
 
     out = {"label": args.label, "subject": args.subject, "k": k,
-           "versions": {p: version(p) for p in ("onnxruntime", "tokenizers", "numpy")},
+           # the CPU image has onnxruntime, the GPU image onnxruntime-gpu
+           "versions": {p: version(p) for p in ("onnxruntime", "onnxruntime-gpu",
+                                                "tokenizers", "numpy") if _installed(p)},
+           "embed": {"mode": cfg.embed.mode, "device": cfg.embed.device,
+                     "precision": cfg.embed.precision},
            "rerank": {"top_n": cfg.rerank.top_n, "multi_top_n": cfg.rerank.multi_top_n,
                       "device": cfg.rerank.device, "precision": cfg.rerank.precision,
                       "bucket": cfg.rerank.bucket},
@@ -135,8 +148,7 @@ def print_summary(out: dict) -> None:
           f"({round(s['hit_at_k'] * s['questions'])}/{s['questions']}), MRR {s['mrr']:.2f}, "
           f"controls abstaining {s['controls_abstaining']}/{s['controls']}, "
           f"median {s['median_seconds']:.1f} s/query "
-          f"[onnxruntime {out['versions']['onnxruntime']}, "
-          f"tokenizers {out['versions']['tokenizers']}]")
+          f"[{', '.join(f'{p} {v}' for p, v in out['versions'].items() if p != 'numpy')}]")
     if s["draft_labels"]:
         print(f"  note: {s['draft_labels']} question(s) still have DRAFT labels")
 
