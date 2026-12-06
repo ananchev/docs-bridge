@@ -75,10 +75,14 @@ class RerankCfg:
     config without them refuses to start, naming the key; _rerank() checks them.
       device     cpu | cuda    (cuda = CUDA provider only, never a CPU fallback)
       precision  int8 | fp32 | fp16   (int8 is CPU only, fp16 CUDA only)
-      bucket     0 = one batch; N = length-sorted sub-batches of N (rerank.py)"""
+      bucket     0 = one batch; N = length-sorted sub-batches of N (rerank.py)
+      concurrency  reranks allowed to run at once (a semaphore in search.py): the
+                 searches in the threadpool queue for it instead of oversubscribing
+                 the GPU or the cores (plan §6.1; one T4: 1)"""
     device: str
     precision: str
     bucket: int
+    concurrency: int
     enabled: bool = True
     model_dir: str = "/opt/bge-reranker-onnx"
     max_length: int = 512          # cross-encoder truncates (query, passage) pairs
@@ -93,7 +97,13 @@ class RerankCfg:
 
 @dataclass
 class ServerCfg:
-    """docs-bridge server only (ignored by the ingest-worker)."""
+    """docs-bridge server only (ignored by the ingest-worker).
+
+    search_timeout_s is REQUIRED (no silent defaults): a tool call still running
+    after it fails with a clean MCP error (REST: 504) instead of hanging past the
+    client's own timeout -- set it below LibreChat's MCP timeout. The abandoned search
+    finishes in its thread; it is not killed."""
+    search_timeout_s: float
     host: str = "0.0.0.0"
     port: int = 8080
     default_k: int = 6             # design §9: search(..., k=6)
@@ -123,8 +133,8 @@ class Config:
     # means a file must match one); exclude = blacklist (exclude wins). See scan().
     include: list[str] = field(default_factory=list)
     exclude: list[str] = field(default_factory=list)
-    rerank: RerankCfg = field(default_factory=RerankCfg)    # server only
-    server: ServerCfg = field(default_factory=ServerCfg)    # server only
+    rerank: RerankCfg                                       # server only
+    server: ServerCfg                                       # server only
 
     def subject(self, name: str) -> Subject:
         for s in self.subjects:
@@ -151,7 +161,7 @@ def _check_unique(subjects: list[Subject], path: str) -> None:
             seen[v] = s.name
 
 
-RERANK_REQUIRED = ("device", "precision", "bucket")
+RERANK_REQUIRED = ("device", "precision", "bucket", "concurrency")
 PARSE_DEVICES = ("cpu", "cuda")
 EMBED_REQUIRED = {"service": ("url",), "local": ("device", "precision", "model_dir")}
 # Top-level keys the `embed:` section replaced; refused by name, never ignored.
@@ -206,12 +216,28 @@ def _rerank(raw: dict, path: str) -> RerankCfg:
     if missing:
         raise ValueError(f"rerank.{', rerank.'.join(missing)} not set in {path} -- "
                          f"required, no default (device: cpu|cuda, precision: "
-                         f"int8|fp32|fp16, bucket: 0 or a sub-batch size)")
+                         f"int8|fp32|fp16, bucket: 0 or a sub-batch size, "
+                         f"concurrency: reranks at once)")
     cfg = RerankCfg(**raw)
     check_precision("rerank", cfg.device, cfg.precision, path)
     if not isinstance(cfg.bucket, int) or isinstance(cfg.bucket, bool) or cfg.bucket < 0:
         raise ValueError(f"rerank.bucket {cfg.bucket!r} in {path}: 0 or a positive int")
+    if not isinstance(cfg.concurrency, int) or isinstance(cfg.concurrency, bool) \
+            or cfg.concurrency < 1:
+        raise ValueError(f"rerank.concurrency {cfg.concurrency!r} in {path}: a positive int")
     return cfg
+
+
+def _server(raw: dict, path: str) -> ServerCfg:
+    """ServerCfg from the `server:` section; search_timeout_s is required."""
+    t = raw.get("search_timeout_s")
+    if t is None:
+        raise ValueError(f"server.search_timeout_s not set in {path} -- required, no "
+                         f"default (seconds a search may run before the tool call "
+                         f"fails; below the MCP client's own timeout)")
+    if isinstance(t, bool) or not isinstance(t, (int, float)) or t <= 0:
+        raise ValueError(f"server.search_timeout_s {t!r} in {path}: positive seconds")
+    return ServerCfg(**raw)
 
 
 def load(path: str | None = None) -> Config:
@@ -225,7 +251,7 @@ def load(path: str | None = None) -> Config:
     ingest = IngestCfg(**(raw.get("ingest") or {}))
     embed = _embed(raw.get("embed") or {}, raw, path)
     rerank = _rerank(raw.get("rerank") or {}, path)
-    server = ServerCfg(**(raw.get("server") or {}))
+    server = _server(raw.get("server") or {}, path)
 
     subjects = [
         Subject(

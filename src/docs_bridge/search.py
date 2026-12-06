@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 
 from qdrant_client import models as qm
 
@@ -41,6 +42,9 @@ class Searcher:
         self._client = None
         self._embedder = None
         self._reranker = None
+        # Searches run in the threadpool (MCP tools and REST alike); only this many
+        # may rerank at once, the rest queue here (rerank.concurrency, plan §6.1).
+        self._rerank_slots = threading.BoundedSemaphore(cfg.rerank.concurrency)
 
     # --- lazily-loaded resources ---------------------------------------------
 
@@ -142,7 +146,8 @@ class Searcher:
         reranker = self.reranker
         if reranker is not None:
             texts = [(p.payload or {}).get("text", "") for p, _ in candidates]
-            scores = [float(x) for x in reranker.score(query, texts)]
+            with self._rerank_slots:
+                scores = [float(x) for x in reranker.score(query, texts)]
         else:
             scores = [float(p.score or 0.0) for p, _ in candidates]
         order = sorted(range(len(candidates)), key=lambda i: scores[i], reverse=True)
