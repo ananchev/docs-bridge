@@ -1,0 +1,112 @@
+# Canary question set -- docs-bridge-canary.pdf (tools/canary/make_pdf.py).
+#
+# Run by tools/canary/run-canary.sh through tools/eval/retrieval_ab.py `run`, against
+# the throwaway `canary` subject. Every fact is planted by make_pdf.py and invented,
+# so the labels are `verified` by construction; change both files together.
+# NOT a retrieval-quality benchmark: the facts are distinctive on purpose and easy to
+# find. The canary proves the pipeline works (parse -> embed -> retrieve -> rerank),
+# nothing about how well it ranks real documents.
+#
+# Schema: as notes/gate2/questions-teamcenter.yaml (the one retrieval_ab.py reads):
+#   id, question, kind (fact | identifier | procedure | control), source, status,
+#   expect [{doc, section?, contains?}], evidence; plus, as in
+#   questions-teamcenter-14.2.yaml,
+#   table     true when the answer lives only in a table cell
+# A retrieved chunk hits when its doc_id equals `doc`, its section trail contains
+# `section` (when given) and its text contains `contains` (case-insensitive).
+# doc is the doc_id: the path relative to the subject dir, which run-canary.sh lays
+# out as canary/docs-bridge-canary.pdf.
+#
+# Controls are out of domain and must ABSTAIN (best rerank score < 0).
+
+version: 1
+corpus: canary
+questions:
+
+  - id: qlw-01
+    question: "How often does Quellwind drain the spool when QLW_spool_drain_interval is not set?"
+    kind: fact
+    table: false
+    source: planted
+    status: verified
+    expect:
+      - {doc: "canary/docs-bridge-canary.pdf", contains: "every 47 seconds"}
+    evidence: "When the preference is not set, Quellwind drains the spool every 47 seconds."
+
+  - id: qlw-02
+    question: "Which compression codec does the Ferrous retention tier use?"
+    kind: fact
+    table: true
+    source: planted
+    status: verified
+    expect:
+      - {doc: "canary/docs-bridge-canary.pdf", contains: "Zelkova-9"}
+    evidence: "Table 1. Retention tiers: Ferrous | 730 | Zelkova-9 | 32 GiB"
+
+  - id: qlw-03
+    question: "Which TCP port does the Quellwind relay listen on?"
+    kind: identifier
+    table: false
+    source: planted
+    status: verified
+    expect:
+      - {doc: "canary/docs-bridge-canary.pdf", contains: "18734"}
+    evidence: "The relay listens on TCP port 18734 and accepts only connections that present a certificate from the site's Brannoch issuing authority."
+
+  - id: qlw-04
+    question: "What happens to the Quellwind ledger when the arbiter loses quorum?"
+    kind: fact
+    table: false
+    source: planted
+    status: verified
+    expect:
+      - {doc: "canary/docs-bridge-canary.pdf", contains: "amber hold"}
+    evidence: "When the arbiter loses quorum, the ledger enters amber hold: intake nodes keep spooling bookings locally, but no new pages are sealed."
+
+  - id: qlw-05
+    question: "How do I rotate the Quellwind ledger seal key?"
+    kind: procedure
+    table: false
+    source: planted
+    status: verified
+    # `section` too: the heading must reach the chunk's section trail (Docling's
+    # heading detection), not only the text.
+    expect:
+      - {doc: "canary/docs-bridge-canary.pdf", section: "Rotating the ledger seal key", contains: "qlwctl seal rotate"}
+    evidence: "3. Start the rotation with qlwctl seal rotate --grace 90m and note the new key fingerprint it prints."
+
+  - id: qlw-06
+    question: "What is the maximum shard size in the Settled retention tier?"
+    kind: fact
+    table: true
+    source: planted
+    status: verified
+    expect:
+      - {doc: "canary/docs-bridge-canary.pdf", contains: "24 GiB"}
+    evidence: "Table 1. Retention tiers: Settled | 120 | Larkspur-2 | 24 GiB"
+
+  - id: qlw-07
+    question: "What does Quellwind error QLW-E4471 mean?"
+    kind: identifier
+    table: true
+    source: planted
+    status: verified
+    expect:
+      - {doc: "canary/docs-bridge-canary.pdf", contains: "Seal digest mismatch"}
+    evidence: "Table 2. Common error codes: QLW-E4471 | Seal digest mismatch | Ledger node | Stop intake and open a support case"
+
+  - id: qlw-c01
+    question: "What is the boiling point of water at the summit of Mount Everest?"
+    kind: control
+    source: planted
+    status: verified
+    expect: []
+    evidence: "Out of domain: nothing in the canary document is about physics or geography."
+
+  - id: qlw-c02
+    question: "Which country won the 1966 FIFA World Cup final?"
+    kind: control
+    source: planted
+    status: verified
+    expect: []
+    evidence: "Out of domain: nothing in the canary document is about sport."
