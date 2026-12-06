@@ -16,8 +16,8 @@ resolves it; `runtime-cpu` without the arg fails pulling it, and the name says w
 It is not a default model: no build can produce an image from it.
 
 ### 2. Docling drops some table cells, and their text is in no chunk
-Teamcenter 14.2 on EC2, 2026-10-28 (docling-ibm-models 4.0.3, TableFormer's default
-mode, `do_cell_matching` on): `MatchingPostProcessor: N of M pdf cells matched neither
+Teamcenter 14.2 on EC2, 2026-10-28 (docling-ibm-models 4.0.3, Docling's defaults:
+TableFormer `accurate`, `do_cell_matching` on): `MatchingPostProcessor: N of M pdf cells matched neither
 a row nor a column band of the RxC grid and were dropped from the table`. The
 library's own comment calls it "a real content loss": the cell's text is in no
 table cell, and the layout cluster that claimed it is not emitted as text either.
@@ -26,9 +26,10 @@ documents, out of 6,177 cells in those tables; median 4% of an affected table,
 3 tables at half or more; one manual, `working_with_3d_models.pdf`, holds 124 of
 them, mostly narrow 2-column tables. Identical on CPU and GPU.
 **Resolution:** accepted for now: small against ~18,000 pages and 39,649 chunks.
-Re-opened if the question set misses an answer that sits in a table. The levers
-are TableFormer's mode (`accurate`) and `do_cell_matching=False`, which keeps
-the model's own cell text instead of matching PDF cells; each re-parses the corpus.
+Re-opened if the question set misses an answer that sits in a table. The mode is
+already `accurate`; the lever left is `do_cell_matching=False` (no matching of the
+PDF's cells to the predicted grid), to be measured on the affected manuals first —
+it changes every table, and applying it re-parses the corpus.
 
 ### 3. GPU parse: ~10x the CPU, same chunks; memory follows content
 2026-10-27/28, `runtime-gpu` on a T4 (torch 2.14.0+cu130, `parse.device: cuda`):
