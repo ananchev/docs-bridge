@@ -80,6 +80,20 @@ def run(args) -> int:
 
     qs = [q for q in (yaml.safe_load(open(args.questions)) or {})["questions"]
           if q.get("status") != "drop"]
+    if args.doc_prefix:
+        # The same documents under another doc_id layout (e.g. the Mac mini's
+        # collection vs the EC2 one): rewrite the labels, never the results.
+        old, sep, new = args.doc_prefix.partition("=")
+        if not sep or not old:
+            raise SystemExit(f"--doc-prefix {args.doc_prefix!r}: expected OLD=NEW")
+        unmatched = [e["doc"] for q in qs for e in q.get("expect") or []
+                     if not e["doc"].startswith(old)]
+        if unmatched:
+            raise SystemExit(f"--doc-prefix: {len(unmatched)} label(s) do not start "
+                             f"with {old!r}, e.g. {unmatched[0]!r}")
+        for q in qs:
+            for e in q.get("expect") or []:
+                e["doc"] = new + e["doc"][len(old):]
     cfg = config.load(args.config)
     searcher = Searcher(cfg)
     # "a,b" spans several pools (e.g. a corpus split into teamcenter-2512 +
@@ -115,11 +129,15 @@ def run(args) -> int:
            # the CPU image has onnxruntime, the GPU image onnxruntime-gpu
            "versions": {p: version(p) for p in ("onnxruntime", "onnxruntime-gpu",
                                                 "tokenizers", "numpy") if _installed(p)},
-           "embed": {"mode": cfg.embed.mode, "device": cfg.embed.device,
-                     "precision": cfg.embed.precision},
-           "rerank": {"top_n": cfg.rerank.top_n, "multi_top_n": cfg.rerank.multi_top_n,
-                      "device": cfg.rerank.device, "precision": cfg.rerank.precision,
-                      "bucket": cfg.rerank.bucket},
+           # images from before the `embed:` section (the Mac mini line) embed
+           # in-process; their config has no embed settings to record
+           "embed": ({"mode": cfg.embed.mode, "device": cfg.embed.device,
+                      "precision": cfg.embed.precision} if hasattr(cfg, "embed")
+                     else "no embed section (pre-2026-10 config)"),
+           "doc_prefix": args.doc_prefix,
+           # older configs lack some rerank keys: recorded as absent, not guessed
+           "rerank": {f: getattr(cfg.rerank, f, "absent") for f in
+                      ("top_n", "multi_top_n", "device", "precision", "bucket")},
            "summary": summarize(rows, k), "questions": rows}
     json.dump(out, open(args.out, "w"), indent=2)
     print_summary(out)
@@ -219,6 +237,8 @@ def main() -> int:
                    help="a subject, or several comma-separated (searched as one list)")
     r.add_argument("--k", type=int, default=0, help="0 = server.default_k")
     r.add_argument("--label", required=True, help="e.g. old / new")
+    r.add_argument("--doc-prefix", help="OLD=NEW: rewrite the labels' doc ids, for a "
+                   "collection that names the same files differently")
     r.add_argument("--out", required=True)
     c = sub.add_parser("compare", help="old run vs new run")
     c.add_argument("--old", required=True)

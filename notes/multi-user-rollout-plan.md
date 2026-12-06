@@ -675,8 +675,8 @@ health-check target; `/mcp` stays streamable HTTP with a bearer header.
    misses and the same control answering; identical top-6 on 28 of 32 questions,
    identical top-3 on 30, max score shift 0.004. No question changes verdict, so no
    label decides it and the full human label check is dropped (labels are only read
-   where two runs disagree). By the rule "fp32 only if it wins questions" this points
-   to **fp16** — pending the user's decision. **Next:** the Mac mini's `teamcenter_14_2`
+   where two runs disagree). By the rule "fp32 only if it wins questions" **DECIDED
+   2026-12-06: fp16 stays** (no re-embed; the fp32 copy is deleted). **Next:** the Mac mini's `teamcenter_14_2`
    (CPU INT8) on the same set. The post-deploy canary (`tools/canary/`) passed its first
    run on EC2 (7/7 at rank 1, controls abstain, 33 s ingest).
 4. **Gate 2** (§5): embed determinism, reranker A/B, first-stage sanity, cost refresh
