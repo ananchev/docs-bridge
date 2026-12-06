@@ -21,6 +21,7 @@ from __future__ import annotations
 import hmac
 import logging
 import os
+import time
 
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse
@@ -32,6 +33,35 @@ from .rest import build_rest_routes
 from .search import Searcher
 
 log = logging.getLogger(__name__)
+
+# How long a starting server waits for the embedder service to accept connections.
+# Both containers start together at boot and the service needs ~10-20 s to load its
+# model; without the wait the server crashed and was restarted until it came up.
+EMBEDDER_WAIT_S = 120
+
+
+def _wait_for_embedder(searcher: Searcher, cfg: Config) -> None:
+    """Retry ONLY "connection failed" (the service is not listening yet) until
+    EMBEDDER_WAIT_S; any other error -- an HTTP error, a fingerprint mismatch -- and
+    a service still down at the deadline fail at once."""
+    import httpx
+
+    if cfg.embed.mode != "service":
+        return
+    deadline = time.monotonic() + EMBEDDER_WAIT_S
+    while True:
+        try:
+            searcher.embedder  # fetches the service's fingerprint
+            return
+        except RuntimeError as e:
+            if not isinstance(e.__cause__, httpx.TransportError):
+                raise
+            if time.monotonic() > deadline:
+                raise RuntimeError(f"embedder service {cfg.embed.url} still unreachable "
+                                   f"after {EMBEDDER_WAIT_S} s") from e
+            log.info("embedder service %s not up yet (%s); retrying in 2 s",
+                     cfg.embed.url, type(e.__cause__).__name__)
+            time.sleep(2)
 
 
 def build_mcp(searcher: Searcher, cfg: Config):
@@ -122,6 +152,7 @@ def build_app(cfg: Config):
     """Assemble the combined ASGI app: REST routes + the MCP app mounted at /mcp,
     wrapped in the bearer gate. One Searcher instance -> models loaded once."""
     searcher = Searcher(cfg)
+    _wait_for_embedder(searcher, cfg)
     # Reach the embedder NOW (embed.mode service: fetch the service's fingerprint;
     # local: load the model) and embed once: an unreachable service, a missing model
     # or a failed provider stops the server here, not at the first search.

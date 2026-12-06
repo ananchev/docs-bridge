@@ -20,6 +20,7 @@ check, so a server that cannot embed or rerank does not start.
 
 from __future__ import annotations
 
+import json
 import logging
 
 from qdrant_client import models as qm
@@ -185,7 +186,19 @@ class Searcher:
 
     def _resolve_subjects(self, subject: "str | list[str]") -> list:
         """Normalize the `subject` arg into a list of Subjects. Accepts a single name,
-        a list of names, or the literal "all" (every configured subject)."""
+        a list of names, or the literal "all" (every configured subject).
+
+        A list that arrives JSON-encoded as a string ('["a", "b"]') is decoded: LLMs
+        send it that way now and then, and the tool schema lets the string through
+        (seen from LibreChat 2026-12-06). Anything else that is not a name still
+        fails in cfg.subject() with the unknown name."""
+        if isinstance(subject, str) and subject.lstrip().startswith("["):
+            try:
+                decoded = json.loads(subject)
+            except json.JSONDecodeError:
+                decoded = None
+            if isinstance(decoded, list) and all(isinstance(n, str) for n in decoded):
+                subject = decoded
         if isinstance(subject, str):
             if subject.strip().lower() == "all":
                 return list(self.cfg.subjects)
