@@ -126,6 +126,8 @@ class Config:
     subjects: list[Subject]
     manifest_path: str
     embed: EmbedCfg
+    rerank: RerankCfg                                       # server only
+    server: ServerCfg                                       # server only
     suffixes: set[str] = field(default_factory=lambda: set(SUPPORTED_SUFFIXES))
     # Global file filters (globs matched against the doc_id = path relative to the
     # subject dir, posix). Apply to EVERY subject and are unioned with each subject's
@@ -133,8 +135,6 @@ class Config:
     # means a file must match one); exclude = blacklist (exclude wins). See scan().
     include: list[str] = field(default_factory=list)
     exclude: list[str] = field(default_factory=list)
-    rerank: RerankCfg                                       # server only
-    server: ServerCfg                                       # server only
 
     def subject(self, name: str) -> Subject:
         for s in self.subjects:
