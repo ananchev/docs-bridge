@@ -65,9 +65,13 @@ Only **new + changed** documents are parsed. For each one, `parse.Parser`:
   pixels, never by position. Placeholder and auto-generated alt-text is skipped.
 - Chunks the document with Docling's `HybridChunker`, which merges undersized
   blocks and splits oversized ones toward the configured token budget.
-- Emits a `Chunk` per non-empty piece, carrying its `section_path` (the joined
-  heading trail, e.g. `Installation > Prerequisites`), the document content hash,
-  and the file's mtime as `last_updated`.
+- Emits a `Chunk` per non-empty piece. Its text is the piece **led by its headings**,
+  one per line (`chunker.contextualize()`), so an answer named only in a heading — a
+  preference name, a button table — is still found by the embedder, the sparse
+  channel and the reranker; the chunker already sizes pieces with the headings
+  counted, so the budget holds. The chunk also carries its `section_path` (the joined
+  heading trail, e.g. `Installation > Prerequisites`, for citation), the document
+  content hash, and the file's mtime as `last_updated`.
 
 Each chunk is **staged to SQLite** (`staged_chunks` table) rather than held in
 memory. Once every document is parsed, the parser is dropped and `gc.collect()` is

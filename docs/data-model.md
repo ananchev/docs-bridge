@@ -49,7 +49,7 @@ second lookup:
 | `chunk_index` | position of the chunk within the document |
 | `content_hash` | the **document's** SHA-256 (ties all of a doc's chunks together) |
 | `last_updated` | source file mtime, ISO-8601 UTC (citation) |
-| `text` | the chunk text |
+| `text` | the chunk text, led by its headings one per line (what is embedded, reranked and returned) |
 
 > `content_hash` is the document hash, not the chunk hash. It is what hash-delta
 > detection compares against the manifest, and what lets a doc's chunks be deleted

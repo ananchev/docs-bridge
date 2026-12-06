@@ -9,6 +9,9 @@ API notes, re-verified on docling==2.130.0 / docling-core==2.99.0 (2026-09-28);
 re-check all of them on the next bump:
   * `HybridChunker` lives at `docling.chunking.HybridChunker`; chunk heading
     metadata is `chunk.meta.headings`.
+  * `chunker.contextualize(chunk)` = the headings, one per line, then the chunk text
+    -- and HybridChunker already sizes chunks by that contextualized form
+    (`_count_chunk_tokens`), so storing it keeps every chunk within the budget.
   * `HybridChunker(max_tokens=...)` still works but is deprecated: the budget now
     rides on an explicit tokenizer object. We pass the SAME tokenizer the old
     default used (sentence-transformers/all-MiniLM-L6-v2), so a 400-token chunk
@@ -297,9 +300,13 @@ class Parser:
 
         chunks: list[Chunk] = []
         for i, ch in enumerate(self._chunker.chunk(doc)):
-            text = (ch.text or "").strip()
-            if not text:
+            if not (ch.text or "").strip():
                 continue
+            # The text that is embedded, reranked and returned carries its headings:
+            # an answer named only in a heading (a preference, a button table) is
+            # otherwise invisible to both channels and the reranker. Measured
+            # 2026-12-07 on teamcenter-14.2: 28/29 vs 26/29, none lost (plan §8 3b).
+            text = self._chunker.contextualize(ch).strip()
             headings = getattr(ch.meta, "headings", None) or []
             chunks.append(
                 Chunk(
