@@ -79,6 +79,13 @@ class PageStats:
     picture_cover: float         # mean share of a page under Docling's pictures
 
 
+# Why a document is in `doc_failures`:
+#   unsupported    its suffix is not in `suffixes` (an old .doc, a .xlsx)
+#   no_parse_rule  none of its subject's `parse` rules matches it
+#   parse_error    Docling (or the OCR on its pictures) raised on it
+FAILURE_REASONS = ("unsupported", "no_parse_rule", "parse_error")
+
+
 @dataclass
 class SyncStats:
     """Per-subject outcome. Powers the idempotency check (design §15):
@@ -90,9 +97,10 @@ class SyncStats:
     deleted: int = 0
     unchanged: int = 0
     chunks_embedded: int = 0
-    # doc_ids of files left out because no parser reads their format (parse.
-    # unsupported); any of them fails the run (cli), after the rest is synced.
-    unsupported: list[str] = field(default_factory=list)
+    # Documents this run could not ingest: doc_id -> (reason, detail), reason one of
+    # FAILURE_REASONS. Each is logged and kept in the manifest (`doc_failures`);
+    # the run goes on with the next document and does not fail for them.
+    failed: dict[str, tuple[str, str]] = field(default_factory=dict)
 
     @property
     def is_noop(self) -> bool:
@@ -103,6 +111,6 @@ class SyncStats:
             f"[{self.subject}] {self.new} new / {self.changed} changed / "
             f"{self.deleted} deleted / {self.unchanged} unchanged "
             f"({self.chunks_embedded} chunks embedded)"
-            + (f" -- {len(self.unsupported)} unsupported, NOT ingested"
-               if self.unsupported else "")
+            + (f" -- {len(self.failed)} FAILED, not ingested (ingest failures)"
+               if self.failed else "")
         )

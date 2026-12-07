@@ -104,8 +104,8 @@ def scan(subject: Subject, cfg: Config) -> dict[str, Path]:
 def unsupported(subject: Subject, cfg: Config) -> list[str]:
     """doc_ids of the files under the subject dir that the include/exclude globs
     keep but no parser reads (suffix not in cfg.suffixes): an old .doc, a .xlsx, a
-    stray .txt. sync reports each one and fails the run; an exclude glob is how a
-    subject says a file is meant to stay out."""
+    stray .txt. sync records each one as a failed document (doc_failures); an
+    exclude glob is how a subject says a file is meant to stay out."""
     root = Path(subject.dir)
     if not root.is_dir():
         return []

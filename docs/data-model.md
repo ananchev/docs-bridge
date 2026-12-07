@@ -58,7 +58,7 @@ second lookup:
 ## SQLite manifest
 
 One SQLite file at `manifest_path` (default `/data/state/manifest.sqlite`) holds
-three tables. Every key includes the `subject`, for the same reason the point ids
+five tables. Every key includes the `subject`, for the same reason the point ids
 do. Manifests written before 2026-10 keyed `docs` by `doc_id` alone, which let two
 subjects with the same layout overwrite each other's rows and re-embed every run;
 `Manifest` refuses to open such a file (`LegacyManifestError`) rather than migrate
@@ -155,6 +155,25 @@ Written by the parse pass for each PDF (`parse.PageStats`; other formats have no
 row), removed with the doc. The text layer is read with pypdfium2, so OCR'd text
 never counts; picture cover comes from Docling's layout. Information for deciding
 OCR per corpus — `tools/ingest/verify-corpus.py` reports it, nothing gates on it.
+
+### `doc_failures` — documents the latest run could not ingest
+
+```sql
+CREATE TABLE doc_failures (
+    subject     TEXT NOT NULL,
+    doc_id      TEXT NOT NULL,
+    reason      TEXT NOT NULL,   -- unsupported | no_parse_rule | parse_error
+    detail      TEXT NOT NULL,   -- the suffix, the rules, or the exception
+    first_seen  TEXT NOT NULL,   -- the first run that failed on it (in a row)
+    last_seen   TEXT NOT NULL,   -- the latest run, which failed on it again
+    PRIMARY KEY (subject, doc_id)
+);
+```
+
+Replaced per subject by every sync (`Manifest.record_failures`): a document that now
+ingests, or is gone, drops out. A failed document has no row in `docs` unless an
+earlier version ingested, and that row stays as it was
+([failed documents](ingestion.md#failed-documents)). `ingest failures` prints it.
 
 ## What is authoritative
 

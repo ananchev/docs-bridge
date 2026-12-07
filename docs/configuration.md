@@ -21,7 +21,7 @@ the image — that is the whole portability model: change the config, not the co
 | `embedding_model` | `BAAI/bge-m3` | The embedding model identity. The stack is built around BGE-M3; changing it implies re-exporting the ONNX dirs. |
 | `embedding_dim` | `1024` | Dense vector size. Must match the model and the Qdrant collection. |
 | `manifest_path` | `/data/state/manifest.sqlite` | The SQLite manifest + staging DB. |
-| `suffixes` | `.pdf .html .htm .md .docx .pptx` | The formats ingested. A file under a subject dir that the filters keep but whose suffix is not listed (an old `.doc`, a `.xlsx`) is **not skipped quietly**: sync logs it, lists it in its summary and exits 3 once the rest is synced. Exclude it to say it is meant to stay out. |
+| `suffixes` | `.pdf .html .htm .md .docx .pptx` | The formats ingested. A file under a subject dir that the filters keep but whose suffix is not listed (an old `.doc`, a `.xlsx`) is **not skipped quietly**: it is a [failed document](ingestion.md#failed-documents) (`unsupported`), logged, counted in the summary and listed by `ingest failures`; the run goes on. Exclude it to say it is meant to stay out. |
 | `include` / `exclude` | `[]` | Global glob filters, unioned with each subject's own. See [filters](#file-filters). |
 
 ## `embed` (worker and server) — required
@@ -156,7 +156,7 @@ subjects:
 | `collection` | yes | Qdrant collection name. |
 | `description` | no | Surfaced via `list_subjects` and composed into the MCP catalog so the model can pick the right subject. |
 | `include` / `exclude` | no | Per-subject glob filters, unioned with the global ones. |
-| `parse` | yes | Rules `{match: <glob>, profile: <name>}`, in order; the first whose glob matches the `doc_id` picks the file's [profile](#parse_profiles-ingest--required). A file no rule matches stops the sync before anything is parsed: end with `{match: "*", profile: ...}` to cover the rest. Globs as in [file filters](#file-filters). |
+| `parse` | yes | Rules `{match: <glob>, profile: <name>}`, in order; the first whose glob matches the `doc_id` picks the file's [profile](#parse_profiles-ingest--required). A file no rule matches is a [failed document](ingestion.md#failed-documents) (`no_parse_rule`), the rest is synced: end with `{match: "*", profile: ...}` to cover the rest. Globs as in [file filters](#file-filters). |
 
 ### File filters
 

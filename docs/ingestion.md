@@ -8,6 +8,7 @@ cron, k8s CronJob) for nightly updates.
 ingest sync --subject all          # every configured subject
 ingest sync --subject teamcenter   # one subject
 ingest sync --subject all -v       # verbose (DEBUG) logging
+ingest failures                    # the documents the latest sync could not ingest
 ```
 
 Deployed form:
@@ -18,10 +19,11 @@ docker run --rm \
   ingest-worker:latest sync --subject all
 ```
 
-The printed per-subject summary line is the signal a scheduler reads. The CLI exits
-`0`, or `3` when a subject dir holds files in a format no parser reads (see
-[scan](#1-scan-and-classify)); an error (a config refused, a file no parse rule
-covers, a parse that fails) stops it with a traceback. Source: `cli.py`, `sync.py`.
+The printed per-subject summary line is the signal a scheduler reads. A document
+that cannot be ingested fails **alone** ([failed documents](#failed-documents)): the
+run goes on and still exits `0`. Only an error of the run itself (a config refused,
+Qdrant or the embedder unreachable, the embedder stamp refused) stops it with a
+traceback. Source: `cli.py`, `sync.py`.
 
 ## The sync algorithm
 
@@ -36,13 +38,12 @@ path **relative to the subject dir** (posix) — stable across runs and readable
 citations.
 
 `parse.unsupported()` lists the files the filters keep but whose suffix is not in
-`suffixes` (an old `.doc`, a `.xlsx`): each is logged as a WARNING and counted in the
-summary, and the run exits `3` once everything else is synced. Excluding such a file
-is how a subject says it is meant to stay out.
+`suffixes` (an old `.doc`, a `.xlsx`): each is a [failed document](#failed-documents)
+(`unsupported`). Excluding such a file is how a subject says it is meant to stay out.
 
 Every file's [parse profile](configuration.md#parse_profiles-ingest--required) is
 resolved from its subject's `parse` rules before anything is parsed: a file no rule
-covers stops the run there. Each on-disk file is SHA-256 hashed, then compared
+covers is a failed document (`no_parse_rule`). Each remaining file is SHA-256 hashed, then compared
 against the manifest's known state to classify it:
 
 | Class | Condition |
@@ -55,6 +56,27 @@ against the manifest's known state to classify it:
 If nothing is new, changed, or deleted, the run is a **no-op**: it logs the summary
 and returns without parsing, embedding, or touching Qdrant. That is the idempotency
 guarantee — a re-sync of an unchanged corpus reports `0 / 0 / 0`.
+
+### Failed documents
+
+A document that cannot be ingested never fails the run. It is logged as an ERROR
+(a parse error with its traceback), counted in the summary line (`-- N FAILED, not
+ingested`) and recorded in the manifest's
+[`doc_failures`](data-model.md#doc_failures--documents-the-latest-run-could-not-ingest);
+the run goes on with the next document and exits `0`.
+
+| Reason | The document | Fix |
+|---|---|---|
+| `unsupported` | has a suffix not in `suffixes` (an old `.doc`, a `.xlsx`) | convert it, or exclude it to say it stays out |
+| `no_parse_rule` | matches none of its subject's `parse` rules | add a rule; end the rules with `{match: "*", ...}` |
+| `parse_error` | made Docling (or the OCR of its pictures) raise | the traceback in the run's log |
+
+A failed document is **left as it was**: a new one stays out of the index; a known
+one keeps its manifest row and its points, the last version that ingested, and is
+never treated as deleted. So every run tries it again, and the table always holds
+the latest run's failures: a document that now ingests, or is gone, drops out, and
+one that fails again keeps the date it first failed. `ingest failures [--subject
+<name>]` lists them.
 
 ### 2. Pass 1 — parse (Docling)
 
@@ -97,6 +119,9 @@ Only **new + changed** documents are parsed. For each one, `parse.Parser`:
   counted, so the budget holds. The chunk also carries its `section_path` (the joined
   heading trail, e.g. `Installation > Prerequisites`, for citation), the document
   content hash, and the file's mtime as `last_updated`.
+
+A document Docling (or the OCR of its pictures) raises on is a failed document
+(`parse_error`); the pass goes on with the next one.
 
 Each chunk is **staged to SQLite** (`staged_chunks` table) rather than held in
 memory. Once every document is parsed, the parser is dropped and `gc.collect()` is

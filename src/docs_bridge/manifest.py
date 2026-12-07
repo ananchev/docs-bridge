@@ -67,6 +67,16 @@ CREATE TABLE IF NOT EXISTS doc_stats (
     PRIMARY KEY (subject, doc_id)
 );
 
+CREATE TABLE IF NOT EXISTS doc_failures (
+    subject      TEXT NOT NULL,
+    doc_id       TEXT NOT NULL,
+    reason       TEXT NOT NULL,   -- models.FAILURE_REASONS
+    detail       TEXT NOT NULL,   -- the suffix, the rules, or the exception
+    first_seen   TEXT NOT NULL,   -- the first run that failed on it (in a row)
+    last_seen    TEXT NOT NULL,   -- the latest run, which failed on it again
+    PRIMARY KEY (subject, doc_id)
+);
+
 CREATE TABLE IF NOT EXISTS collections (
     collection   TEXT PRIMARY KEY,
     subject      TEXT NOT NULL,
@@ -187,6 +197,34 @@ class Manifest:
                  datetime.now(timezone.utc).isoformat()),
             )
         self.db.commit()
+
+    # --- per-document failures (persistent) -------------------------------------
+
+    def record_failures(self, subject: str,
+                        failed: dict[str, tuple[str, str]]) -> None:
+        """Replace the subject's failures with this run's: a document that now
+        ingests, or is gone, drops out; one that fails again keeps its first_seen.
+        Every run re-checks every failed document (none is in `docs` in its failed
+        state), so the table is always the latest run's view."""
+        now = datetime.now(timezone.utc).isoformat()
+        self.db.execute(
+            f"DELETE FROM doc_failures WHERE subject = ? AND doc_id NOT IN "
+            f"({', '.join('?' * len(failed))})", (subject, *failed))
+        for doc_id, (reason, detail) in failed.items():
+            self.db.execute(
+                "INSERT INTO doc_failures (subject, doc_id, reason, detail, first_seen, "
+                "last_seen) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(subject, doc_id) DO "
+                "UPDATE SET reason=excluded.reason, detail=excluded.detail, "
+                "last_seen=excluded.last_seen",
+                (subject, doc_id, reason, detail, now, now))
+        self.db.commit()
+
+    def failures(self, subject: str | None = None) -> list[sqlite3.Row]:
+        """doc_failures rows, of one subject or all, by subject and doc_id."""
+        where, args = ("WHERE subject = ?", (subject,)) if subject else ("", ())
+        return self.db.execute(
+            f"SELECT subject, doc_id, reason, detail, first_seen, last_seen "
+            f"FROM doc_failures {where} ORDER BY subject, doc_id", args).fetchall()
 
     # --- embedder stamp (persistent) --------------------------------------------
 
