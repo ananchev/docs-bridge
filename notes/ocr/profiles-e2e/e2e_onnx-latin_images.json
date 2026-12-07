@@ -1,0 +1,681 @@
+{
+  "label": "images-onnx-latin",
+  "subject": "canary",
+  "k": 3,
+  "versions": {
+    "onnxruntime-gpu": "1.30.0",
+    "tokenizers": "0.23.2",
+    "numpy": "2.4.6"
+  },
+  "embed": {
+    "mode": "service",
+    "device": null,
+    "precision": null
+  },
+  "doc_prefix": null,
+  "rerank": {
+    "top_n": 5,
+    "multi_top_n": 60,
+    "device": "cuda",
+    "precision": "fp16",
+    "bucket": 8
+  },
+  "summary": {
+    "questions": 15,
+    "controls": 2,
+    "hit_at_k": 1.0,
+    "mrr": 0.9666666666666667,
+    "controls_abstaining": 2,
+    "draft_labels": 0,
+    "median_seconds": 0.050994258999992326,
+    "k": 3
+  },
+  "questions": [
+    {
+      "id": "vdl-01",
+      "question": "How often does the Vardelune hub repeat the drift sweep when no operator is logged on?",
+      "kind": "fact",
+      "status": "verified",
+      "seconds": 0.050357894000001124,
+      "first_hit_rank": 1,
+      "max_score": 8.515625,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:2",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "Drift sweeps",
+          "score": 8.515625,
+          "hit": true,
+          "snippet": "Drift sweeps\nThe Vardelune hub keeps a drift baseline for every attached probe and compares each new reading against it. A probe that wanders outside its baseli"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary-images/docs-bridge-office.docx:1",
+          "doc_id": "canary-images/docs-bridge-office.docx",
+          "section": "Vardelune service note > Service mode",
+          "score": -0.99365234375,
+          "hit": false,
+          "snippet": "Vardelune service note\nService mode\nHubs can be put into a scheduled service mode. The dialog below shows the settings of a hub in the field; the window it name"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:1",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "1 Configuring the uplink",
+          "score": -1.802734375,
+          "hit": false,
+          "snippet": "1 Configuring the uplink\nThe Vardelune hub sends its readings to the site broker over the uplink. All uplink settings live on the Uplink tab of the hub settings"
+        }
+      ]
+    },
+    {
+      "id": "vdl-02",
+      "question": "How do I reset a probe on the Vardelune hub?",
+      "kind": "procedure",
+      "status": "verified",
+      "seconds": 0.05172717900001089,
+      "first_hit_rank": 1,
+      "max_score": 4.07421875,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:3",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "Resetting a probe",
+          "score": 4.07421875,
+          "hit": true,
+          "snippet": "Resetting a probe\nA probe that stays amber after two sweeps should be reset at the hub. The reset clears the probe's baseline and its error counters; it does no"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:1",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "1 Configuring the uplink",
+          "score": 0.1546630859375,
+          "hit": false,
+          "snippet": "1 Configuring the uplink\nThe Vardelune hub sends its readings to the site broker over the uplink. All uplink settings live on the Uplink tab of the hub settings"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:2",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "Drift sweeps",
+          "score": 0.081298828125,
+          "hit": false,
+          "snippet": "Drift sweeps\nThe Vardelune hub keeps a drift baseline for every attached probe and compares each new reading against it. A probe that wanders outside its baseli"
+        }
+      ]
+    },
+    {
+      "id": "vdl-03",
+      "question": "Which heartbeat profile is set on the Uplink tab of the Vardelune hub settings?",
+      "kind": "fact",
+      "status": "verified",
+      "seconds": 0.05165705400003162,
+      "first_hit_rank": 1,
+      "max_score": 2.837890625,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:1",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "1 Configuring the uplink",
+          "score": 2.837890625,
+          "hit": true,
+          "snippet": "1 Configuring the uplink\nThe Vardelune hub sends its readings to the site broker over the uplink. All uplink settings live on the Uplink tab of the hub settings"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:2",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "Drift sweeps",
+          "score": -2.689453125,
+          "hit": false,
+          "snippet": "Drift sweeps\nThe Vardelune hub keeps a drift baseline for every attached probe and compares each new reading against it. A probe that wanders outside its baseli"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary-images/docs-bridge-office.docx:1",
+          "doc_id": "canary-images/docs-bridge-office.docx",
+          "section": "Vardelune service note > Service mode",
+          "score": -3.638671875,
+          "hit": false,
+          "snippet": "Vardelune service note\nService mode\nHubs can be put into a scheduled service mode. The dialog below shows the settings of a hub in the field; the window it name"
+        }
+      ]
+    },
+    {
+      "id": "vdl-04",
+      "question": "Which broker forwards telemetry from the Vardelune hub to the archive store?",
+      "kind": "fact",
+      "status": "verified",
+      "seconds": 0.05027249700003722,
+      "first_hit_rank": 1,
+      "max_score": 3.046875,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:4",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "3 System architecture",
+          "score": 3.046875,
+          "hit": true,
+          "snippet": "3 System architecture\nA Vardelune site has a probe array, one hub per enclosure, a broker that forwards telemetry, an archive store and a browser-based operator"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:1",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "1 Configuring the uplink",
+          "score": -1.3994140625,
+          "hit": false,
+          "snippet": "1 Configuring the uplink\nThe Vardelune hub sends its readings to the site broker over the uplink. All uplink settings live on the Uplink tab of the hub settings"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:2",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "Drift sweeps",
+          "score": -3.580078125,
+          "hit": false,
+          "snippet": "Drift sweeps\nThe Vardelune hub keeps a drift baseline for every attached probe and compares each new reading against it. A probe that wanders outside its baseli"
+        }
+      ]
+    },
+    {
+      "id": "vdl-05",
+      "question": "Which TCP port does the Vardelune site broker listen on?",
+      "kind": "identifier",
+      "status": "verified",
+      "seconds": 0.05174326000002338,
+      "first_hit_rank": 2,
+      "max_score": 0.12420654296875,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:1",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "1 Configuring the uplink",
+          "score": 0.12420654296875,
+          "hit": false,
+          "snippet": "1 Configuring the uplink\nThe Vardelune hub sends its readings to the site broker over the uplink. All uplink settings live on the Uplink tab of the hub settings"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:4",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "3 System architecture",
+          "score": -0.546875,
+          "hit": true,
+          "snippet": "3 System architecture\nA Vardelune site has a probe array, one hub per enclosure, a broker that forwards telemetry, an archive store and a browser-based operator"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary/docs-bridge-canary.pdf:3",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "2.1 The relay",
+          "score": -1.1884765625,
+          "hit": false,
+          "snippet": "2.1 The relay\nIntake nodes reach the ledger nodes through the Quellwind relay, a small forwarding process that runs on every ledger node. The relay listens on T"
+        }
+      ]
+    },
+    {
+      "id": "vdl-06",
+      "question": "What alarm code does the Barometric channel of the Vardelune hub raise?",
+      "kind": "identifier",
+      "status": "verified",
+      "seconds": 0.05728499700001066,
+      "first_hit_rank": 1,
+      "max_score": 1.0126953125,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:5",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "4 Channel limits",
+          "score": 1.0126953125,
+          "hit": true,
+          "snippet": "4 Channel limits\nEvery probe channel has a fixed sample rate and measuring range. A reading outside the range raises the channel's alarm code on the front panel"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:2",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "Drift sweeps",
+          "score": -4.4140625,
+          "hit": false,
+          "snippet": "Drift sweeps\nThe Vardelune hub keeps a drift baseline for every attached probe and compares each new reading against it. A probe that wanders outside its baseli"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:1",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "1 Configuring the uplink",
+          "score": -4.421875,
+          "hit": false,
+          "snippet": "1 Configuring the uplink\nThe Vardelune hub sends its readings to the site broker over the uplink. All uplink settings live on the Uplink tab of the hub settings"
+        }
+      ]
+    },
+    {
+      "id": "vdl-07",
+      "question": "Which firmware release channel does the Vardelune hub follow?",
+      "kind": "fact",
+      "status": "verified",
+      "seconds": 0.050994258999992326,
+      "first_hit_rank": 1,
+      "max_score": 2.25,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:6",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "5 Firmware channels",
+          "score": 2.25,
+          "hit": true,
+          "snippet": "5 Firmware channels\nHubs fetch firmware updates from a release channel. The channel is set at the factory and printed on the badge inside the enclosure door.\nFi"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:4",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "3 System architecture",
+          "score": -1.474609375,
+          "hit": false,
+          "snippet": "3 System architecture\nA Vardelune site has a probe array, one hub per enclosure, a broker that forwards telemetry, an archive store and a browser-based operator"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:1",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "1 Configuring the uplink",
+          "score": -3.78515625,
+          "hit": false,
+          "snippet": "1 Configuring the uplink\nThe Vardelune hub sends its readings to the site broker over the uplink. All uplink settings live on the Uplink tab of the hub settings"
+        }
+      ]
+    },
+    {
+      "id": "vdl-08",
+      "question": "Which fallback codec does the Vardelune diagnostics bar show?",
+      "kind": "fact",
+      "status": "verified",
+      "seconds": 0.048995122000007996,
+      "first_hit_rank": 1,
+      "max_score": 0.080322265625,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:7",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "6 Diagnostics bar",
+          "score": 0.080322265625,
+          "hit": true,
+          "snippet": "6 Diagnostics bar\nThe bottom of the operator console shows a diagnostics bar with live figures for the hub that is selected. The text is deliberately faint so t"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:2",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "Drift sweeps",
+          "score": -5.546875,
+          "hit": false,
+          "snippet": "Drift sweeps\nThe Vardelune hub keeps a drift baseline for every attached probe and compares each new reading against it. A probe that wanders outside its baseli"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:4",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "3 System architecture",
+          "score": -6.34375,
+          "hit": false,
+          "snippet": "3 System architecture\nA Vardelune site has a probe array, one hub per enclosure, a broker that forwards telemetry, an archive store and a browser-based operator"
+        }
+      ]
+    },
+    {
+      "id": "vdl-09",
+      "question": "Wie staat als beheerder vermeld in het exportvenster van de Vardelune hub?",
+      "kind": "fact",
+      "status": "verified",
+      "seconds": 0.05290811700001541,
+      "first_hit_rank": 1,
+      "max_score": 3.189453125,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:8",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "7 Exportvenster",
+          "score": 3.189453125,
+          "hit": true,
+          "snippet": "7 Exportvenster\nMetingen worden vanuit de hub naar een bestand ge\u00ebxporteerd. Het exportvenster toont wie de export beheert en met welke sleutel het bestand word"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary-images/docs-bridge-office.docx:2",
+          "doc_id": "canary-images/docs-bridge-office.docx",
+          "section": "Vardelune service note > Kalibratie",
+          "score": -2.611328125,
+          "hit": false,
+          "snippet": "Vardelune service note\nKalibratie\nDe kalibratie van de sensoren wordt per afdeling gepland. Het venster hieronder toont wie daarvoor het aanspreekpunt is.\nPictu"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:4",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "3 System architecture",
+          "score": -3.75,
+          "hit": false,
+          "snippet": "3 System architecture\nA Vardelune site has a probe array, one hub per enclosure, a broker that forwards telemetry, an archive store and a browser-based operator"
+        }
+      ]
+    },
+    {
+      "id": "vdl-10",
+      "question": "Which export key does the Vardelune hub's export dialog show?",
+      "kind": "identifier",
+      "status": "verified",
+      "seconds": 0.049336251999989145,
+      "first_hit_rank": 1,
+      "max_score": 0.716796875,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:8",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "7 Exportvenster",
+          "score": 0.716796875,
+          "hit": true,
+          "snippet": "7 Exportvenster\nMetingen worden vanuit de hub naar een bestand ge\u00ebxporteerd. Het exportvenster toont wie de export beheert en met welke sleutel het bestand word"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:1",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "1 Configuring the uplink",
+          "score": -2.388671875,
+          "hit": false,
+          "snippet": "1 Configuring the uplink\nThe Vardelune hub sends its readings to the site broker over the uplink. All uplink settings live on the Uplink tab of the hub settings"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary-images/docs-bridge-office.docx:1",
+          "doc_id": "canary-images/docs-bridge-office.docx",
+          "section": "Vardelune service note > Service mode",
+          "score": -3.8046875,
+          "hit": false,
+          "snippet": "Vardelune service note\nService mode\nHubs can be put into a scheduled service mode. The dialog below shows the settings of a hub in the field; the window it name"
+        }
+      ]
+    },
+    {
+      "id": "vdl-11",
+      "question": "Which site had the most uplink retries in the first Vardelune rollout week?",
+      "kind": "fact",
+      "status": "verified",
+      "seconds": 0.05032900399999107,
+      "first_hit_rank": 1,
+      "max_score": 2.201171875,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary-images/docs-bridge-office.pptx:1",
+          "doc_id": "canary-images/docs-bridge-office.pptx",
+          "section": "Uplink retries per site",
+          "score": 2.201171875,
+          "hit": true,
+          "snippet": "Uplink retries per site\nUplink retries during the first rollout week\n\nBar chart\n\n|             |   Uplink retries |\n|-------------|------------------|\n| Kestrel"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:1",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "1 Configuring the uplink",
+          "score": -1.4609375,
+          "hit": false,
+          "snippet": "1 Configuring the uplink\nThe Vardelune hub sends its readings to the site broker over the uplink. All uplink settings live on the Uplink tab of the hub settings"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary-images/docs-bridge-office.docx:1",
+          "doc_id": "canary-images/docs-bridge-office.docx",
+          "section": "Vardelune service note > Service mode",
+          "score": -3.951171875,
+          "hit": false,
+          "snippet": "Vardelune service note\nService mode\nHubs can be put into a scheduled service mode. The dialog below shows the settings of a hub in the field; the window it name"
+        }
+      ]
+    },
+    {
+      "id": "vdl-12",
+      "question": "Which relay do Vardelune readings pass between the probes and the uplink?",
+      "kind": "fact",
+      "status": "verified",
+      "seconds": 0.048923895000029916,
+      "first_hit_rank": 1,
+      "max_score": 0.890625,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary-images/docs-bridge-office.pptx:2",
+          "doc_id": "canary-images/docs-bridge-office.pptx",
+          "section": "How readings reach the uplink",
+          "score": 0.890625,
+          "hit": true,
+          "snippet": "How readings reach the uplink\nProbes\nTamsquill relay\nUplink"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:1",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "1 Configuring the uplink",
+          "score": -0.63427734375,
+          "hit": false,
+          "snippet": "1 Configuring the uplink\nThe Vardelune hub sends its readings to the site broker over the uplink. All uplink settings live on the Uplink tab of the hub settings"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:2",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "Drift sweeps",
+          "score": -0.77294921875,
+          "hit": false,
+          "snippet": "Drift sweeps\nThe Vardelune hub keeps a drift baseline for every attached probe and compares each new reading against it. A probe that wanders outside its baseli"
+        }
+      ]
+    },
+    {
+      "id": "vdl-13",
+      "question": "Which pairing realm is set for the Vardelune probe group?",
+      "kind": "identifier",
+      "status": "verified",
+      "seconds": 0.051448805000006814,
+      "first_hit_rank": 1,
+      "max_score": 2.666015625,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary-images/docs-bridge-office.pptx:3",
+          "doc_id": "canary-images/docs-bridge-office.pptx",
+          "section": "Pairing a probe group",
+          "score": 2.666015625,
+          "hit": true,
+          "snippet": "Pairing a probe group\nPicture text: Probe Pairing General Pairing Probes Service Probe group: North yard Pairing realm: Thavermark Pairing timeout: 45 s Channel"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:4",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "3 System architecture",
+          "score": -3.447265625,
+          "hit": false,
+          "snippet": "3 System architecture\nA Vardelune site has a probe array, one hub per enclosure, a broker that forwards telemetry, an archive store and a browser-based operator"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:2",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "Drift sweeps",
+          "score": -3.54296875,
+          "hit": false,
+          "snippet": "Drift sweeps\nThe Vardelune hub keeps a drift baseline for every attached probe and compares each new reading against it. A probe that wanders outside its baseli"
+        }
+      ]
+    },
+    {
+      "id": "vdl-14",
+      "question": "Which maintenance window does the Vardelune hub's service mode use?",
+      "kind": "fact",
+      "status": "verified",
+      "seconds": 0.04795557900001768,
+      "first_hit_rank": 1,
+      "max_score": 3.611328125,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary-images/docs-bridge-office.docx:1",
+          "doc_id": "canary-images/docs-bridge-office.docx",
+          "section": "Vardelune service note > Service mode",
+          "score": 3.611328125,
+          "hit": true,
+          "snippet": "Vardelune service note\nService mode\nHubs can be put into a scheduled service mode. The dialog below shows the settings of a hub in the field; the window it name"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:1",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "1 Configuring the uplink",
+          "score": -0.1552734375,
+          "hit": false,
+          "snippet": "1 Configuring the uplink\nThe Vardelune hub sends its readings to the site broker over the uplink. All uplink settings live on the Uplink tab of the hub settings"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:2",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "Drift sweeps",
+          "score": -2.5546875,
+          "hit": false,
+          "snippet": "Drift sweeps\nThe Vardelune hub keeps a drift baseline for every attached probe and compares each new reading against it. A probe that wanders outside its baseli"
+        }
+      ]
+    },
+    {
+      "id": "vdl-15",
+      "question": "Wie is de contactpersoon voor de kalibratie van de Vardelune hub?",
+      "kind": "fact",
+      "status": "verified",
+      "seconds": 0.05056078399996977,
+      "first_hit_rank": 1,
+      "max_score": 5.5234375,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary-images/docs-bridge-office.docx:2",
+          "doc_id": "canary-images/docs-bridge-office.docx",
+          "section": "Vardelune service note > Kalibratie",
+          "score": 5.5234375,
+          "hit": true,
+          "snippet": "Vardelune service note\nKalibratie\nDe kalibratie van de sensoren wordt per afdeling gepland. Het venster hieronder toont wie daarvoor het aanspreekpunt is.\nPictu"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:1",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "1 Configuring the uplink",
+          "score": -2.97265625,
+          "hit": false,
+          "snippet": "1 Configuring the uplink\nThe Vardelune hub sends its readings to the site broker over the uplink. All uplink settings live on the Uplink tab of the hub settings"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:4",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "3 System architecture",
+          "score": -3.0859375,
+          "hit": false,
+          "snippet": "3 System architecture\nA Vardelune site has a probe array, one hub per enclosure, a broker that forwards telemetry, an archive store and a browser-based operator"
+        }
+      ]
+    },
+    {
+      "id": "vdl-c01",
+      "question": "What pigment do plants use to absorb light during photosynthesis?",
+      "kind": "control",
+      "status": "verified",
+      "seconds": 0.07091898699997046,
+      "first_hit_rank": null,
+      "max_score": -8.0078125,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:3",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "Resetting a probe",
+          "score": -8.0078125,
+          "hit": false,
+          "snippet": "Resetting a probe\nA probe that stays amber after two sweeps should be reset at the hub. The reset clears the probe's baseline and its error counters; it does no"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary/docs-bridge-canary.pdf:5",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "4 Retention tiers",
+          "score": -10.2421875,
+          "hit": false,
+          "snippet": "4 Retention tiers\nSealed pages move through retention tiers as they age. Each tier has its own retention period, compression codec and maximum shard size, liste"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:5",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "4 Channel limits",
+          "score": -10.515625,
+          "hit": false,
+          "snippet": "4 Channel limits\nEvery probe channel has a fixed sample rate and measuring range. A reading outside the range raises the channel's alarm code on the front panel"
+        }
+      ]
+    },
+    {
+      "id": "vdl-c02",
+      "question": "Who won the 1972 World Chess Championship match in Reykjavik?",
+      "kind": "control",
+      "status": "verified",
+      "seconds": 0.05589743599995245,
+      "first_hit_rank": null,
+      "max_score": -6.29296875,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary-images/docs-bridge-office.pptx:1",
+          "doc_id": "canary-images/docs-bridge-office.pptx",
+          "section": "Uplink retries per site",
+          "score": -6.29296875,
+          "hit": false,
+          "snippet": "Uplink retries per site\nUplink retries during the first rollout week\n\nBar chart\n\n|             |   Uplink retries |\n|-------------|------------------|\n| Kestrel"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary/docs-bridge-canary.pdf:6",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "5 The arbiter",
+          "score": -7.7734375,
+          "hit": false,
+          "snippet": "5 The arbiter\nThe arbiter holds a lease for the writer role and grants it to one ledger node at a time. Ledger nodes renew their membership with the arbiter eve"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary/docs-bridge-canary.pdf:3",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "2.1 The relay",
+          "score": -10.0234375,
+          "hit": false,
+          "snippet": "2.1 The relay\nIntake nodes reach the ledger nodes through the Quellwind relay, a small forwarding process that runs on every ledger node. The relay listens on T"
+        }
+      ]
+    }
+  ]
+}

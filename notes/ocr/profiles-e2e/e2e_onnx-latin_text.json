@@ -1,0 +1,377 @@
+{
+  "label": "text-onnx-latin",
+  "subject": "canary",
+  "k": 3,
+  "versions": {
+    "onnxruntime-gpu": "1.30.0",
+    "tokenizers": "0.23.2",
+    "numpy": "2.4.6"
+  },
+  "embed": {
+    "mode": "service",
+    "device": null,
+    "precision": null
+  },
+  "doc_prefix": null,
+  "rerank": {
+    "top_n": 5,
+    "multi_top_n": 60,
+    "device": "cuda",
+    "precision": "fp16",
+    "bucket": 8
+  },
+  "summary": {
+    "questions": 7,
+    "controls": 2,
+    "hit_at_k": 1.0,
+    "mrr": 1.0,
+    "controls_abstaining": 2,
+    "draft_labels": 0,
+    "median_seconds": 0.05577702400000817,
+    "k": 3
+  },
+  "questions": [
+    {
+      "id": "qlw-01",
+      "question": "How often does Quellwind drain the spool when QLW_spool_drain_interval is not set?",
+      "kind": "fact",
+      "status": "verified",
+      "seconds": 0.05297296800000595,
+      "first_hit_rank": 1,
+      "max_score": 7.80859375,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary/docs-bridge-canary.pdf:4",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "3 Spool behaviour",
+          "score": 7.80859375,
+          "hit": true,
+          "snippet": "3 Spool behaviour\nThe spool is a directory of numbered segment files on each intake node. A segment is closed when it reaches its size limit or when the drain t"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary/docs-bridge-canary.pdf:2",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "2 Architecture",
+          "score": -2.015625,
+          "hit": false,
+          "snippet": "2 Architecture\nA Quellwind installation has three roles. Intake nodes accept bookings and write them to a local spool. Ledger nodes drain the spools, seal the b"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary/docs-bridge-canary.pdf:1",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "1 About Quellwind",
+          "score": -2.37890625,
+          "hit": false,
+          "snippet": "1 About Quellwind\nQuellwind Ledger Service is the append-only journal that Brannoch Systems ships with its Tarnveld fulfilment suite. Every booking that leaves "
+        }
+      ]
+    },
+    {
+      "id": "qlw-02",
+      "question": "Which compression codec does the Ferrous retention tier use?",
+      "kind": "fact",
+      "status": "verified",
+      "seconds": 0.071910374999959,
+      "first_hit_rank": 1,
+      "max_score": 3.34765625,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary/docs-bridge-canary.pdf:5",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "4 Retention tiers",
+          "score": 3.34765625,
+          "hit": true,
+          "snippet": "4 Retention tiers\nSealed pages move through retention tiers as they age. Each tier has its own retention period, compression codec and maximum shard size, liste"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary/docs-bridge-canary.pdf:9",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "Table 2. Common error codes",
+          "score": -8.1875,
+          "hit": false,
+          "snippet": "Table 2. Common error codes\nQLW-E2210, Meaning = Spool segment checksum invalid. QLW-E2210, Raised by = Ledger node. QLW-E2210, Operator action = Re-send the se"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary/docs-bridge-canary.pdf:8",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "7 Error codes",
+          "score": -9.8984375,
+          "hit": false,
+          "snippet": "7 Error codes\nQuellwind writes an error code with every rejected operation. The codes an operator meets most often are listed below; the full list is in the Int"
+        }
+      ]
+    },
+    {
+      "id": "qlw-03",
+      "question": "Which TCP port does the Quellwind relay listen on?",
+      "kind": "identifier",
+      "status": "verified",
+      "seconds": 0.05047938100000238,
+      "first_hit_rank": 1,
+      "max_score": 6.6484375,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary/docs-bridge-canary.pdf:3",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "2.1 The relay",
+          "score": 6.6484375,
+          "hit": true,
+          "snippet": "2.1 The relay\nIntake nodes reach the ledger nodes through the Quellwind relay, a small forwarding process that runs on every ledger node. The relay listens on T"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary/docs-bridge-canary.pdf:1",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "1 About Quellwind",
+          "score": -5.5078125,
+          "hit": false,
+          "snippet": "1 About Quellwind\nQuellwind Ledger Service is the append-only journal that Brannoch Systems ships with its Tarnveld fulfilment suite. Every booking that leaves "
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary/docs-bridge-canary.pdf:4",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "3 Spool behaviour",
+          "score": -5.6171875,
+          "hit": false,
+          "snippet": "3 Spool behaviour\nThe spool is a directory of numbered segment files on each intake node. A segment is closed when it reaches its size limit or when the drain t"
+        }
+      ]
+    },
+    {
+      "id": "qlw-04",
+      "question": "What happens to the Quellwind ledger when the arbiter loses quorum?",
+      "kind": "fact",
+      "status": "verified",
+      "seconds": 0.04801260800002183,
+      "first_hit_rank": 1,
+      "max_score": 4.47265625,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary/docs-bridge-canary.pdf:6",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "5 The arbiter",
+          "score": 4.47265625,
+          "hit": true,
+          "snippet": "5 The arbiter\nThe arbiter holds a lease for the writer role and grants it to one ledger node at a time. Ledger nodes renew their membership with the arbiter eve"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary/docs-bridge-canary.pdf:1",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "1 About Quellwind",
+          "score": -1.6630859375,
+          "hit": false,
+          "snippet": "1 About Quellwind\nQuellwind Ledger Service is the append-only journal that Brannoch Systems ships with its Tarnveld fulfilment suite. Every booking that leaves "
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary/docs-bridge-canary.pdf:2",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "2 Architecture",
+          "score": -3.060546875,
+          "hit": false,
+          "snippet": "2 Architecture\nA Quellwind installation has three roles. Intake nodes accept bookings and write them to a local spool. Ledger nodes drain the spools, seal the b"
+        }
+      ]
+    },
+    {
+      "id": "qlw-05",
+      "question": "How do I rotate the Quellwind ledger seal key?",
+      "kind": "procedure",
+      "status": "verified",
+      "seconds": 0.048080178000020624,
+      "first_hit_rank": 1,
+      "max_score": 6.9140625,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary/docs-bridge-canary.pdf:7",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "6 Rotating the ledger seal key",
+          "score": 6.9140625,
+          "hit": true,
+          "snippet": "6 Rotating the ledger seal key\nEvery page is signed with the site's seal key. Rotate the key once a year, or at once if the key may have been exposed. Rotation "
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary/docs-bridge-canary.pdf:1",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "1 About Quellwind",
+          "score": 1.669921875,
+          "hit": false,
+          "snippet": "1 About Quellwind\nQuellwind Ledger Service is the append-only journal that Brannoch Systems ships with its Tarnveld fulfilment suite. Every booking that leaves "
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary/docs-bridge-canary.pdf:4",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "3 Spool behaviour",
+          "score": -3.552734375,
+          "hit": false,
+          "snippet": "3 Spool behaviour\nThe spool is a directory of numbered segment files on each intake node. A segment is closed when it reaches its size limit or when the drain t"
+        }
+      ]
+    },
+    {
+      "id": "qlw-06",
+      "question": "What is the maximum shard size in the Settled retention tier?",
+      "kind": "fact",
+      "status": "verified",
+      "seconds": 0.067535337000038,
+      "first_hit_rank": 1,
+      "max_score": 5.81640625,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary/docs-bridge-canary.pdf:5",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "4 Retention tiers",
+          "score": 5.81640625,
+          "hit": true,
+          "snippet": "4 Retention tiers\nSealed pages move through retention tiers as they age. Each tier has its own retention period, compression codec and maximum shard size, liste"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary/docs-bridge-canary.pdf:2",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "2 Architecture",
+          "score": -5.37890625,
+          "hit": false,
+          "snippet": "2 Architecture\nA Quellwind installation has three roles. Intake nodes accept bookings and write them to a local spool. Ledger nodes drain the spools, seal the b"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:4",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "3 System architecture",
+          "score": -6.8125,
+          "hit": false,
+          "snippet": "3 System architecture\nA Vardelune site has a probe array, one hub per enclosure, a broker that forwards telemetry, an archive store and a browser-based operator"
+        }
+      ]
+    },
+    {
+      "id": "qlw-07",
+      "question": "What does Quellwind error QLW-E4471 mean?",
+      "kind": "identifier",
+      "status": "verified",
+      "seconds": 0.06098198299997648,
+      "first_hit_rank": 1,
+      "max_score": 4.71484375,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary/docs-bridge-canary.pdf:9",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "Table 2. Common error codes",
+          "score": 4.71484375,
+          "hit": true,
+          "snippet": "Table 2. Common error codes\nQLW-E2210, Meaning = Spool segment checksum invalid. QLW-E2210, Raised by = Ledger node. QLW-E2210, Operator action = Re-send the se"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary/docs-bridge-canary.pdf:8",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "7 Error codes",
+          "score": -2.9765625,
+          "hit": false,
+          "snippet": "7 Error codes\nQuellwind writes an error code with every rejected operation. The codes an operator meets most often are listed below; the full list is in the Int"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary/docs-bridge-canary.pdf:4",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "3 Spool behaviour",
+          "score": -4.26171875,
+          "hit": false,
+          "snippet": "3 Spool behaviour\nThe spool is a directory of numbered segment files on each intake node. A segment is closed when it reaches its size limit or when the drain t"
+        }
+      ]
+    },
+    {
+      "id": "qlw-c01",
+      "question": "What is the boiling point of water at the summit of Mount Everest?",
+      "kind": "control",
+      "status": "verified",
+      "seconds": 0.05577702400000817,
+      "first_hit_rank": null,
+      "max_score": -8.6171875,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:4",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "3 System architecture",
+          "score": -8.6171875,
+          "hit": false,
+          "snippet": "3 System architecture\nA Vardelune site has a probe array, one hub per enclosure, a broker that forwards telemetry, an archive store and a browser-based operator"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:5",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "4 Channel limits",
+          "score": -9.34375,
+          "hit": false,
+          "snippet": "4 Channel limits\nEvery probe channel has a fixed sample rate and measuring range. A reading outside the range raises the channel's alarm code on the front panel"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary-images/docs-bridge-images.pdf:3",
+          "doc_id": "canary-images/docs-bridge-images.pdf",
+          "section": "Resetting a probe",
+          "score": -9.3515625,
+          "hit": false,
+          "snippet": "Resetting a probe\nA probe that stays amber after two sweeps should be reset at the hub. The reset clears the probe's baseline and its error counters; it does no"
+        }
+      ]
+    },
+    {
+      "id": "qlw-c02",
+      "question": "Which country won the 1966 FIFA World Cup final?",
+      "kind": "control",
+      "status": "verified",
+      "seconds": 0.056482922000043345,
+      "first_hit_rank": null,
+      "max_score": -8.421875,
+      "top": [
+        {
+          "rank": 1,
+          "chunk_id": "canary/docs-bridge-canary.pdf:6",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "5 The arbiter",
+          "score": -8.421875,
+          "hit": false,
+          "snippet": "5 The arbiter\nThe arbiter holds a lease for the writer role and grants it to one ledger node at a time. Ledger nodes renew their membership with the arbiter eve"
+        },
+        {
+          "rank": 2,
+          "chunk_id": "canary-images/docs-bridge-office.pptx:3",
+          "doc_id": "canary-images/docs-bridge-office.pptx",
+          "section": "Pairing a probe group",
+          "score": -8.6328125,
+          "hit": false,
+          "snippet": "Pairing a probe group\nPicture text: Probe Pairing General Pairing Probes Service Probe group: North yard Pairing realm: Thavermark Pairing timeout: 45 s Channel"
+        },
+        {
+          "rank": 3,
+          "chunk_id": "canary/docs-bridge-canary.pdf:7",
+          "doc_id": "canary/docs-bridge-canary.pdf",
+          "section": "6 Rotating the ledger seal key",
+          "score": -9.234375,
+          "hit": false,
+          "snippet": "6 Rotating the ledger seal key\nEvery page is signed with the site's seal key. Rotate the key once a year, or at once if the key may have been exposed. Rotation "
+        }
+      ]
+    }
+  ]
+}
