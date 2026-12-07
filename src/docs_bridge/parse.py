@@ -29,6 +29,10 @@ re-check all of them on the next bump:
   * `RapidOcrOptions(mode=OcrMode...)`; Docling's OcrMode.DEFAULT means
     pdf_aware_layout_regions. rapidocr 3.10.0 breaks it (no PP_OCRV6_LANGS, an
     ImportError when OCR loads); 3.9.2 works.
+  * SmartArt is not read at all: a PPTX diagram is skipped, a DOCX one only
+    rasterised when LibreOffice is installed (it is not). Its text is typed, in
+    diagrams/dataN.xml, so `_inline_smartart` writes it into the package as plain
+    paragraphs / a text box before Docling converts it.
   * DOCX/PPTX: the simple pipeline has no OCR. Their text, tables, native charts
     (as a table) and grouped shapes come from the file; pictures arrive as
     `PictureItem`s with pixels (`item.image.pil_image`). `_ocr_office_pictures`
@@ -326,6 +330,146 @@ def _page_stats(doc, path: Path) -> PageStats | None:
     )
 
 
+_NS_DGM = "http://schemas.openxmlformats.org/drawingml/2006/diagram"
+_NS_W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+_NS_P = "http://schemas.openxmlformats.org/presentationml/2006/main"
+
+
+def _smartart_lines(data: bytes) -> list[str]:
+    """The text of a SmartArt data part (diagrams/dataN.xml), one line per node, in
+    the diagram's own order: a walk of the parent-of connections from the `doc`
+    point, children by srcOrd. Transition and presentation points carry no text of
+    the author's; a node's paragraphs are joined by spaces."""
+    from lxml import etree
+
+    root = etree.fromstring(data)
+    ns = {"dgm": _NS_DGM, "a": _NS_A}
+    text, doc_id = {}, None
+    for pt in root.iterfind("dgm:ptLst/dgm:pt", ns):
+        kind = pt.get("type", "node")
+        if kind == "doc":
+            doc_id = pt.get("modelId")
+        elif kind in ("node", "asst"):
+            paras = [" ".join("".join(p.itertext()).split())
+                     for p in pt.iterfind("dgm:t/a:p", ns)]
+            text[pt.get("modelId")] = " ".join(p for p in paras if p)
+    children: dict[str, list[tuple[int, str]]] = {}
+    for cxn in root.iterfind("dgm:cxnLst/dgm:cxn", ns):
+        if cxn.get("type", "parOf") == "parOf":
+            children.setdefault(cxn.get("srcId"), []).append(
+                (int(cxn.get("srcOrd", "0")), cxn.get("destId")))
+    lines, stack = [], [doc_id]
+    while stack:
+        node = stack.pop()
+        if text.get(node):
+            lines.append(text[node])
+        stack.extend(d for _, d in sorted(children.get(node, []), reverse=True))
+    return lines
+
+
+def _inline_smartart(path: Path) -> tuple[bytes | None, int]:
+    """The DOCX/PPTX with every SmartArt replaced by its text, or (None, 0) if it has
+    none. Docling reads no SmartArt at all (2.130: a PPTX diagram is skipped, a DOCX
+    one only rasterised with LibreOffice), yet its words are typed, not drawn. So the
+    text goes back where the diagram stood, as content Docling does read: in a DOCX
+    a paragraph per node after the diagram's paragraph, in a PPTX a text box in the
+    diagram's frame on its slide. Returns the rewritten package and how many."""
+    from lxml import etree
+
+    try:
+        zin = zipfile.ZipFile(path)
+    except (zipfile.BadZipFile, OSError):
+        return None, 0
+    with zin:
+        names = zin.namelist()
+        parts = [n for n in names if re.match(r"(word/document|ppt/slides/slide\d+)\.xml$", n)]
+        changed: dict[str, bytes] = {}
+        count = 0
+        for part in parts:
+            raw = zin.read(part)
+            if _NS_DGM.encode() not in raw:
+                continue
+            folder, name = part.rsplit("/", 1)
+            rels_name = f"{folder}/_rels/{name}.rels"
+            rels = {r.get("Id"): r.get("Target")
+                    for r in etree.fromstring(zin.read(rels_name))} if rels_name in names else {}
+            root = etree.fromstring(raw)
+            for ids in list(root.iter(f"{{{_NS_DGM}}}relIds")):
+                target = rels.get(ids.get(f"{{{_NS_R}}}dm"))
+                data = re.sub(r"[^/]+/\.\./", "", f"{folder}/{target}") if target else None
+                if data not in names:
+                    continue
+                lines = _smartart_lines(zin.read(data))
+                if part.startswith("word/"):
+                    _docx_replace(ids, lines)
+                else:
+                    _pptx_replace(ids, lines)
+                count += 1
+            changed[part] = etree.tostring(root, xml_declaration=True,
+                                           encoding="UTF-8", standalone=True)
+        if not count:
+            return None, 0
+        out = io.BytesIO()
+        with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zout:
+            for info in zin.infolist():
+                zout.writestr(info, changed.get(info.filename) or zin.read(info.filename))
+        return out.getvalue(), count
+
+
+def _ancestor(el, tag: str):
+    while el is not None and el.tag != tag:
+        el = el.getparent()
+    return el
+
+
+def _docx_replace(ids, lines: list[str]) -> None:
+    """Drop the run holding the diagram; one paragraph per line after its paragraph,
+    which goes too if the diagram was all it held."""
+    from lxml import etree
+
+    run, para = _ancestor(ids, f"{{{_NS_W}}}r"), _ancestor(ids, f"{{{_NS_W}}}p")
+    if run is None or para is None:
+        return
+    run.getparent().remove(run)
+    for line in reversed(lines):
+        p = etree.Element(f"{{{_NS_W}}}p")
+        t = etree.SubElement(etree.SubElement(p, f"{{{_NS_W}}}r"), f"{{{_NS_W}}}t")
+        t.text = line
+        t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+        para.addnext(p)
+    if para.find(f".//{{{_NS_W}}}t") is None:
+        para.getparent().remove(para)
+
+
+def _pptx_replace(ids, lines: list[str]) -> None:
+    """Swap the diagram's graphicFrame for a text box with the same id, name and
+    position, one paragraph per line."""
+    from lxml import etree
+
+    frame = _ancestor(ids, f"{{{_NS_P}}}graphicFrame")
+    if frame is None:
+        return
+    P, A = f"{{{_NS_P}}}", f"{{{_NS_A}}}"
+    sp = etree.Element(f"{P}sp")
+    nv = etree.SubElement(sp, f"{P}nvSpPr")
+    old = frame.find(f"{P}nvGraphicFramePr/{P}cNvPr")
+    etree.SubElement(nv, f"{P}cNvPr", id=old.get("id"), name=old.get("name"))
+    etree.SubElement(nv, f"{P}cNvSpPr", txBox="1")
+    etree.SubElement(nv, f"{P}nvPr")
+    sppr = etree.SubElement(sp, f"{P}spPr")
+    xfrm = frame.find(f"{P}xfrm")
+    if xfrm is not None:
+        a_xfrm = etree.SubElement(sppr, f"{A}xfrm")
+        a_xfrm.extend(list(xfrm))
+    body = etree.SubElement(sp, f"{P}txBody")
+    etree.SubElement(body, f"{A}bodyPr")
+    for line in lines:
+        etree.SubElement(etree.SubElement(etree.SubElement(body, f"{A}p"), f"{A}r"),
+                         f"{A}t").text = line
+    frame.addprevious(sp)
+    frame.getparent().remove(frame)
+
+
 def _ocr_office_pictures(doc, reader) -> int:
     """OCR every picture of a DOCX/PPTX and file the words as the picture's children,
     where Docling files its own OCR of a PDF picture -- so _promote_picture_text treats
@@ -463,15 +607,23 @@ class Parser:
         profile: ParseProfile,
     ) -> list[Chunk]:
         convert, reader = self._converter(profile)
-        doc = convert(str(path)).document
+        inlined, smartart = (_inline_smartart(path)
+                             if path.suffix.lower() in OFFICE_SUFFIXES else (None, 0))
+        if inlined is None:
+            doc = convert(str(path)).document
+        else:
+            from docling.datamodel.base_models import DocumentStream
+
+            doc = convert(DocumentStream(name=path.name, stream=io.BytesIO(inlined))).document
         notes = _promote_speaker_notes(doc)
         alts = _attach_alt_text(doc, path)
         ocrd = (_ocr_office_pictures(doc, reader)
                 if reader is not None and path.suffix.lower() in OFFICE_SUFFIXES else 0)
         pics = _promote_picture_text(doc) if profile.picture_text else 0
-        if notes or alts or ocrd or pics:
-            log.debug("%s: %d speaker notes, %d alt-texts, %d office pictures OCR'd, "
-                      "%d picture texts", doc_id, notes, alts, ocrd, pics)
+        if smartart or notes or alts or ocrd or pics:
+            log.debug("%s: %d SmartArt, %d speaker notes, %d alt-texts, %d office "
+                      "pictures OCR'd, %d picture texts", doc_id, smartart, notes, alts,
+                      ocrd, pics)
         self.last_stats = _page_stats(doc, path)
         st = self.last_stats
         if st is not None and st.pages_without_text and not profile.ocr:

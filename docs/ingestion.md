@@ -104,6 +104,11 @@ Only **new + changed** documents are parsed. For each one, `parse.Parser`:
   textless pages under a profile without OCR logs a WARNING (their text is not
   indexed: a parse rule with an OCR profile would); `tools/ingest/verify-corpus.py`
   lists them. Data only: nothing gates on it.
+- **SmartArt** (DOCX/PPTX) is read by Docling not at all, so before converting,
+  `_inline_smartart` writes each diagram's text into the package as plain content
+  where the diagram stood: a paragraph per node in a DOCX, a text box in the
+  diagram's frame in a PPTX. The text is typed, not drawn (`diagrams/dataN.xml`), so
+  no profile setting is needed and no OCR reads it.
 - **Office content docling extracts but would drop** is put back into the text:
   PPTX **speaker notes** (docling files them in a `notes` layer the chunker skips —
   a notes-only deck would yield no chunks) are moved into the slide's body as

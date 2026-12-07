@@ -52,7 +52,11 @@ screenshots need a profile with `ocr` and `picture_text` on.
 ### Not generated
 
 python-pptx and python-docx cannot write SmartArt, Word charts or Word text boxes,
-so these are not covered yet. They need a file saved by Office itself.
+so these are not covered here. SmartArt was checked on a DOCX and a PPTX saved by
+Office (2026-12-07, not committed: personal metadata): Docling read nothing from
+either, `_inline_smartart` (parse.py) recovers every node's text in order. Word
+charts and text boxes Docling reads itself (its DOCX backend); not checked on an
+Office-made file.
 
 ## Regenerating
 
