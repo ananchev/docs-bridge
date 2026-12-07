@@ -83,5 +83,9 @@ onnxruntime gets PP-OCRv5 detection + `latin_PP-OCRv5_rec_mobile`, torch gets PP
 detection + `latin_PP-OCRv3_rec_mobile` (rapidocr publishes no newer latin torch
 model). With `[ch]` both run PP-OCRv6 and read the same text (5 manuals, the image
 test PDF); with `[latin]` that does not carry over.
-**Resolution:** open -- measure both backends on the image test PDF (its Dutch page
-included) before choosing `parse.ocr_backend` for a `latin` profile.
+Measured on the T4 the same day (image fixture, 15 questions; docs-bridge
+notes/ocr/profiles-e2e/): torch + `latin` 12/15 -- it reads "Vennëkamp" as
+"Vennékamp" (both Dutch names lost) and drops a line of the scanned page; torch +
+`ch`, onnxruntime + `latin` and onnxruntime + `ch` all 15/15.
+**Resolution:** on the GPU (`ocr_backend: torch`) use `ocr_lang: [ch]`; `[latin]`
+only on onnxruntime.
