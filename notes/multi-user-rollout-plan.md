@@ -715,8 +715,9 @@ health-check target; `/mcp` stays streamable HTTP with a bearer header.
    `release-draft` = ec2-gpu + `ocr-draft` + `gate3-draft`; bnl-docs-bridge
    `gate3-config-keys` = `ocr-config-keys` + the Gate 3 keys): one push, one deploy
    (`--tags base,embedder,server,worker`), nothing re-parses (profile `text` = the old
-   parse). **Pending:** the first corpus with an OCR profile; the Gate 3 load test on
-   the new image.
+   parse). Deployed 2026-12-07 as `gpu-2769aabb8079`: first sync a no-op, 0 failures,
+   text canary 7/7, image canary 15/15 on the deployed images. **Pending:** the first
+   corpus with an OCR profile.
 4. **Gate 2** (§5): embed determinism, reranker A/B, first-stage sanity, cost refresh
    off the pilot library.
 5. **Gate 3** (§6): the concurrency changes, the liveness test, pool statelessness;
@@ -724,8 +725,11 @@ health-check target; `/mcp` stays streamable HTTP with a bearer header.
    (`notes/gate3/`): at 30 users /healthz waits up to 6.6 s and list_subjects 15.4 s
    (sync tools block the event loop), search p95 6.1 s. The fix (async tools via a
    bounded threadpool, `rerank.concurrency`, `server.search_timeout_s`, stateless
-   HTTP; a timed-out search leaves the rerank queue) is in the release above; the
-   20/30-user re-run on the new image decides the p95 bar.
+   HTTP; a timed-out search leaves the rerank queue) is in the release above.
+   Re-run 2026-12-07 on `gpu-2769aabb8079` (`notes/gate3/release-2026-12-07/`): every
+   §6.2 bar passes -- /healthz server-side worst 0.055 s, list_subjects 0.42 s,
+   realistic 30 p95 4.46 s (< 5 s), burst 30 last search 14.7 s, 0 timeouts, 0 set
+   changes. **Pending:** pool statelessness (§6.2 item 4).
 6. **Bulk ingest** — one top-level library per run, `verify-corpus.py` after every
    batch, treating a clean exit as the unit of work (`work-archive-ingest-plan.md` §7).
 7. **Hand §7 to the AWS repo.**

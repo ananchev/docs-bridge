@@ -1,0 +1,569 @@
+{
+ "summary": {
+  "label": "",
+  "mode": "burst",
+  "users": 10,
+  "duration": null,
+  "seed": 1,
+  "k": 5,
+  "subject": "teamcenter-14.2",
+  "window_s": 8.6,
+  "searches": 10,
+  "ok": 10,
+  "errors": 0,
+  "timeouts": 0,
+  "busy_errors": 0,
+  "error_texts": [],
+  "search_p50": 2.8887166284998784,
+  "search_p95": 5.085618952999994,
+  "search_max": 5.085618952999994,
+  "healthz_n": 15,
+  "healthz_worst": 0.3829101100000116,
+  "healthz_failures": 0,
+  "list_subjects_n": 4,
+  "list_subjects_worst": 0.09091452900020158,
+  "list_subjects_errors": 0,
+  "gpu_mem_peak_mib": 4837,
+  "gpu_util_peak_pct": 100,
+  "answers_changed": 0,
+  "answers_changed_as_set": 0
+ },
+ "searches": [
+  {
+   "user": 3,
+   "qid": "tc142-c03",
+   "start": 1796651384.3084683,
+   "t": 0.47914657899991653,
+   "latency": 0.5199447820000387,
+   "ok": true,
+   "topk": [
+    "teamcenter-14.2/multi-site_collaboration.pdf:1004",
+    "teamcenter-14.2/data_exchange.pdf:222",
+    "teamcenter-14.2/environment_manager.pdf:222",
+    "teamcenter-14.2/data_exchange.pdf:181",
+    "teamcenter-14.2/data_exchange.pdf:60"
+   ],
+   "same_as_reference": true
+  },
+  {
+   "user": 0,
+   "qid": "tc142-025",
+   "start": 1796651384.3084114,
+   "t": 0.47908999500032223,
+   "latency": 1.050223129999722,
+   "ok": true,
+   "topk": [
+    "teamcenter-14.2/workflow_designer.pdf:298",
+    "teamcenter-14.2/workflow_designer.pdf:295",
+    "teamcenter-14.2/teamcenter_basics.pdf:691",
+    "teamcenter-14.2/workflow_viewer.pdf:114",
+    "teamcenter-14.2/workflow_designer.pdf:294"
+   ],
+   "same_as_reference": true
+  },
+  {
+   "user": 4,
+   "qid": "tc142-029",
+   "start": 1796651384.308481,
+   "t": 0.4791592860001401,
+   "latency": 1.5393658570001207,
+   "ok": true,
+   "topk": [
+    "teamcenter-14.2/server_unix.pdf:277",
+    "teamcenter-14.2/server_unix.pdf:278",
+    "teamcenter-14.2/server_unix.pdf:281",
+    "teamcenter-14.2/server_unix.pdf:243",
+    "teamcenter-14.2/server_win.pdf:246"
+   ],
+   "same_as_reference": true
+  },
+  {
+   "user": 2,
+   "qid": "tc142-020",
+   "start": 1796651384.3084545,
+   "t": 0.47913281299997834,
+   "latency": 2.0636588839997785,
+   "ok": true,
+   "topk": [
+    "teamcenter-14.2/working_with_3d_models.pdf:1774",
+    "teamcenter-14.2/working_with_3d_models.pdf:1753",
+    "teamcenter-14.2/working_with_3d_models.pdf:1775",
+    "teamcenter-14.2/working_with_3d_models.pdf:1754",
+    "teamcenter-14.2/working_with_3d_models.pdf:1778"
+   ],
+   "same_as_reference": true
+  },
+  {
+   "user": 6,
+   "qid": "tc142-023",
+   "start": 1796651384.308515,
+   "t": 0.4791934200002288,
+   "latency": 2.638426585999696,
+   "ok": true,
+   "topk": [
+    "teamcenter-14.2/upgrade.pdf:102",
+    "teamcenter-14.2/upgrade.pdf:181",
+    "teamcenter-14.2/upgrade.pdf:108",
+    "teamcenter-14.2/upgrade.pdf:107",
+    "teamcenter-14.2/upgrade.pdf:180"
+   ],
+   "same_as_reference": true
+  },
+  {
+   "user": 1,
+   "qid": "tc142-014",
+   "start": 1796651384.308435,
+   "t": 0.47911340400014524,
+   "latency": 3.139006671000061,
+   "ok": true,
+   "topk": [
+    "teamcenter-14.2/validation_manager.pdf:94",
+    "teamcenter-14.2/business_modeler_ide.pdf:565",
+    "teamcenter-14.2/rich_client_customization.pdf:43",
+    "teamcenter-14.2/validation_manager.pdf:86",
+    "teamcenter-14.2/teamcenter_basics.pdf:594"
+   ],
+   "same_as_reference": true
+  },
+  {
+   "user": 5,
+   "qid": "tc142-001",
+   "start": 1796651384.3084953,
+   "t": 0.47917366000001493,
+   "latency": 3.6543139810000866,
+   "ok": true,
+   "topk": [
+    "teamcenter-14.2/data_exchange.pdf:191",
+    "teamcenter-14.2/manufacturing_process_planner.pdf:998",
+    "teamcenter-14.2/multi-site_collaboration.pdf:1004",
+    "teamcenter-14.2/smart_discovery_4gd.pdf:402",
+    "teamcenter-14.2/data_exchange.pdf:181"
+   ],
+   "same_as_reference": true
+  },
+  {
+   "user": 8,
+   "qid": "tc142-009",
+   "start": 1796651384.308575,
+   "t": 0.47925323900017247,
+   "latency": 4.09715584300011,
+   "ok": true,
+   "topk": [
+    "teamcenter-14.2/query_builder.pdf:94",
+    "teamcenter-14.2/query_builder.pdf:96",
+    "teamcenter-14.2/query_builder.pdf:102",
+    "teamcenter-14.2/query_builder.pdf:99",
+    "teamcenter-14.2/query_builder.pdf:95"
+   ],
+   "same_as_reference": true
+  },
+  {
+   "user": 7,
+   "qid": "tc142-015",
+   "start": 1796651384.3085575,
+   "t": 0.47923606499989546,
+   "latency": 4.5253778830001465,
+   "ok": true,
+   "topk": [
+    "teamcenter-14.2/site_consolidation.pdf:393",
+    "teamcenter-14.2/utilities_reference.pdf:5120",
+    "teamcenter-14.2/utilities_reference.pdf:5118",
+    "teamcenter-14.2/site_consolidation.pdf:391",
+    "teamcenter-14.2/system_admin.pdf:40"
+   ],
+   "same_as_reference": true
+  },
+  {
+   "user": 9,
+   "qid": "tc142-008",
+   "start": 1796651384.3077729,
+   "t": 0.4784515360001933,
+   "latency": 5.085618952999994,
+   "ok": true,
+   "topk": [
+    "teamcenter-14.2/cacheless_search_deployment.pdf:27",
+    "teamcenter-14.2/cacheless_search_deployment.pdf:26",
+    "teamcenter-14.2/cacheless_search_deployment.pdf:29",
+    "teamcenter-14.2/cacheless_search_deployment.pdf:25",
+    "teamcenter-14.2/cacheless_search_deployment.pdf:4"
+   ],
+   "same_as_reference": true
+  }
+ ],
+ "healthz": [
+  {
+   "start": 1796651383.8926532,
+   "latency": 0.3829101100000116,
+   "status": 200
+  },
+  {
+   "start": 1796651384.7766483,
+   "latency": 0.0025323820000267006,
+   "status": 200
+  },
+  {
+   "start": 1796651385.279752,
+   "latency": 0.002179358999910619,
+   "status": 200
+  },
+  {
+   "start": 1796651385.7829115,
+   "latency": 0.0024000890002753295,
+   "status": 200
+  },
+  {
+   "start": 1796651386.2861383,
+   "latency": 0.0021534530001190433,
+   "status": 200
+  },
+  {
+   "start": 1796651386.7895627,
+   "latency": 0.0022372890002770873,
+   "status": 200
+  },
+  {
+   "start": 1796651387.2923713,
+   "latency": 0.002072227999633469,
+   "status": 200
+  },
+  {
+   "start": 1796651387.7951398,
+   "latency": 0.0022793030002503656,
+   "status": 200
+  },
+  {
+   "start": 1796651388.2980034,
+   "latency": 0.002392095000232075,
+   "status": 200
+  },
+  {
+   "start": 1796651388.801197,
+   "latency": 0.0021511899999495654,
+   "status": 200
+  },
+  {
+   "start": 1796651389.3045957,
+   "latency": 0.0023568100000375125,
+   "status": 200
+  },
+  {
+   "start": 1796651389.8086812,
+   "latency": 0.002067464999981894,
+   "status": 200
+  },
+  {
+   "start": 1796651390.3113582,
+   "latency": 0.0020718079999824113,
+   "status": 200
+  },
+  {
+   "start": 1796651390.8145673,
+   "latency": 0.002096510999763268,
+   "status": 200
+  },
+  {
+   "start": 1796651391.3172665,
+   "latency": 0.002050093999969249,
+   "status": 200
+  }
+ ],
+ "list_subjects": [
+  {
+   "start": 1796651384.2972019,
+   "latency": 0.09091452900020158,
+   "error": null
+  },
+  {
+   "start": 1796651386.3889837,
+   "latency": 0.019773255000018253,
+   "error": null
+  },
+  {
+   "start": 1796651388.4090788,
+   "latency": 0.021259762000227056,
+   "error": null
+  },
+  {
+   "start": 1796651390.430636,
+   "latency": 0.017143254000075103,
+   "error": null
+  }
+ ],
+ "gpu": [
+  {
+   "t": 1796651383.6525195,
+   "mem_mib": 4837,
+   "util_pct": 0
+  },
+  {
+   "t": 1796651384.6806087,
+   "mem_mib": 4765,
+   "util_pct": 65
+  },
+  {
+   "t": 1796651385.711606,
+   "mem_mib": 4781,
+   "util_pct": 89
+  },
+  {
+   "t": 1796651386.7424104,
+   "mem_mib": 4797,
+   "util_pct": 100
+  },
+  {
+   "t": 1796651387.7754982,
+   "mem_mib": 4813,
+   "util_pct": 100
+  },
+  {
+   "t": 1796651388.806241,
+   "mem_mib": 4821,
+   "util_pct": 100
+  },
+  {
+   "t": 1796651389.8406546,
+   "mem_mib": 4829,
+   "util_pct": 0
+  },
+  {
+   "t": 1796651390.8691747,
+   "mem_mib": 4829,
+   "util_pct": 0
+  },
+  {
+   "t": 1796651391.897694,
+   "mem_mib": 4829,
+   "util_pct": 0
+  }
+ ],
+ "reference": {
+  "tc142-001": [
+   "teamcenter-14.2/data_exchange.pdf:191",
+   "teamcenter-14.2/manufacturing_process_planner.pdf:998",
+   "teamcenter-14.2/multi-site_collaboration.pdf:1004",
+   "teamcenter-14.2/smart_discovery_4gd.pdf:402",
+   "teamcenter-14.2/data_exchange.pdf:181"
+  ],
+  "tc142-002": [
+   "teamcenter-14.2/teamcenter_basics.pdf:710",
+   "teamcenter-14.2/workflow_viewer.pdf:11",
+   "teamcenter-14.2/teamcenter_basics.pdf:704",
+   "teamcenter-14.2/workflow_viewer.pdf:38",
+   "teamcenter-14.2/teamcenter_basics.pdf:812"
+  ],
+  "tc142-003": [
+   "teamcenter-14.2/teamcenter_automotive_edition.pdf:20",
+   "teamcenter-14.2/teamcenter_automotive_edition.pdf:104",
+   "teamcenter-14.2/teamcenter_automotive_edition.pdf:13",
+   "teamcenter-14.2/teamcenter_automotive_edition.pdf:31",
+   "teamcenter-14.2/teamcenter_automotive_edition.pdf:19"
+  ],
+  "tc142-004": [
+   "teamcenter-14.2/working_with_2d_images.pdf:104",
+   "teamcenter-14.2/working_with_2d_images.pdf:90",
+   "teamcenter-14.2/working_with_2d_images.pdf:105",
+   "teamcenter-14.2/ecad_quick_tour.pdf:12",
+   "teamcenter-14.2/working_with_2d_images.pdf:106"
+  ],
+  "tc142-005": [
+   "teamcenter-14.2/server_unix.pdf:97",
+   "teamcenter-14.2/localization.pdf:109",
+   "teamcenter-14.2/environment_variables_reference.pdf:52",
+   "teamcenter-14.2/environment_variables_reference.pdf:53",
+   "teamcenter-14.2/Deploying_Administering_Visualization.pdf:164"
+  ],
+  "tc142-006": [
+   "teamcenter-14.2/Deploying_Administering_Visualization.pdf:62",
+   "teamcenter-14.2/server_unix.pdf:389",
+   "teamcenter-14.2/server_win.pdf:371",
+   "teamcenter-14.2/server_win.pdf:370",
+   "teamcenter-14.2/Deploying_Administering_Visualization.pdf:61"
+  ],
+  "tc142-007": [
+   "teamcenter-14.2/environment_manager.pdf:541",
+   "teamcenter-14.2/teamcenter_automotive_edition.pdf:37",
+   "teamcenter-14.2/teamcenter_automotive_edition.pdf:38",
+   "teamcenter-14.2/teamcenter_automotive_edition.pdf:49",
+   "teamcenter-14.2/upgrade.pdf:93"
+  ],
+  "tc142-008": [
+   "teamcenter-14.2/cacheless_search_deployment.pdf:27",
+   "teamcenter-14.2/cacheless_search_deployment.pdf:26",
+   "teamcenter-14.2/cacheless_search_deployment.pdf:29",
+   "teamcenter-14.2/cacheless_search_deployment.pdf:25",
+   "teamcenter-14.2/cacheless_search_deployment.pdf:4"
+  ],
+  "tc142-009": [
+   "teamcenter-14.2/query_builder.pdf:94",
+   "teamcenter-14.2/query_builder.pdf:96",
+   "teamcenter-14.2/query_builder.pdf:102",
+   "teamcenter-14.2/query_builder.pdf:99",
+   "teamcenter-14.2/query_builder.pdf:95"
+  ],
+  "tc142-010": [
+   "teamcenter-14.2/aerospace_and_defense_install_config.pdf:33",
+   "teamcenter-14.2/smart_discovery_4gd.pdf:554",
+   "teamcenter-14.2/lifecycle_visualization_integration.pdf:156",
+   "teamcenter-14.2/smart_discovery_4gd.pdf:323",
+   "teamcenter-14.2/utilities_reference.pdf:43"
+  ],
+  "tc142-011": [
+   "teamcenter-14.2/server_unix.pdf:70",
+   "teamcenter-14.2/server_win.pdf:70",
+   "teamcenter-14.2/environment_manager.pdf:273",
+   "teamcenter-14.2/environment_manager.pdf:274",
+   "teamcenter-14.2/environment_manager.pdf:278"
+  ],
+  "tc142-012": [
+   "teamcenter-14.2/multi-site_collaboration.pdf:1119",
+   "teamcenter-14.2/multi-site_collaboration.pdf:131",
+   "teamcenter-14.2/multi-site_collaboration.pdf:1117",
+   "teamcenter-14.2/multi-site_collaboration.pdf:1118",
+   "teamcenter-14.2/multi-site_collaboration.pdf:91"
+  ],
+  "tc142-013": [
+   "teamcenter-14.2/server_customization.pdf:256",
+   "teamcenter-14.2/server_customization.pdf:258",
+   "teamcenter-14.2/server_customization.pdf:255",
+   "teamcenter-14.2/server_customization.pdf:259",
+   "teamcenter-14.2/server_customization.pdf:15"
+  ],
+  "tc142-014": [
+   "teamcenter-14.2/validation_manager.pdf:94",
+   "teamcenter-14.2/business_modeler_ide.pdf:565",
+   "teamcenter-14.2/rich_client_customization.pdf:43",
+   "teamcenter-14.2/validation_manager.pdf:86",
+   "teamcenter-14.2/teamcenter_basics.pdf:594"
+  ],
+  "tc142-015": [
+   "teamcenter-14.2/site_consolidation.pdf:393",
+   "teamcenter-14.2/utilities_reference.pdf:5120",
+   "teamcenter-14.2/utilities_reference.pdf:5118",
+   "teamcenter-14.2/site_consolidation.pdf:391",
+   "teamcenter-14.2/system_admin.pdf:40"
+  ],
+  "tc142-016": [
+   "teamcenter-14.2/plm_tc_xml_export_import_admin.pdf:168",
+   "teamcenter-14.2/plm_tc_xml_export_import_admin.pdf:170",
+   "teamcenter-14.2/utilities_reference.pdf:2713",
+   "teamcenter-14.2/multi_structure_manager.pdf:416",
+   "teamcenter-14.2/structure_manager.pdf:947"
+  ],
+  "tc142-017": [
+   "teamcenter-14.2/multi-bom_manager.pdf:610",
+   "teamcenter-14.2/manufacturing_process_planner.pdf:696",
+   "teamcenter-14.2/manufacturing_process_planner.pdf:717",
+   "teamcenter-14.2/multi-bom_manager.pdf:607",
+   "teamcenter-14.2/manufacturing_process_planner.pdf:693"
+  ],
+  "tc142-018": [
+   "teamcenter-14.2/vendor_mgmt_admin.pdf:22",
+   "teamcenter-14.2/vendor_mgmt_admin.pdf:23",
+   "teamcenter-14.2/vendor_mgmt_admin.pdf:20",
+   "teamcenter-14.2/workflow_viewer.pdf:142",
+   "teamcenter-14.2/smart_discovery_4gd.pdf:299"
+  ],
+  "tc142-019": [
+   "teamcenter-14.2/installation_client_linux.pdf:151",
+   "teamcenter-14.2/installation_windows_client.pdf:165",
+   "teamcenter-14.2/installation_windows_client.pdf:168",
+   "teamcenter-14.2/installation_client_linux.pdf:154",
+   "teamcenter-14.2/server_win.pdf:671"
+  ],
+  "tc142-020": [
+   "teamcenter-14.2/working_with_3d_models.pdf:1774",
+   "teamcenter-14.2/working_with_3d_models.pdf:1753",
+   "teamcenter-14.2/working_with_3d_models.pdf:1775",
+   "teamcenter-14.2/working_with_3d_models.pdf:1754",
+   "teamcenter-14.2/working_with_3d_models.pdf:1778"
+  ],
+  "tc142-021": [
+   "teamcenter-14.2/access_manager.pdf:643",
+   "teamcenter-14.2/access_manager.pdf:112",
+   "teamcenter-14.2/security_admin.pdf:361",
+   "teamcenter-14.2/security_admin.pdf:378",
+   "teamcenter-14.2/security_admin.pdf:381"
+  ],
+  "tc142-022": [
+   "teamcenter-14.2/site_consolidation.pdf:187",
+   "teamcenter-14.2/utilities_reference.pdf:1930",
+   "teamcenter-14.2/security_admin.pdf:94",
+   "teamcenter-14.2/site_consolidation.pdf:947",
+   "teamcenter-14.2/utilities_reference.pdf:2960"
+  ],
+  "tc142-023": [
+   "teamcenter-14.2/upgrade.pdf:102",
+   "teamcenter-14.2/upgrade.pdf:181",
+   "teamcenter-14.2/upgrade.pdf:108",
+   "teamcenter-14.2/upgrade.pdf:107",
+   "teamcenter-14.2/upgrade.pdf:180"
+  ],
+  "tc142-024": [
+   "teamcenter-14.2/multi_structure_manager.pdf:81",
+   "teamcenter-14.2/multi_structure_manager.pdf:49",
+   "teamcenter-14.2/multi_structure_manager.pdf:95",
+   "teamcenter-14.2/multi_structure_manager.pdf:96",
+   "teamcenter-14.2/multi_structure_manager.pdf:93"
+  ],
+  "tc142-025": [
+   "teamcenter-14.2/workflow_designer.pdf:298",
+   "teamcenter-14.2/workflow_designer.pdf:295",
+   "teamcenter-14.2/teamcenter_basics.pdf:691",
+   "teamcenter-14.2/workflow_viewer.pdf:114",
+   "teamcenter-14.2/workflow_designer.pdf:294"
+  ],
+  "tc142-026": [
+   "teamcenter-14.2/part_planner.pdf:29",
+   "teamcenter-14.2/part_planner.pdf:91",
+   "teamcenter-14.2/part_planner.pdf:32",
+   "teamcenter-14.2/part_planner.pdf:42",
+   "teamcenter-14.2/part_planner.pdf:3"
+  ],
+  "tc142-027": [
+   "teamcenter-14.2/business_modeler_ide.pdf:936",
+   "teamcenter-14.2/linked_data_framework.pdf:90",
+   "teamcenter-14.2/linked_data_framework.pdf:91",
+   "teamcenter-14.2/business_modeler_ide.pdf:937",
+   "teamcenter-14.2/linked_data_framework.pdf:88"
+  ],
+  "tc142-028": [
+   "teamcenter-14.2/workflow_designer.pdf:1281",
+   "teamcenter-14.2/workflow_designer.pdf:1321",
+   "teamcenter-14.2/workflow_designer.pdf:809",
+   "teamcenter-14.2/workflow_designer.pdf:1008",
+   "teamcenter-14.2/workflow_designer.pdf:1039"
+  ],
+  "tc142-029": [
+   "teamcenter-14.2/server_unix.pdf:277",
+   "teamcenter-14.2/server_unix.pdf:278",
+   "teamcenter-14.2/server_unix.pdf:281",
+   "teamcenter-14.2/server_unix.pdf:243",
+   "teamcenter-14.2/server_win.pdf:246"
+  ],
+  "tc142-c01": [
+   "teamcenter-14.2/web_app_deployment.pdf:78",
+   "teamcenter-14.2/web_app_deployment.pdf:77",
+   "teamcenter-14.2/organization.pdf:68",
+   "teamcenter-14.2/transition_enterprise_to_teamcenter.pdf:138",
+   "teamcenter-14.2/embedded_software_solutions.pdf:79"
+  ],
+  "tc142-c02": [
+   "teamcenter-14.2/admin_pca.pdf:130",
+   "teamcenter-14.2/admin_pca.pdf:131",
+   "teamcenter-14.2/smart_discovery_4gd.pdf:447",
+   "teamcenter-14.2/smart_discovery_4gd.pdf:435",
+   "teamcenter-14.2/smart_discovery_4gd.pdf:1115"
+  ],
+  "tc142-c03": [
+   "teamcenter-14.2/multi-site_collaboration.pdf:1004",
+   "teamcenter-14.2/data_exchange.pdf:222",
+   "teamcenter-14.2/environment_manager.pdf:222",
+   "teamcenter-14.2/data_exchange.pdf:181",
+   "teamcenter-14.2/data_exchange.pdf:60"
+  ]
+ },
+ "window": [
+  1796651383.8294733,
+  1796651392.4497945
+ ]
+}

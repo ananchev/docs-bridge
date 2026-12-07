@@ -8,6 +8,7 @@ Load test of the docs-bridge search server (plan `notes/multi-user-rollout-plan.
 | `burst-<N>-r<rep>.json` | One burst run: N users call `search` at the same instant |
 | `realistic-<N>.json` | One realistic run: N users, agent-style loop, 10 min |
 | `reference.json` | Single-user top-k of every question (what "answers changed" compares to) |
+| `release-<date>/` | The same run set on a later image: its own README (table, bars, observations) and run JSONs |
 
 Each run JSON holds `summary`, every `searches` record (user, question id, start,
 latency, ok/error, top-k), `healthz` and `list_subjects` probes, merged `gpu` samples.
