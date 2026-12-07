@@ -5,7 +5,7 @@ The Mac mini keeps its `teamcenter` collection across the 2026-09 toolchain upgr
 their answers can be compared chunk by chunk. rerank_ab.py already covers the
 reranker's numerics on the fixture; this is the user-facing view: the real
 `Searcher` (embed -> hybrid retrieve -> RRF -> rerank -> top-k), the real config,
-the labelled questions in notes/gate2/questions-<corpus>.yaml.
+the labelled questions in a questions-<corpus>.yaml.
 
 Two steps. `run` executes INSIDE an image, against the live collection:
 

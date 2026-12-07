@@ -17,7 +17,7 @@ relevant. The tokenizer.json carries the pair post-processor
 `bucket` > 0 scores the candidates length-sorted in sub-batches of that size: each
 sub-batch pads only to its own longest pair, which cut padding — 60% of the FLOPs on
 the fixture — and halved fp16 latency on the T4 (Gate 1; 0.89 -> 0.40 s/search on ORT
-CUDA, notes/gate1/ort-fp16*.txt). Under dynamic INT8 it moves scores (activation
+CUDA, Gate 1 measurements). Under dynamic INT8 it moves scores (activation
 scales are per batch), so the CPU INT8 line runs with bucket 0.
 """
 

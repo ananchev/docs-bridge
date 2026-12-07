@@ -25,8 +25,8 @@ requires-python = ">=3.11"
 # re-export a different model under stored vectors.
 #
 # Upgraded 2026-09-28 from the 2025-01 set (onnxruntime 1.20.1, tokenizers 0.19.1,
-# numpy<2). A runtime bump like that one is gated by tools/eval/embed_upgrade_parity.py
-# against the stored vectors (notes/phase-a-runbook.md) before any image ships.
+# numpy<2). A runtime bump like that one is gated by the embed parity check
+# (embed_upgrade_parity.py, eval tooling) against the stored vectors before any image ships.
 dependencies = [
     "numpy==2.4.6",                     # newest line with py3.11 wheels (2.5 needs 3.12)
     "tokenizers==0.23.2",               # MUST be the same in both images, or query

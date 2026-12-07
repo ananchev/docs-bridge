@@ -7,7 +7,7 @@
 # find. The canary proves the pipeline works (parse -> embed -> retrieve -> rerank),
 # nothing about how well it ranks real documents.
 #
-# Schema: as notes/gate2/questions-teamcenter.yaml (the one retrieval_ab.py reads):
+# Schema: as the labelled question sets, questions-<corpus>.yaml (what retrieval_ab.py reads):
 #   id, question, kind (fact | identifier | procedure | control), source, status,
 #   expect [{doc, section?, contains?}], evidence; plus, as in
 #   questions-teamcenter-14.2.yaml,

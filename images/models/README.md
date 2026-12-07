@@ -20,5 +20,4 @@ rebuilt in place — the build script refuses an existing tag.
 
 The GPU tag lives in the EC2 host's Docker store only (no registry yet). Losing it costs
 a ~10-minute rebuild that reproduces the same bytes (`tools/onnx-export/FINDINGS.md`
-finding 5), checked against the manifest committed for that tag in
-[`notes/models/`](../../notes/models/).
+finding 5), checked against the manifest recorded for that tag when it was built.

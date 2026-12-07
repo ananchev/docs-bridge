@@ -1,0 +1,8 @@
+# Phase A raw run output: bulky logs and vector dumps stay on vhost2 / local only;
+# the small summaries (*.txt verdicts, analysis) are committed.
+embed-*.json
+6-rebuild-*.txt
+*-ingest.txt
+5-whats-new.txt
+3-smoke-chunks.json
+1-build-*.log

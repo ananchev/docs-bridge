@@ -38,7 +38,7 @@ fp16 vs fp32 on the reranker: max |logit delta| 0.017, but top-6 order differed 
 heading fragment) tie at 3.5554 in fp32, and a fourth sits ~0.005 below; fp16 moves
 it 0.002 above them.
 **Resolution:** `check_precision.py` judges numerics (|delta| ≤ 0.05) and only
-reports top-6 agreement (7/8). Ordering is judged by `tools/eval/rerank_ab.py`
+reports top-6 agreement (7/8). Ordering is judged by `rerank_ab.py` (eval tooling)
 against the torch fp32 reference with the fixed judge over the deep pool
 (gate1-runbook §5.5).
 
@@ -62,7 +62,7 @@ and Gelu (24) but **0 attention nodes**, for ~5% (0.84 s); exporting with
 optimizer OOM-kills on the 2.3 GB fp32 graph at 15 GB, so it can only run on the
 fp16 one.
 **Resolution:** production runs the plain `model.fp16.onnx`, length-bucketed at 8 —
-0.38-0.40 s/search, judged PASS against the fp32 reference (notes/gate1-runbook.md,
+0.38-0.40 s/search, judged PASS against the fp32 reference (Gate 1 runbook,
 "2026-10-27"). Fused attention stays an option (patching the optimizer's patterns
 for transformers 5's mask, or the torch.export exporter) for ~25% more, not needed now.
 

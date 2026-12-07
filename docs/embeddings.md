@@ -39,8 +39,8 @@ says in which process:
   same model bytes, or query vectors drift from stored ones: both images install
   from locks that pin those identically (`images/lock.sh` checks it) and copy the
   model from one frozen artifact. A runtime bump is gated by
-  `tools/eval/embed_upgrade_parity.py` against the stored vectors
-  (`notes/phase-a-runbook.md` step 4).
+  the embed parity check (`embed_upgrade_parity.py`, eval tooling) against the stored
+  vectors.
 
 The FlagEmbedding/torch backend was removed on 2026-09-28; its sparse vectors were
 in the **same BGE-M3 token-id space**, so corpora it embedded stay queryable.

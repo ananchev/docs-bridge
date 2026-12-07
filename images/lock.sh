@@ -5,7 +5,7 @@
 # then the docs_bridge package with --no-deps, so a build never re-resolves and two
 # builds of the same commit get the same wheels. Run from the repo root after any
 # change to pyproject.toml, commit the locks with it, and re-run the embed parity
-# gate (notes/phase-a-runbook.md) if onnxruntime, tokenizers or numpy moved.
+# gate (embed_upgrade_parity.py, eval tooling) if onnxruntime, tokenizers or numpy moved.
 #
 # Needs uv (https://docs.astral.sh/uv/); runs on any host — the target platform is
 # a flag, not the machine it runs on.

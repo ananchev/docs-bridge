@@ -1,4 +1,4 @@
-"""Load test of a RUNNING docs-bridge server, over HTTP (plan notes/multi-user-rollout-plan.md §6.2).
+"""Load test of a RUNNING docs-bridge server, over HTTP (rollout plan §6.2, Gate 3).
 
 N virtual users, each its own MCP session (streamable HTTP, like N LibreChat users),
 call `search` against the real server while /healthz and `list_subjects` are probed.
@@ -24,7 +24,7 @@ Both use a seeded RNG (--seed), so a run is repeatable.
 
 Meanwhile: GET /healthz every 500 ms; MCP list_subjects every 2 s on its own session.
 --gpu-log is an optional CSV the host fills (`epoch,memory_MiB,util_pct` per line, one
-a second; see notes/gate3/README.md); the lines inside the run's window are merged in.
+a second, from an nvidia-smi loop on the host); the lines inside the run's window are merged in.
 
 Reference: the first time (no --reference file) every question is run once, single user,
 on the idle server and its top-k saved to --reference; later runs load it. Under load a

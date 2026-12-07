@@ -10,7 +10,7 @@ abstains. Then it drops the throwaway collection. It catches a broken parser
 **It is not a retrieval-quality benchmark.** The planted facts are distinctive on
 purpose and easy to find; a pass says the pipeline works end to end, not how well it
 ranks real documents. Quality is measured on the labelled corpora
-(`notes/gate2/questions-*.yaml`, [`tools/eval/retrieval_ab.py`](../eval/)).
+(`questions-<corpus>.yaml`, [`tools/eval/retrieval_ab.py`](../eval/retrieval_ab.py)).
 
 ## Files
 
@@ -92,7 +92,7 @@ To canary a new image before it is deployed, name it instead; nothing else chang
 | GPU | `--gpus all` for the worker and the search | none (CPU INT8) |
 
 These come from the bnl-docs-bridge dev inventory (`host.yml`, `worker.yml`, the
-ingest unit) and from `tools/ingest/run-ingest.sh` / `tools/phase-a/vars.sh`. If
+ingest unit) and from `tools/ingest/run-ingest.sh` / the Mac mini's Phase A `vars.sh`. If
 the deployment moves any of them, change the `case` at the top of `run-canary.sh`.
 
 Assumptions not checkable from this repo:
@@ -140,4 +140,4 @@ How to read a failure:
 - A dense embedder head gone wrong while the sparse head works: the sparse channel
   alone finds planted terms ([DESIGN.md](DESIGN.md) 3).
 - Subtle numeric drift. A reranker a little off still ranks invented facts first;
-  that is what `tools/eval/rerank_ab.py` and `retrieval_ab.py compare` are for.
+  that is what `rerank_ab.py` (eval tooling) and `retrieval_ab.py compare` are for.

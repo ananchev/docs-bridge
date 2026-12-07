@@ -25,6 +25,9 @@ die() { printf '!! %s\n' "$*" >&2; exit 1; }
 HERE="$(cd "$(dirname "$0")" && pwd)"
 cd "$(git -C "$HERE" rev-parse --show-toplevel)"
 command -v gitleaks >/dev/null || die "gitleaks not installed (brew install gitleaks); the export does not run without the secret scan"
+# The mirror's author, set once in this clone (README.md); never this repo's user.email.
+AUTHOR_NAME="$(git config publish.siemens.name)" || die "set git config publish.siemens.name (README.md)"
+AUTHOR_EMAIL="$(git config publish.siemens.email)" || die "set git config publish.siemens.email (README.md)"
 
 SOURCE="$(git rev-parse --verify "$SOURCE_REF^{commit}")" || die "no commit $SOURCE_REF"
 git cat-file -e "$SOURCE:$LIST" 2>/dev/null || die "$LIST is not in $SOURCE_REF"
@@ -70,12 +73,14 @@ else
 fi
 echo "   full diff: git diff ${PARENT:-$(git hash-object -t tree /dev/null)} $TREE"
 
-echo "   author: $(git var GIT_AUTHOR_IDENT | sed 's/ [0-9]* [-+][0-9]*$//')"
+echo "   author: $AUTHOR_NAME <$AUTHOR_EMAIL>"
 printf '\nCommit this to %s as "%s"? Type yes: ' "$MIRROR_BRANCH" "$MESSAGE"
 read -r answer
 [ "$answer" = yes ] || die "not committed"
 
-COMMIT="$(git commit-tree "$TREE" ${PARENT:+-p "$PARENT"} -m "$MESSAGE")"
+COMMIT="$(GIT_AUTHOR_NAME="$AUTHOR_NAME" GIT_AUTHOR_EMAIL="$AUTHOR_EMAIL" \
+          GIT_COMMITTER_NAME="$AUTHOR_NAME" GIT_COMMITTER_EMAIL="$AUTHOR_EMAIL" \
+          git commit-tree "$TREE" ${PARENT:+-p "$PARENT"} -m "$MESSAGE")"
 git update-ref "refs/heads/$MIRROR_BRANCH" "$COMMIT" ${PARENT:+"$PARENT"}
 git notes --ref="$NOTES_REF" add -m "source $SOURCE ($SOURCE_REF)" "$COMMIT"
 echo "== $MIRROR_BRANCH = ${COMMIT:0:12} (source ${SOURCE:0:12}, note in refs/notes/$NOTES_REF)"

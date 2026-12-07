@@ -47,7 +47,7 @@ FROM python:3.11-slim-bookworm AS base
 # 2026-10-15, ~70% of command lines lost from the 2512 manuals (`taxonomy -f=...`).
 # fonts-urw-base35 = the metric-compatible substitutes for Courier/Helvetica/Times
 # (+ Symbol, ZapfDingbats); fonts-liberation2 = the same for Arial / Times New Roman /
-# Courier New, common in Office-made PDFs. tools/phase-a/1-build.sh checks for them.
+# Courier New, common in Office-made PDFs. The Phase A build check (1-build.sh) looks for them.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libgl1 \
         libglib2.0-0 \

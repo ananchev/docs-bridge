@@ -35,8 +35,10 @@ so the mirror never sees a source commit id.
 ## Use
 
 ```bash
-# once: the mirror repo on code.siemens.com, and its remote here
-git remote add siemens git@code.siemens.com:<group>/<repo>.git
+# once per clone: the mirror's remote, and the identity its commits carry
+git remote add siemens git@code.siemens.com:bnl-services/standardization/bnl-docs-bridge.git
+git config publish.siemens.name  "<name>"
+git config publish.siemens.email "<siemens address>"
 
 # each export, from a clean, pushed commit of ec2-gpu
 tools/publish/export.sh ec2-gpu "<what this release brings, for the mirror's readers>"
@@ -44,8 +46,9 @@ git diff <printed ids>                     # the full change, if the stat is not
 git push siemens mirror/siemens:main
 ```
 
-The mirror commit's author is this repo's `user.name` / `user.email` (printed before
-the confirmation); set the email you want on code.siemens.com first.
+The mirror commit's author and committer are `publish.siemens.name` / `.email` (local
+git config, printed before the confirmation; the export refuses without them), not
+this repo's `user.email`.
 
 One-way: nothing is merged back from the mirror. A change proposed there is made here
 and arrives with the next export. A lost local `mirror/siemens` comes back with

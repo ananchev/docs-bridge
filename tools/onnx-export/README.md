@@ -44,7 +44,7 @@ sudo tools/onnx-export/build-gpu-models.sh --tag gpu-2026-10 \
 All three arguments are required. `--work` takes the HF cache, the export dirs, the
 check results and `build.log` under `<work>/<tag>/`; it can be the instance store, since
 the image is the artifact and the export is reproducible (FINDINGS 5). `--fixture` is
-the Gate 1 rerank fixture (`tools/eval/dump_rerank_fixture.py`), whose real queries
+the Gate 1 rerank fixture (`dump_rerank_fixture.py`, eval tooling), whose real queries
 and chunks the checks run on. About 10 minutes on a `g4dn.xlarge`, ~15 GB in `--work`.
 
 The image ships bge-m3 **fp32 and fp16** (the embedder's precision is measured on the
@@ -57,7 +57,7 @@ shipped file's sha256 and both checks' results. Layout: `images/models/gpu.Docke
 `check_precision.py --kind embed|rerank --model-dir … --fixture … --json …` exits
 non-zero on a FAIL; its bars are constants in the script, documented in its header.
 It answers "is this file the model, at this precision, on this provider" — not "does
-retrieval still work": that is `tools/eval/rerank_ab.py` against the torch fp32
+retrieval still work": that is `rerank_ab.py` (eval tooling) against the torch fp32
 reference for the reranker, and the labelled question set for the embedder.
 
 ## The INT8 line

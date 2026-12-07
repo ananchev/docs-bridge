@@ -11,7 +11,7 @@ reference (gate1-runbook §5.5), the embedder's the labelled 14.2 question set.
     python tools/onnx-export/check_precision.py --kind rerank --model-dir /work/bge-reranker-onnx \
         --fixture /work/fixture.json --json /work/check-rerank.json
 
-Texts are the Gate 1 fixture's (tools/eval/dump_rerank_fixture.py): 8 real queries
+Texts are the Gate 1 fixture's (dump_rerank_fixture.py, eval tooling): 8 real queries
 with their 40 RRF candidates -- real chunk lengths, real vocabulary.
 
 NO CPU FALLBACK: only CUDAExecutionProvider is requested, and the script fails unless
