@@ -1,0 +1,782 @@
+[
+ {
+  "doc": "Deploying_Administering_Visualization.pdf",
+  "pages": 135,
+  "chars_per_page_median": 1649,
+  "images": 40,
+  "images_per_page": 0.3,
+  "image_cover_mean": 0.025,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "access_manager.pdf",
+  "pages": 225,
+  "chars_per_page_median": 1007,
+  "images": 333,
+  "images_per_page": 1.48,
+  "image_cover_mean": 0.022,
+  "pages_no_text": 1,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "admin_pca.pdf",
+  "pages": 151,
+  "chars_per_page_median": 1356,
+  "images": 60,
+  "images_per_page": 0.4,
+  "image_cover_mean": 0.059,
+  "pages_no_text": 0,
+  "pages_image_over_half": 1
+ },
+ {
+  "doc": "administering_manufacturing_planning.pdf",
+  "pages": 170,
+  "chars_per_page_median": 1545.0,
+  "images": 97,
+  "images_per_page": 0.57,
+  "image_cover_mean": 0.063,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "aerospace_and_defense_install_config.pdf",
+  "pages": 26,
+  "chars_per_page_median": 1577.5,
+  "images": 32,
+  "images_per_page": 1.23,
+  "image_cover_mean": 0.032,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "aerospace_defense_on_rich_client.pdf",
+  "pages": 235,
+  "chars_per_page_median": 1249,
+  "images": 164,
+  "images_per_page": 0.7,
+  "image_cover_mean": 0.044,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "audit_manager.pdf",
+  "pages": 57,
+  "chars_per_page_median": 1407,
+  "images": 6,
+  "images_per_page": 0.11,
+  "image_cover_mean": 0.019,
+  "pages_no_text": 1,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "briefcase_browser.pdf",
+  "pages": 65,
+  "chars_per_page_median": 1871,
+  "images": 152,
+  "images_per_page": 2.34,
+  "image_cover_mean": 0.05,
+  "pages_no_text": 1,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "business_modeler_ide.pdf",
+  "pages": 945,
+  "chars_per_page_median": 1416,
+  "images": 810,
+  "images_per_page": 0.86,
+  "image_cover_mean": 0.083,
+  "pages_no_text": 0,
+  "pages_image_over_half": 1
+ },
+ {
+  "doc": "cacheless_search_deployment.pdf",
+  "pages": 54,
+  "chars_per_page_median": 1676.5,
+  "images": 25,
+  "images_per_page": 0.46,
+  "image_cover_mean": 0.056,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "change_manager.pdf",
+  "pages": 287,
+  "chars_per_page_median": 1111,
+  "images": 302,
+  "images_per_page": 1.05,
+  "image_cover_mean": 0.107,
+  "pages_no_text": 1,
+  "pages_image_over_half": 1
+ },
+ {
+  "doc": "clearance_db_admin.pdf",
+  "pages": 239,
+  "chars_per_page_median": 1505,
+  "images": 75,
+  "images_per_page": 0.31,
+  "image_cover_mean": 0.027,
+  "pages_no_text": 0,
+  "pages_image_over_half": 1
+ },
+ {
+  "doc": "consumer_packaged_goods_install_config.pdf",
+  "pages": 28,
+  "chars_per_page_median": 844.5,
+  "images": 6,
+  "images_per_page": 0.21,
+  "image_cover_mean": 0.051,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "data_exchange.pdf",
+  "pages": 168,
+  "chars_per_page_median": 1709.0,
+  "images": 105,
+  "images_per_page": 0.62,
+  "image_cover_mean": 0.041,
+  "pages_no_text": 2,
+  "pages_image_over_half": 1
+ },
+ {
+  "doc": "design_context.pdf",
+  "pages": 55,
+  "chars_per_page_median": 1803,
+  "images": 25,
+  "images_per_page": 0.45,
+  "image_cover_mean": 0.021,
+  "pages_no_text": 1,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "dispatcher_install_and_configure.pdf",
+  "pages": 129,
+  "chars_per_page_median": 1696,
+  "images": 34,
+  "images_per_page": 0.26,
+  "image_cover_mean": 0.033,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "ecad_quick_tour.pdf",
+  "pages": 33,
+  "chars_per_page_median": 852,
+  "images": 83,
+  "images_per_page": 2.52,
+  "image_cover_mean": 0.164,
+  "pages_no_text": 1,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "ecad_viewer.pdf",
+  "pages": 127,
+  "chars_per_page_median": 1220,
+  "images": 310,
+  "images_per_page": 2.44,
+  "image_cover_mean": 0.053,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "embedded_software_solutions.pdf",
+  "pages": 111,
+  "chars_per_page_median": 1673,
+  "images": 8,
+  "images_per_page": 0.07,
+  "image_cover_mean": 0.017,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "environment_manager.pdf",
+  "pages": 222,
+  "chars_per_page_median": 1732.5,
+  "images": 9,
+  "images_per_page": 0.04,
+  "image_cover_mean": 0.002,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "environment_variables_reference.pdf",
+  "pages": 37,
+  "chars_per_page_median": 1983,
+  "images": 1,
+  "images_per_page": 0.03,
+  "image_cover_mean": 0.001,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "gs_customization.pdf",
+  "pages": 14,
+  "chars_per_page_median": 430.0,
+  "images": 2,
+  "images_per_page": 0.14,
+  "image_cover_mean": 0.031,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "gs_product_visualization.pdf",
+  "pages": 305,
+  "chars_per_page_median": 1219,
+  "images": 776,
+  "images_per_page": 2.54,
+  "image_cover_mean": 0.074,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "gs_with_cpg.pdf",
+  "pages": 55,
+  "chars_per_page_median": 1006,
+  "images": 28,
+  "images_per_page": 0.51,
+  "image_cover_mean": 0.071,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "installation_client_linux.pdf",
+  "pages": 88,
+  "chars_per_page_median": 1917.5,
+  "images": 35,
+  "images_per_page": 0.4,
+  "image_cover_mean": 0.01,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "installation_windows_client.pdf",
+  "pages": 92,
+  "chars_per_page_median": 1950.5,
+  "images": 42,
+  "images_per_page": 0.46,
+  "image_cover_mean": 0.014,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "issue_manager.pdf",
+  "pages": 87,
+  "chars_per_page_median": 1224,
+  "images": 79,
+  "images_per_page": 0.91,
+  "image_cover_mean": 0.06,
+  "pages_no_text": 2,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "lifecycle_visualization_integration.pdf",
+  "pages": 147,
+  "chars_per_page_median": 1519,
+  "images": 94,
+  "images_per_page": 0.64,
+  "image_cover_mean": 0.043,
+  "pages_no_text": 0,
+  "pages_image_over_half": 1
+ },
+ {
+  "doc": "linked_data_framework.pdf",
+  "pages": 106,
+  "chars_per_page_median": 1395.5,
+  "images": 20,
+  "images_per_page": 0.19,
+  "image_cover_mean": 0.036,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "localization.pdf",
+  "pages": 87,
+  "chars_per_page_median": 1498,
+  "images": 46,
+  "images_per_page": 0.53,
+  "image_cover_mean": 0.047,
+  "pages_no_text": 1,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "managing_preferences.pdf",
+  "pages": 28,
+  "chars_per_page_median": 1051.0,
+  "images": 33,
+  "images_per_page": 1.18,
+  "image_cover_mean": 0.1,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "managing_vendor_data.pdf",
+  "pages": 49,
+  "chars_per_page_median": 741,
+  "images": 71,
+  "images_per_page": 1.45,
+  "image_cover_mean": 0.158,
+  "pages_no_text": 0,
+  "pages_image_over_half": 1
+ },
+ {
+  "doc": "manufacturing_execution_system_integration.pdf",
+  "pages": 77,
+  "chars_per_page_median": 1353,
+  "images": 88,
+  "images_per_page": 1.14,
+  "image_cover_mean": 0.112,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "manufacturing_process_planner.pdf",
+  "pages": 1068,
+  "chars_per_page_median": 1545.5,
+  "images": 1792,
+  "images_per_page": 1.68,
+  "image_cover_mean": 0.086,
+  "pages_no_text": 0,
+  "pages_image_over_half": 3
+ },
+ {
+  "doc": "mechatronics_process_mgmt.pdf",
+  "pages": 92,
+  "chars_per_page_median": 1781.0,
+  "images": 36,
+  "images_per_page": 0.39,
+  "image_cover_mean": 0.054,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "migrate_pca.pdf",
+  "pages": 55,
+  "chars_per_page_median": 1228,
+  "images": 16,
+  "images_per_page": 0.29,
+  "image_cover_mean": 0.1,
+  "pages_no_text": 0,
+  "pages_image_over_half": 3
+ },
+ {
+  "doc": "multi-bom_manager.pdf",
+  "pages": 434,
+  "chars_per_page_median": 1651.5,
+  "images": 674,
+  "images_per_page": 1.55,
+  "image_cover_mean": 0.073,
+  "pages_no_text": 1,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "multi-site_collaboration.pdf",
+  "pages": 435,
+  "chars_per_page_median": 1693,
+  "images": 124,
+  "images_per_page": 0.29,
+  "image_cover_mean": 0.011,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "multi_structure_manager.pdf",
+  "pages": 347,
+  "chars_per_page_median": 1815,
+  "images": 370,
+  "images_per_page": 1.07,
+  "image_cover_mean": 0.018,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "odata_api_framework.pdf",
+  "pages": 84,
+  "chars_per_page_median": 477.0,
+  "images": 92,
+  "images_per_page": 1.1,
+  "image_cover_mean": 0.21,
+  "pages_no_text": 0,
+  "pages_image_over_half": 4
+ },
+ {
+  "doc": "organization.pdf",
+  "pages": 111,
+  "chars_per_page_median": 1484,
+  "images": 113,
+  "images_per_page": 1.02,
+  "image_cover_mean": 0.045,
+  "pages_no_text": 2,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "part_planner.pdf",
+  "pages": 470,
+  "chars_per_page_median": 1630.0,
+  "images": 717,
+  "images_per_page": 1.53,
+  "image_cover_mean": 0.068,
+  "pages_no_text": 2,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "platform_designer.pdf",
+  "pages": 91,
+  "chars_per_page_median": 1589,
+  "images": 155,
+  "images_per_page": 1.7,
+  "image_cover_mean": 0.054,
+  "pages_no_text": 1,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "platform_extensibility_config.pdf",
+  "pages": 11,
+  "chars_per_page_median": 1441,
+  "images": 1,
+  "images_per_page": 0.09,
+  "image_cover_mean": 0.026,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "plm00188.pdf",
+  "pages": 280,
+  "chars_per_page_median": 1614.0,
+  "images": 485,
+  "images_per_page": 1.73,
+  "image_cover_mean": 0.082,
+  "pages_no_text": 0,
+  "pages_image_over_half": 1
+ },
+ {
+  "doc": "plm_tc_xml_export_import_admin.pdf",
+  "pages": 168,
+  "chars_per_page_median": 1725.5,
+  "images": 58,
+  "images_per_page": 0.35,
+  "image_cover_mean": 0.029,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "product_structure_admin.pdf",
+  "pages": 222,
+  "chars_per_page_median": 1649.5,
+  "images": 92,
+  "images_per_page": 0.41,
+  "image_cover_mean": 0.05,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "project_program.pdf",
+  "pages": 82,
+  "chars_per_page_median": 1409.0,
+  "images": 257,
+  "images_per_page": 3.13,
+  "image_cover_mean": 0.078,
+  "pages_no_text": 1,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "query_builder.pdf",
+  "pages": 58,
+  "chars_per_page_median": 1681.5,
+  "images": 88,
+  "images_per_page": 1.52,
+  "image_cover_mean": 0.051,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "relation_browser.pdf",
+  "pages": 22,
+  "chars_per_page_median": 1173.5,
+  "images": 33,
+  "images_per_page": 1.5,
+  "image_cover_mean": 0.027,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "report_generator.pdf",
+  "pages": 15,
+  "chars_per_page_median": 789,
+  "images": 9,
+  "images_per_page": 0.6,
+  "image_cover_mean": 0.019,
+  "pages_no_text": 1,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "resource_manager.pdf",
+  "pages": 200,
+  "chars_per_page_median": 1499.5,
+  "images": 383,
+  "images_per_page": 1.92,
+  "image_cover_mean": 0.074,
+  "pages_no_text": 1,
+  "pages_image_over_half": 1
+ },
+ {
+  "doc": "rich_client_customization.pdf",
+  "pages": 150,
+  "chars_per_page_median": 1348.0,
+  "images": 83,
+  "images_per_page": 0.55,
+  "image_cover_mean": 0.052,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "security_admin.pdf",
+  "pages": 299,
+  "chars_per_page_median": 1315,
+  "images": 1535,
+  "images_per_page": 5.13,
+  "image_cover_mean": 0.072,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "security_services_install.pdf",
+  "pages": 160,
+  "chars_per_page_median": 1596.5,
+  "images": 34,
+  "images_per_page": 0.21,
+  "image_cover_mean": 0.034,
+  "pages_no_text": 0,
+  "pages_image_over_half": 1
+ },
+ {
+  "doc": "server_customization.pdf",
+  "pages": 379,
+  "chars_per_page_median": 1689,
+  "images": 143,
+  "images_per_page": 0.38,
+  "image_cover_mean": 0.046,
+  "pages_no_text": 1,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "server_unix.pdf",
+  "pages": 362,
+  "chars_per_page_median": 1827.5,
+  "images": 102,
+  "images_per_page": 0.28,
+  "image_cover_mean": 0.024,
+  "pages_no_text": 0,
+  "pages_image_over_half": 1
+ },
+ {
+  "doc": "server_win.pdf",
+  "pages": 388,
+  "chars_per_page_median": 1839.5,
+  "images": 142,
+  "images_per_page": 0.37,
+  "image_cover_mean": 0.022,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "simulation_process_mgmt_install_config.pdf",
+  "pages": 278,
+  "chars_per_page_median": 1764.5,
+  "images": 141,
+  "images_per_page": 0.51,
+  "image_cover_mean": 0.055,
+  "pages_no_text": 0,
+  "pages_image_over_half": 2
+ },
+ {
+  "doc": "site_consolidation.pdf",
+  "pages": 330,
+  "chars_per_page_median": 1821.0,
+  "images": 15,
+  "images_per_page": 0.05,
+  "image_cover_mean": 0.011,
+  "pages_no_text": 1,
+  "pages_image_over_half": 2
+ },
+ {
+  "doc": "smart_discovery_4gd.pdf",
+  "pages": 861,
+  "chars_per_page_median": 1368,
+  "images": 2698,
+  "images_per_page": 3.13,
+  "image_cover_mean": 0.123,
+  "pages_no_text": 0,
+  "pages_image_over_half": 6
+ },
+ {
+  "doc": "structure_manager.pdf",
+  "pages": 641,
+  "chars_per_page_median": 1818,
+  "images": 815,
+  "images_per_page": 1.27,
+  "image_cover_mean": 0.055,
+  "pages_no_text": 0,
+  "pages_image_over_half": 4
+ },
+ {
+  "doc": "subscription_monitor.pdf",
+  "pages": 36,
+  "chars_per_page_median": 1433.5,
+  "images": 34,
+  "images_per_page": 0.94,
+  "image_cover_mean": 0.044,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "system_admin.pdf",
+  "pages": 650,
+  "chars_per_page_median": 1790.5,
+  "images": 251,
+  "images_per_page": 0.39,
+  "image_cover_mean": 0.045,
+  "pages_no_text": 0,
+  "pages_image_over_half": 2
+ },
+ {
+  "doc": "teamcenter_automotive_edition.pdf",
+  "pages": 44,
+  "chars_per_page_median": 1466.0,
+  "images": 9,
+  "images_per_page": 0.2,
+  "image_cover_mean": 0.044,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "teamcenter_basics.pdf",
+  "pages": 410,
+  "chars_per_page_median": 1635.5,
+  "images": 804,
+  "images_per_page": 1.96,
+  "image_cover_mean": 0.033,
+  "pages_no_text": 1,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "teamcenter_services.pdf",
+  "pages": 79,
+  "chars_per_page_median": 1958,
+  "images": 5,
+  "images_per_page": 0.06,
+  "image_cover_mean": 0.017,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "transition_enterprise_to_teamcenter.pdf",
+  "pages": 225,
+  "chars_per_page_median": 1647,
+  "images": 51,
+  "images_per_page": 0.23,
+  "image_cover_mean": 0.011,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "upgrade.pdf",
+  "pages": 114,
+  "chars_per_page_median": 1665.0,
+  "images": 10,
+  "images_per_page": 0.09,
+  "image_cover_mean": 0.011,
+  "pages_no_text": 1,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "utilities_reference.pdf",
+  "pages": 1319,
+  "chars_per_page_median": 1451,
+  "images": 43,
+  "images_per_page": 0.03,
+  "image_cover_mean": 0.004,
+  "pages_no_text": 1,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "validation_manager.pdf",
+  "pages": 62,
+  "chars_per_page_median": 1722.5,
+  "images": 33,
+  "images_per_page": 0.53,
+  "image_cover_mean": 0.022,
+  "pages_no_text": 1,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "vendor_mgmt_admin.pdf",
+  "pages": 36,
+  "chars_per_page_median": 1505.0,
+  "images": 16,
+  "images_per_page": 0.44,
+  "image_cover_mean": 0.096,
+  "pages_no_text": 0,
+  "pages_image_over_half": 1
+ },
+ {
+  "doc": "web_app_deployment.pdf",
+  "pages": 82,
+  "chars_per_page_median": 1859.0,
+  "images": 6,
+  "images_per_page": 0.07,
+  "image_cover_mean": 0.028,
+  "pages_no_text": 0,
+  "pages_image_over_half": 2
+ },
+ {
+  "doc": "wiring_harness_design_tools_integration.pdf",
+  "pages": 86,
+  "chars_per_page_median": 1721.5,
+  "images": 24,
+  "images_per_page": 0.28,
+  "image_cover_mean": 0.058,
+  "pages_no_text": 0,
+  "pages_image_over_half": 1
+ },
+ {
+  "doc": "workflow_designer.pdf",
+  "pages": 801,
+  "chars_per_page_median": 1396,
+  "images": 306,
+  "images_per_page": 0.38,
+  "image_cover_mean": 0.014,
+  "pages_no_text": 1,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "workflow_viewer.pdf",
+  "pages": 91,
+  "chars_per_page_median": 1622,
+  "images": 139,
+  "images_per_page": 1.53,
+  "image_cover_mean": 0.042,
+  "pages_no_text": 1,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "working_with_2d_images.pdf",
+  "pages": 98,
+  "chars_per_page_median": 1225.5,
+  "images": 182,
+  "images_per_page": 1.86,
+  "image_cover_mean": 0.025,
+  "pages_no_text": 0,
+  "pages_image_over_half": 0
+ },
+ {
+  "doc": "working_with_3d_models.pdf",
+  "pages": 1128,
+  "chars_per_page_median": 1314.5,
+  "images": 1955,
+  "images_per_page": 1.73,
+  "image_cover_mean": 0.062,
+  "pages_no_text": 0,
+  "pages_image_over_half": 2
+ }
+]

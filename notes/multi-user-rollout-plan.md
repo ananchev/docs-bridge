@@ -696,10 +696,20 @@ health-check target; `/mcp` stays streamable HTTP with a bearer header.
    0.91** vs 26/29, 0.86; tc142-010 hit@1, -025 hit@2, none lost; controls abstain with
    more margin, tc142-c03 unchanged (+1.78). tc142-026 still misses: its chunk is mid-table
    with "List of keywords" as its only heading, "Part Planner" is only the document
-   title. Labels tc142-002 and -022 widened (a second chunk that answers). **Decision
-   pending:** adopt contextualized chunk text — parse.py + a re-embed of
-   `teamcenter_14_2` (the copy tool, no re-parse). Table format: no change. Corpus
-   noise (disclaimer/TOC chunks) and the c03 abstention threshold: deferred.
+   title. Labels tc142-002 and -022 widened (a second chunk that answers). **Adopted**
+   (78daa0c: chunk text = `chunker.contextualize()`), lands with the next re-ingest of
+   14.2. Table format: no change. Corpus noise (disclaimer/TOC chunks) and the c03
+   abstention threshold: deferred.
+   **Images in PDFs, 2026-12-07** (`notes/ocr/2026-12-07-overnight-report.md`): on the
+   image test PDF (`tools/canary/images/`) OCR alone finds 4/8 planted facts, because
+   the chunker drops text inside pictures; OCR + the new `parse.picture_text` finds 8/8,
+   controls abstain. OCR costs 2.4 s/page on the CPU (0.12 without) and ~0.35 on the T4
+   (RapidOCR's torch backend, not wired yet); rapidocr 3.10.0 in the amd64 locks
+   crashes it (pin 3.9.2). The OCR keys (required), picture text, page stats and the
+   offline worker are on the local branch `ocr-draft`, the inventory key on
+   bnl-docs-bridge `ocr-config-keys`: they land together with an image rebuild.
+   **Decisions pending:** OCR + picture text for 14.2, the GPU OCR backend, mode/lang,
+   picture description (recommended: drop), no image-only gate yet.
 4. **Gate 2** (§5): embed determinism, reranker A/B, first-stage sanity, cost refresh
    off the pilot library.
 5. **Gate 3** (§6): the concurrency changes, the liveness test, pool statelessness;
