@@ -1,9 +1,11 @@
 """The canary's helpers, one subcommand per step of run-canary.sh.
 
     config  (inside an image)  live config -> the canary's config: the live one with
-                               the canary as its ONLY subject, a throwaway manifest
-                               and the canary's rerank.top_n. Refuses a live config
-                               that already uses the canary's name or collection.
+                               the canary as its ONLY subject, parsed by the live
+                               profiles its --rule GLOB=PROFILE options name, a
+                               throwaway manifest and the canary's rerank.top_n.
+                               Refuses a live config that already uses the canary's
+                               name or collection, or lacks a named profile.
     absent  (inside an image)  fail if the canary collection exists: a leftover from a
                                run that did not clean up (run-canary.sh --drop).
     points  (inside an image)  the canary collection's point count; fails unless it
@@ -58,10 +60,22 @@ def make_config(args) -> int:
               f"({live.rerank.top_n})", file=sys.stderr)
         return 2
 
+    # The canary is parsed the way live documents are: by the live config's own
+    # profiles, which its rules must name.
+    rules = []
+    for r in args.rule:
+        glob, sep, profile = r.rpartition("=")
+        if not sep or not glob or profile not in live.parse_profiles:
+            print(f"!! --rule {r!r}: GLOB=PROFILE, PROFILE one of the live "
+                  f"parse_profiles ({', '.join(live.parse_profiles)})", file=sys.stderr)
+            return 2
+        rules.append({"match": glob, "profile": profile})
+
     raw = yaml.safe_load(open(args.live, encoding="utf-8"))
     raw["subjects"] = [{
         "name": SUBJECT, "dir": args.dir, "collection": COLLECTION,
         "description": "docs-bridge canary: a generated test document (throwaway).",
+        "parse": rules,
     }]
     raw["manifest_path"] = args.manifest
     # Fewer rerank candidates than the collection has chunks, so the first stage
@@ -73,7 +87,8 @@ def make_config(args) -> int:
         yaml.safe_dump(raw, fh, sort_keys=False, width=1000)
     cfg = config.load(args.out)               # and it must load as the stack loads it
     print(f"[config] {args.out}: subject {SUBJECT} -> collection {COLLECTION}, "
-          f"dir {args.dir}, manifest {args.manifest}; embed.mode {cfg.embed.mode}, "
+          f"dir {args.dir}, manifest {args.manifest}; parse {args.rule}; "
+          f"embed.mode {cfg.embed.mode}, "
           f"rerank {cfg.rerank.device}/{cfg.rerank.precision} top_n {cfg.rerank.top_n} "
           f"(live {live.rerank.top_n})")
     return 0
@@ -181,6 +196,9 @@ def main() -> int:
     c.add_argument("--manifest", required=True, help="the throwaway manifest (container view)")
     c.add_argument("--top-n", type=int, required=True,
                    help="rerank.top_n for the canary (fewer than its chunks)")
+    c.add_argument("--rule", action="append", required=True, metavar="GLOB=PROFILE",
+                   help="a parse rule for the canary subject, in order (repeatable); "
+                        "PROFILE must be one of the live parse_profiles")
     a = sub.add_parser("absent", help="fail if the canary collection exists")
     a.add_argument("--config", required=True, help="the canary config")
     p = sub.add_parser("points", help="check the canary collection's chunk count")

@@ -29,6 +29,12 @@ re-check all of them on the next bump:
   * `RapidOcrOptions(mode=OcrMode...)`; Docling's OcrMode.DEFAULT means
     pdf_aware_layout_regions. rapidocr 3.10.0 breaks it (no PP_OCRV6_LANGS, an
     ImportError when OCR loads); 3.9.2 works.
+  * DOCX/PPTX: the simple pipeline has no OCR. Their text, tables, native charts
+    (as a table) and grouped shapes come from the file; pictures arrive as
+    `PictureItem`s with pixels (`item.image.pil_image`). `_ocr_office_pictures`
+    reads them with `RapidOcrModel(...).reader` -- Docling's own engine class, built
+    from the same RapidOcrOptions as the PDF pipeline; `reader(ndarray).txts` is the
+    lines.
 """
 
 from __future__ import annotations
@@ -43,7 +49,7 @@ from fnmatch import fnmatch
 from pathlib import Path
 from xml.etree import ElementTree
 
-from .config import Config
+from .config import Config, ParseProfile
 from .models import Chunk, PageStats, Subject
 
 log = logging.getLogger(__name__)
@@ -93,6 +99,24 @@ def scan(subject: Subject, cfg: Config) -> dict[str, Path]:
             continue
         found[doc_id] = p
     return found
+
+
+def unsupported(subject: Subject, cfg: Config) -> list[str]:
+    """doc_ids of the files under the subject dir that the include/exclude globs
+    keep but no parser reads (suffix not in cfg.suffixes): an old .doc, a .xlsx, a
+    stray .txt. sync reports each one and fails the run; an exclude glob is how a
+    subject says a file is meant to stay out."""
+    root = Path(subject.dir)
+    if not root.is_dir():
+        return []
+    include = tuple(cfg.include) + subject.include
+    exclude = tuple(cfg.exclude) + subject.exclude
+    return [
+        doc_id_for(root, p)
+        for p in sorted(root.rglob("*"))
+        if p.is_file() and p.suffix.lower() not in cfg.suffixes
+        and _included(doc_id_for(root, p), include, exclude)
+    ]
 
 
 # The tokenizer HybridChunker counted chunk budgets with before docling-core made it
@@ -302,13 +326,80 @@ def _page_stats(doc, path: Path) -> PageStats | None:
     )
 
 
+def _ocr_office_pictures(doc, reader) -> int:
+    """OCR every picture of a DOCX/PPTX and file the words as the picture's children,
+    where Docling files its own OCR of a PDF picture -- so _promote_picture_text treats
+    both alike. Docling has no OCR for office formats: their text is read from the
+    file itself, and only the embedded pictures (screenshots, scans) hold words it
+    cannot see. `reader` is the RapidOCR engine Docling builds for the PDF pipeline,
+    from the same options, so both formats read with one set of models. Pictures
+    with no decodable pixels (EMF/WMF) are skipped -- Docling has no image for them
+    either. Returns how many pictures yielded text."""
+    import numpy
+    from docling_core.types.doc import DocItemLabel, PictureItem
+
+    read = 0
+    for item, _ in doc.iterate_items():
+        if not isinstance(item, PictureItem) or item.image is None:
+            continue
+        pil = item.image.pil_image
+        if pil is None or min(pil.size) < OCR_MIN_PICTURE_PX:
+            continue
+        result = reader(numpy.array(pil.convert("RGB")))
+        txts = [t.strip() for t in (getattr(result, "txts", None) or ()) if t.strip()]
+        for t in txts:
+            doc.add_text(label=DocItemLabel.TEXT, text=t, parent=item)
+        read += bool(txts)
+    return read
+
+
+# A DOCX/PPTX picture narrower or lower than this many pixels (a bullet, an icon)
+# is not OCR'd.
+OCR_MIN_PICTURE_PX = 16
+OFFICE_SUFFIXES = (".docx", ".pptx")
+
+
 class Parser:
-    """Holds the Docling converter + chunker for the duration of the parse pass.
-    After each parse(), `last_stats` holds that document's PageStats (None when it
-    is not a PDF)."""
+    """Holds the Docling converters + chunker for the duration of the parse pass: one
+    converter per parse profile, built the first time a document needs it. After
+    each parse(), `last_stats` holds that document's PageStats (None when it is not
+    a PDF)."""
 
     def __init__(self, cfg: Config) -> None:
         from docling.chunking import HybridChunker
+        from docling_core.transforms.chunker.tokenizer.huggingface import (
+            HuggingFaceTokenizer,
+        )
+
+        self.cfg = cfg
+        self.last_stats: PageStats | None = None
+        self._converters: dict[str, tuple] = {}   # profile name -> (convert, reader)
+        # The layout and table models on parse.device. Docling's own choice (AUTO)
+        # takes the CPU without a word when CUDA is missing -- a cuda config refuses
+        # to start instead.
+        if cfg.parse.device == "cuda":
+            import torch
+
+            if not torch.cuda.is_available():
+                raise RuntimeError(
+                    f"parse.device is cuda, but torch {torch.__version__} sees no GPU "
+                    f"(CUDA build: {torch.version.cuda}) -- the worker image is not "
+                    f"runtime-gpu, or the container was started without --gpus"
+                )
+            log.info("parse on %s (torch %s, CUDA %s)", torch.cuda.get_device_name(0),
+                     torch.__version__, torch.version.cuda)
+        # Structure-aware chunking with the configured token budget. HybridChunker
+        # merges undersized peers and splits oversized blocks to ~max_tokens.
+        self._chunker = HybridChunker(
+            tokenizer=HuggingFaceTokenizer.from_pretrained(
+                model_name=CHUNK_TOKENIZER, max_tokens=cfg.chunk.target_tokens
+            )
+        )
+
+    def _converter(self, profile: ParseProfile) -> tuple:
+        """(convert, OCR reader or None) for a profile, built on first use."""
+        if profile.name in self._converters:
+            return self._converters[profile.name]
         from docling.datamodel.accelerator_options import (
             AcceleratorDevice,
             AcceleratorOptions,
@@ -326,80 +417,67 @@ class Parser:
             PowerpointFormatOption,
             WordFormatOption,
         )
-        from docling_core.transforms.chunker.tokenizer.huggingface import (
-            HuggingFaceTokenizer,
-        )
 
-        self.cfg = cfg
-        self.last_stats: PageStats | None = None
-        # OCR is a per-deployment switch (parse.ocr) and, when on, names its mode and
-        # languages (ParseCfg): Docling 2.130's own default mode is
-        # pdf_aware_layout_regions -- only the layout regions the PDF's text does not
-        # cover, i.e. pictures and scanned pages -- so a digital PDF pays for its
-        # figures, not its pages. The engine is RapidOCR on onnxruntime, the runtime
-        # this stack already ships. Table-structure detection stays on (tables carry
-        # content).
+        accel = AcceleratorOptions(device=AcceleratorDevice(self.cfg.parse.device))
+        # OCR, when the profile has it, names its mode and languages (ParseProfile):
+        # pdf_aware_layout_regions OCRs only the layout regions the PDF's text does
+        # not cover, i.e. pictures and scanned pages, so a digital PDF pays for its
+        # figures, not its pages. The engine is RapidOCR on parse.ocr_backend:
+        # onnxruntime (the CPU, ~2.4 s/page on 14.2's picture-heavy manuals) or torch
+        # (on parse.device, ~0.35 s/page on the T4). Table-structure detection stays
+        # on (tables carry content).
         pdf_opts = PdfPipelineOptions()
-        # The layout and table models on parse.device. Docling's own choice (AUTO)
-        # takes the CPU without a word when CUDA is missing -- a cuda config refuses
-        # to start instead.
-        if cfg.parse.device == "cuda":
-            import torch
+        pdf_opts.accelerator_options = accel
+        pdf_opts.do_ocr = profile.ocr
+        reader = None
+        if profile.ocr:
+            from docling.models.stages.ocr.rapid_ocr_model import RapidOcrModel
 
-            if not torch.cuda.is_available():
-                raise RuntimeError(
-                    f"parse.device is cuda, but torch {torch.__version__} sees no GPU "
-                    f"(CUDA build: {torch.version.cuda}) -- the worker image is not "
-                    f"runtime-gpu, or the container was started without --gpus"
-                )
-            log.info("parse on %s (torch %s, CUDA %s)", torch.cuda.get_device_name(0),
-                     torch.__version__, torch.version.cuda)
-        pdf_opts.accelerator_options = AcceleratorOptions(
-            device=AcceleratorDevice(cfg.parse.device)
-        )
-        pdf_opts.do_ocr = cfg.parse.ocr
-        if cfg.parse.ocr:
             pdf_opts.ocr_options = RapidOcrOptions(
-                backend="onnxruntime", mode=OcrMode(cfg.parse.ocr_mode),
-                lang=list(cfg.parse.ocr_lang),
+                backend=self.cfg.parse.ocr_backend, mode=OcrMode(profile.ocr_mode),
+                lang=list(profile.ocr_lang),
             )
-        pdf_opts.do_table_structure = cfg.parse.table_structure
+            reader = RapidOcrModel(
+                enabled=True, artifacts_path=None, options=pdf_opts.ocr_options,
+                accelerator_options=accel,
+            ).reader
+        pdf_opts.do_table_structure = self.cfg.parse.table_structure
         # Office formats get their own registered options. Without an entry here
         # every future enrichment flag (picture description, Tier 3) silently
         # no-ops on DOCX/PPTX (docling-jobkit #145) — the PDF-only map was that bug.
         office_opts = ConvertPipelineOptions()
-        self._convert = DocumentConverter(
+        convert = DocumentConverter(
             format_options={
                 InputFormat.PDF: PdfFormatOption(pipeline_options=pdf_opts),
                 InputFormat.DOCX: WordFormatOption(pipeline_options=office_opts),
                 InputFormat.PPTX: PowerpointFormatOption(pipeline_options=office_opts),
             }
         ).convert
-        # Structure-aware chunking with the configured token budget. HybridChunker
-        # merges undersized peers and splits oversized blocks to ~max_tokens.
-        self._chunker = HybridChunker(
-            tokenizer=HuggingFaceTokenizer.from_pretrained(
-                model_name=CHUNK_TOKENIZER, max_tokens=cfg.chunk.target_tokens
-            )
-        )
+        log.info("parse profile %s: %s%s", profile.name, profile.key,
+                 f" on {self.cfg.parse.ocr_backend}" if profile.ocr else "")
+        self._converters[profile.name] = (convert, reader)
+        return convert, reader
 
     def parse(
-        self, subject: Subject, doc_id: str, path: Path, content_hash: str
+        self, subject: Subject, doc_id: str, path: Path, content_hash: str,
+        profile: ParseProfile,
     ) -> list[Chunk]:
-        result = self._convert(str(path))
-        doc = result.document
+        convert, reader = self._converter(profile)
+        doc = convert(str(path)).document
         notes = _promote_speaker_notes(doc)
         alts = _attach_alt_text(doc, path)
-        pics = _promote_picture_text(doc) if self.cfg.parse.picture_text else 0
-        if notes or alts or pics:
-            log.debug("%s: %d speaker notes, %d alt-texts, %d picture texts",
-                      doc_id, notes, alts, pics)
+        ocrd = (_ocr_office_pictures(doc, reader)
+                if reader is not None and path.suffix.lower() in OFFICE_SUFFIXES else 0)
+        pics = _promote_picture_text(doc) if profile.picture_text else 0
+        if notes or alts or ocrd or pics:
+            log.debug("%s: %d speaker notes, %d alt-texts, %d office pictures OCR'd, "
+                      "%d picture texts", doc_id, notes, alts, ocrd, pics)
         self.last_stats = _page_stats(doc, path)
         st = self.last_stats
-        if st is not None and st.pages_without_text and not self.cfg.parse.ocr:
-            log.warning("%s: %d of %d pages have no text layer and parse.ocr is off "
-                        "-- their text is not indexed", doc_id, st.pages_without_text,
-                        st.pages)
+        if st is not None and st.pages_without_text and not profile.ocr:
+            log.warning("%s: %d of %d pages have no text layer and its profile %s has "
+                        "no OCR -- their text is not indexed", doc_id,
+                        st.pages_without_text, st.pages, profile.name)
         last_updated = datetime.fromtimestamp(
             path.stat().st_mtime, tz=timezone.utc
         ).isoformat()

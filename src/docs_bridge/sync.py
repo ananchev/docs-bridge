@@ -2,7 +2,8 @@
 
 Flow (design §8):
   scan disk -> diff against manifest -> classify each doc as
-    new (hash unseen) | changed (hash differs) | deleted (gone from disk) | unchanged
+    new (hash unseen) | changed (hash or parse profile differs) | deleted (gone from
+    disk) | unchanged
   PASS 1 (parse):  parse new+changed docs with Docling, stage chunks to SQLite,
                    then release Docling.
   PASS 2 (embed):  load BGE-M3, drain staged chunks in batches, upsert to Qdrant;
@@ -20,11 +21,11 @@ import logging
 from pathlib import Path
 
 from . import qdrant_io
-from .config import Config
+from .config import Config, ParseProfile
 from .embed import get_embedder
 from .manifest import Manifest
 from .models import DocState, Subject, SyncStats
-from .parse import Parser, file_hash, scan
+from .parse import Parser, file_hash, scan, unsupported
 
 log = logging.getLogger(__name__)
 
@@ -32,13 +33,18 @@ log = logging.getLogger(__name__)
 def _classify(
     on_disk: dict[str, Path],
     hashes: dict[str, str],
+    profiles: dict[str, ParseProfile],
     known: dict[str, DocState],
 ) -> tuple[list[str], list[str], list[str]]:
+    """A doc whose file is unchanged but whose profile now parses it differently
+    (another rule matches, or the profile's settings changed) is `changed`: it is
+    re-parsed alone, the rest of its subject untouched."""
     new, changed = [], []
     for doc_id in on_disk:
         if doc_id not in known:
             new.append(doc_id)
-        elif hashes[doc_id] != known[doc_id].content_hash:
+        elif (hashes[doc_id] != known[doc_id].content_hash
+              or profiles[doc_id].key != known[doc_id].parse_key):
             changed.append(doc_id)
     deleted = [doc_id for doc_id in known if doc_id not in on_disk]
     return new, changed, deleted
@@ -101,10 +107,17 @@ def sync_subject(
                  subject.name, resumed)
 
     on_disk = scan(subject, cfg)
+    stats.unsupported = unsupported(subject, cfg)
+    for doc_id in stats.unsupported:
+        log.warning("%s: %s is not ingested -- its format is not in `suffixes`; "
+                    "exclude it to say so", subject.name, doc_id)
+    # Every file's profile before anything is parsed: a file no rule covers stops
+    # the run here, not halfway through it.
+    profiles = {doc_id: cfg.profile_for(subject, doc_id) for doc_id in on_disk}
     known = manifest.docs_for_subject(subject.name)
     hashes = {doc_id: file_hash(p) for doc_id, p in on_disk.items()}
 
-    new, changed, deleted = _classify(on_disk, hashes, known)
+    new, changed, deleted = _classify(on_disk, hashes, profiles, known)
     stats.new = len(new)
     stats.changed = len(changed)
     stats.deleted = len(deleted)
@@ -123,11 +136,12 @@ def sync_subject(
         parser = Parser(cfg)
         for doc_id in to_parse:
             path = on_disk[doc_id]
-            log.debug("parsing %s", doc_id)
-            chunks = parser.parse(subject, doc_id, path, hashes[doc_id])
+            profile = profiles[doc_id]
+            log.debug("parsing %s (profile %s)", doc_id, profile.name)
+            chunks = parser.parse(subject, doc_id, path, hashes[doc_id], profile)
             manifest.stage_chunks(chunks)
             manifest.record_page_stats(subject.name, doc_id, parser.last_stats,
-                                       cfg.parse.ocr)
+                                       profile.name)
             # Provisionally record the doc; chunk_count is finalised after embed.
             manifest.upsert_doc(
                 DocState(
@@ -137,6 +151,7 @@ def sync_subject(
                     content_hash=hashes[doc_id],
                     last_updated=chunks[0].last_updated if chunks else "",
                     chunk_count=len(chunks),
+                    parse_key=profile.key,
                 )
             )
         del parser

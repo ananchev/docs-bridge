@@ -93,7 +93,7 @@ def page_stats(path: str, subject: str) -> list[tuple] | None:
             return None
         return list(conn.execute(
             "SELECT doc_id, pages, pages_without_text, chars_per_page_median, "
-            "picture_cover, ocr FROM doc_stats WHERE subject = ? ORDER BY doc_id",
+            "picture_cover, profile FROM doc_stats WHERE subject = ? ORDER BY doc_id",
             (subject,)))
     finally:
         conn.close()
@@ -110,10 +110,11 @@ def report_page_stats(rows: list[tuple] | None, quiet: bool) -> None:
     print(f"pages      : {len(rows)} PDFs, {pages} pages; "
           f"{sum(r[2] for r in rows)} pages without a text layer in {len(textless)} PDFs")
     if textless and not quiet:
-        print("NO TEXT LAYER — pages whose text is only pixels; with ocr=0 it is not")
-        print("indexed (pages without text / pages, picture cover, ocr when parsed):")
-        for doc_id, n, nt, _med, cover, ocr in sorted(textless, key=lambda r: -r[2] / r[1]):
-            print(f"   {nt:5d} / {n:5d}  cover {cover:4.0%}  ocr={ocr}  {doc_id}")
+        print("NO TEXT LAYER — pages whose text is only pixels; under a profile without")
+        print("OCR it is not indexed (pages without text / pages, picture cover, the")
+        print("profile it was parsed with):")
+        for doc_id, n, nt, _med, cover, prof in sorted(textless, key=lambda r: -r[2] / r[1]):
+            print(f"   {nt:5d} / {n:5d}  cover {cover:4.0%}  {prof:12s}  {doc_id}")
 
 
 def main() -> int:

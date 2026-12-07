@@ -6,7 +6,7 @@ doc_id, source_path, subject, section_path, content_hash, last_updated.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -26,6 +26,9 @@ class Subject:
     # match one); exclude = blacklist (exclude wins). See scan() in parse.py.
     include: tuple[str, ...] = ()
     exclude: tuple[str, ...] = ()
+    # How each file is ingested: ((glob, parse profile name), ...), first match wins
+    # (Config.profile_for). Required in config; empty only for a Subject built in code.
+    parse: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass
@@ -62,6 +65,7 @@ class DocState:
     content_hash: str
     last_updated: str
     chunk_count: int
+    parse_key: str               # ParseProfile.key it was parsed with
 
 
 @dataclass
@@ -86,6 +90,9 @@ class SyncStats:
     deleted: int = 0
     unchanged: int = 0
     chunks_embedded: int = 0
+    # doc_ids of files left out because no parser reads their format (parse.
+    # unsupported); any of them fails the run (cli), after the rest is synced.
+    unsupported: list[str] = field(default_factory=list)
 
     @property
     def is_noop(self) -> bool:
@@ -96,4 +103,6 @@ class SyncStats:
             f"[{self.subject}] {self.new} new / {self.changed} changed / "
             f"{self.deleted} deleted / {self.unchanged} unchanged "
             f"({self.chunks_embedded} chunks embedded)"
+            + (f" -- {len(self.unsupported)} unsupported, NOT ingested"
+               if self.unsupported else "")
         )

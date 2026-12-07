@@ -76,13 +76,18 @@ CREATE TABLE docs (
     content_hash TEXT NOT NULL,   -- compared against the on-disk hash each run
     last_updated TEXT NOT NULL,
     chunk_count  INTEGER NOT NULL DEFAULT 0,
+    parse_key    TEXT,            -- the parse profile's settings it was parsed with
     PRIMARY KEY (subject, doc_id)
 );
 ```
 
-On each sync the worker reads `docs` for the subject and compares hashes to
-classify files as new / changed / deleted / unchanged
-([ingestion.md](ingestion.md#1-scan-and-classify)).
+On each sync the worker reads `docs` for the subject and compares hashes and parse
+keys to classify files as new / changed / deleted / unchanged
+([ingestion.md](ingestion.md#1-scan-and-classify)). `parse_key` is the JSON of the
+profile's settings (`config.ParseProfile.key`), not its name. It arrived with parse
+profiles and is added to an existing manifest in place (`ALTER TABLE`); NULL, a row
+written before, means `{"ocr": false, "picture_text": false}` — what every document
+was parsed with until then.
 
 ### `staged_chunks` — per-run scratch
 
@@ -140,7 +145,7 @@ CREATE TABLE doc_stats (
     pages_without_text    INTEGER NOT NULL,  -- text layer < 50 characters
     chars_per_page_median REAL NOT NULL,
     picture_cover         REAL NOT NULL,     -- mean share of a page under pictures
-    ocr                   INTEGER NOT NULL,  -- parse.ocr when recorded
+    profile               TEXT NOT NULL,     -- the parse profile it was parsed with
     recorded_at           TEXT NOT NULL,
     PRIMARY KEY (subject, doc_id)
 );

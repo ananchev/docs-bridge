@@ -52,10 +52,12 @@ def main(argv: list[str] | None = None) -> int:
         )
         results = sync_mod.sync(cfg, names)
 
-        noop = all(r.is_noop for r in results)
         print("\n".join(str(r) for r in results))
-        # Exit 0 always; the no-op line is the idempotency signal for §15.
-        return 0 if results or noop else 1
+        # The no-op line is the idempotency signal for §15. A file left out for its
+        # format fails the run (3) once the rest is synced: nothing is skipped quietly.
+        if any(r.unsupported for r in results):
+            return 3
+        return 0
 
     parser.error(f"unknown command {args.command!r}")
     return 2

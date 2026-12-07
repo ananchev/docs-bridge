@@ -76,3 +76,12 @@ chunker's tokenizer ("unauthenticated requests" warning), into the cache volume.
 **Resolution:** baked at build time (`prefetch_models.py`, `HF_HUB_CACHE=/opt/hf-hub`)
 and `HF_HUB_OFFLINE=1` at run time. Checked 2026-12-07 with `--network none`: the
 image test PDF parses identically from the prefetched 507 MB.
+
+### 7. `latin` OCR: the two backends run different model generations
+2026-12-07, building both backends' readers for `ocr_lang: [latin]` (rapidocr 3.9.2):
+onnxruntime gets PP-OCRv5 detection + `latin_PP-OCRv5_rec_mobile`, torch gets PP-OCRv4
+detection + `latin_PP-OCRv3_rec_mobile` (rapidocr publishes no newer latin torch
+model). With `[ch]` both run PP-OCRv6 and read the same text (5 manuals, the image
+test PDF); with `[latin]` that does not carry over.
+**Resolution:** open -- measure both backends on the image test PDF (its Dutch page
+included) before choosing `parse.ocr_backend` for a `latin` profile.

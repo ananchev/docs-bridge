@@ -27,6 +27,7 @@ import sqlite3
 from collections.abc import Iterator
 from datetime import datetime, timezone
 
+from .config import LEGACY_PARSE_KEY
 from .models import Chunk, DocState, PageStats
 
 _SCHEMA = """
@@ -37,6 +38,7 @@ CREATE TABLE IF NOT EXISTS docs (
     content_hash TEXT NOT NULL,
     last_updated TEXT NOT NULL,
     chunk_count  INTEGER NOT NULL DEFAULT 0,
+    parse_key    TEXT,            -- ParseProfile.key; NULL = before profiles (LEGACY)
     PRIMARY KEY (subject, doc_id)
 );
 
@@ -60,7 +62,7 @@ CREATE TABLE IF NOT EXISTS doc_stats (
     pages_without_text   INTEGER NOT NULL,
     chars_per_page_median REAL NOT NULL,
     picture_cover        REAL NOT NULL,
-    ocr                  INTEGER NOT NULL,   -- parse.ocr when it was recorded
+    profile              TEXT NOT NULL,      -- the parse profile it was parsed with
     recorded_at          TEXT NOT NULL,
     PRIMARY KEY (subject, doc_id)
 );
@@ -89,7 +91,16 @@ class Manifest:
         self.db.row_factory = sqlite3.Row
         self._refuse_legacy(path)
         self.db.executescript(_SCHEMA)
+        self._add_parse_key()
         self.db.commit()
+
+    def _add_parse_key(self) -> None:
+        """docs.parse_key arrived with parse profiles (2026-12). Added in place, unlike
+        the legacy key change: a nullable column the older worker never reads or
+        writes, and NULL means what those rows were parsed with (LEGACY_PARSE_KEY)."""
+        cols = [r["name"] for r in self.db.execute("PRAGMA table_info(docs)")]
+        if "parse_key" not in cols:
+            self.db.execute("ALTER TABLE docs ADD COLUMN parse_key TEXT")
 
     def _refuse_legacy(self, path: str) -> None:
         """Fail loudly on an old-schema file instead of migrating it in place. The
@@ -117,7 +128,7 @@ class Manifest:
     def docs_for_subject(self, subject: str) -> dict[str, DocState]:
         rows = self.db.execute(
             "SELECT doc_id, subject, source_path, content_hash, last_updated, "
-            "chunk_count FROM docs WHERE subject = ?",
+            "chunk_count, parse_key FROM docs WHERE subject = ?",
             (subject,),
         ).fetchall()
         return {
@@ -128,6 +139,7 @@ class Manifest:
                 content_hash=r["content_hash"],
                 last_updated=r["last_updated"],
                 chunk_count=r["chunk_count"],
+                parse_key=r["parse_key"] or LEGACY_PARSE_KEY,
             )
             for r in rows
         }
@@ -135,10 +147,11 @@ class Manifest:
     def upsert_doc(self, doc: DocState) -> None:
         self.db.execute(
             "INSERT INTO docs (doc_id, subject, source_path, content_hash, "
-            "last_updated, chunk_count) VALUES (?, ?, ?, ?, ?, ?) "
+            "last_updated, chunk_count, parse_key) VALUES (?, ?, ?, ?, ?, ?, ?) "
             "ON CONFLICT(subject, doc_id) DO UPDATE SET "
             "source_path=excluded.source_path, content_hash=excluded.content_hash, "
-            "last_updated=excluded.last_updated, chunk_count=excluded.chunk_count",
+            "last_updated=excluded.last_updated, chunk_count=excluded.chunk_count, "
+            "parse_key=excluded.parse_key",
             (
                 doc.doc_id,
                 doc.subject,
@@ -146,6 +159,7 @@ class Manifest:
                 doc.content_hash,
                 doc.last_updated,
                 doc.chunk_count,
+                doc.parse_key,
             ),
         )
         self.db.commit()
@@ -158,7 +172,7 @@ class Manifest:
         self.db.commit()
 
     def record_page_stats(self, subject: str, doc_id: str, st: PageStats | None,
-                          ocr: bool) -> None:
+                          profile: str) -> None:
         """A PDF's page stats (Parser.last_stats); None (not a PDF) clears the row."""
         if st is None:
             self.db.execute("DELETE FROM doc_stats WHERE subject = ? AND doc_id = ?",
@@ -166,10 +180,10 @@ class Manifest:
         else:
             self.db.execute(
                 "INSERT OR REPLACE INTO doc_stats (subject, doc_id, pages, "
-                "pages_without_text, chars_per_page_median, picture_cover, ocr, "
+                "pages_without_text, chars_per_page_median, picture_cover, profile, "
                 "recorded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 (subject, doc_id, st.pages, st.pages_without_text,
-                 st.chars_per_page_median, st.picture_cover, int(ocr),
+                 st.chars_per_page_median, st.picture_cover, profile,
                  datetime.now(timezone.utc).isoformat()),
             )
         self.db.commit()

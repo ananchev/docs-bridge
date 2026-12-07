@@ -18,8 +18,10 @@ docker run --rm \
   ingest-worker:latest sync --subject all
 ```
 
-The CLI always exits `0`; the printed per-subject summary line is the signal a
-scheduler reads. Source: `cli.py`, `sync.py`.
+The printed per-subject summary line is the signal a scheduler reads. The CLI exits
+`0`, or `3` when a subject dir holds files in a format no parser reads (see
+[scan](#1-scan-and-classify)); an error (a config refused, a file no parse rule
+covers, a parse that fails) stops it with a traceback. Source: `cli.py`, `sync.py`.
 
 ## The sync algorithm
 
@@ -33,13 +35,20 @@ include/exclude filters (see [below](#file-filters)). The `doc_id` is the file's
 path **relative to the subject dir** (posix) — stable across runs and readable in
 citations.
 
-Each on-disk file is SHA-256 hashed, then compared against the manifest's known
-state to classify it:
+`parse.unsupported()` lists the files the filters keep but whose suffix is not in
+`suffixes` (an old `.doc`, a `.xlsx`): each is logged as a WARNING and counted in the
+summary, and the run exits `3` once everything else is synced. Excluding such a file
+is how a subject says it is meant to stay out.
+
+Every file's [parse profile](configuration.md#parse_profiles-ingest--required) is
+resolved from its subject's `parse` rules before anything is parsed: a file no rule
+covers stops the run there. Each on-disk file is SHA-256 hashed, then compared
+against the manifest's known state to classify it:
 
 | Class | Condition |
 |---|---|
 | **new** | `doc_id` not in the manifest |
-| **changed** | hash differs from the manifest |
+| **changed** | hash differs from the manifest, or its profile's settings differ from those it was parsed with (`docs.parse_key`) |
 | **deleted** | in the manifest but no longer on disk |
 | **unchanged** | hash matches — skipped entirely |
 
@@ -51,20 +60,28 @@ guarantee — a re-sync of an unchanged corpus reports `0 / 0 / 0`.
 
 Only **new + changed** documents are parsed. For each one, `parse.Parser`:
 
-- Converts the file with Docling (`DocumentConverter`). OCR is a required switch
-  (`parse.ocr`) and, when on, RapidOCR on onnxruntime over the regions
-  `parse.ocr_mode` names, in the languages `parse.ocr_lang` names
-  ([configuration](configuration.md#parse-ingest)); table-structure detection stays
-  on because tables carry real content. DOCX and PPTX get their own registered
-  format options, so future enrichment flags reach Office files too.
+- Converts the file with Docling (`DocumentConverter`), one converter per
+  [parse profile](configuration.md#parse_profiles-ingest--required), built the first
+  time a document needs it. With the profile's `ocr` on, RapidOCR (on
+  `parse.ocr_backend`) reads the PDF regions `ocr_mode` names, in the recognizers
+  `ocr_lang` names; table-structure detection stays on because tables carry real
+  content. DOCX and PPTX get their own registered format options, so future
+  enrichment flags reach Office files too.
+- **DOCX/PPTX pictures** are OCR'd by the same RapidOCR reader when the profile has
+  `ocr` on (`_ocr_office_pictures`): Docling reads their text, tables, charts and
+  grouped shapes from the file itself but has no OCR for them, so only the embedded
+  pictures (screenshots, scans) are left. The words are filed under the picture,
+  where Docling files its own OCR of a PDF picture.
 - **Text inside pictures** (OCR'd, or the PDF's own text cells in a figure) is
-  appended to the picture's caption as `Picture text: …` when `parse.picture_text`
-  is on; Docling files it under the picture, where the chunker never looks.
+  appended to the picture's caption as `Picture text: …` when the profile has
+  `picture_text` on; Docling files it under the picture, where the chunker never
+  looks.
 - **Page stats** for every PDF go to the manifest's `doc_stats`: pages, pages with no
   text layer (under 50 characters), the median characters per page, and how much of
-  a page Docling's pictures cover. A PDF with textless pages while `parse.ocr` is off
-  logs a WARNING (their text is not indexed); `tools/ingest/verify-corpus.py` lists
-  them. Data only: nothing gates on it.
+  a page Docling's pictures cover, and the profile it was parsed with. A PDF with
+  textless pages under a profile without OCR logs a WARNING (their text is not
+  indexed: a parse rule with an OCR profile would); `tools/ingest/verify-corpus.py`
+  lists them. Data only: nothing gates on it.
 - **Office content docling extracts but would drop** is put back into the text:
   PPTX **speaker notes** (docling files them in a `notes` layer the chunker skips —
   a notes-only deck would yield no chunks) are moved into the slide's body as

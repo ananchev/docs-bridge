@@ -8,12 +8,13 @@
 # collection is dropped on the way out, pass or fail; the live config and the live
 # manifest are only ever read (the canary's manifest is a file in its work dir).
 #
-#     SERVER_IMAGE=... WORKER_IMAGE=... ./run-canary.sh ec2|macmini
-#     SERVER_IMAGE=... WORKER_IMAGE=... ./run-canary.sh ec2|macmini --drop
+#     SERVER_IMAGE=... WORKER_IMAGE=... CANARY_PROFILE=... ./run-canary.sh ec2|macmini
+#     SERVER_IMAGE=... WORKER_IMAGE=... CANARY_PROFILE=... ./run-canary.sh ec2|macmini --drop
 #
 # --drop only removes a `canary` collection left behind by a run that could not
 # clean up (killed, host lost). Both images are REQUIRED: the canary tests what is
 # deployed, so it is told which images those are (README.md, "Which images").
+# CANARY_PROFILE is REQUIRED too: the live parse profile the canary PDF goes through.
 # Run it from a checkout of this repo on the host; the container engine is driven
 # through sudo (rootful on both targets). Results: ~/canary-logs/.
 set -uo pipefail
@@ -47,12 +48,13 @@ case "$TARGET" in
     GPU=""
     RO=":ro,z"; RW=":z"
     ;;
-  *) echo "usage: SERVER_IMAGE=... WORKER_IMAGE=... $0 ec2|macmini [--drop]" >&2; exit 2 ;;
+  *) echo "usage: SERVER_IMAGE=... WORKER_IMAGE=... CANARY_PROFILE=... $0 ec2|macmini [--drop]" >&2; exit 2 ;;
 esac
 case "$MODE" in run|--drop) ;; *) echo "unknown option: $MODE (only --drop)" >&2; exit 2 ;; esac
 
 : "${SERVER_IMAGE:?set SERVER_IMAGE to the deployed server image (README.md, Which images)}"
 : "${WORKER_IMAGE:?set WORKER_IMAGE to the deployed worker image (README.md, Which images)}"
+: "${CANARY_PROFILE:?set CANARY_PROFILE to the live parse profile the canary PDF goes through}"
 
 say() { printf '\n== %s\n' "$*"; }
 die() { printf '!! %s\n' "$*" >&2; exit 1; }
@@ -105,7 +107,8 @@ $ENGINE run --rm -i --network none -v "$W:/canary$RW" \
   -v "$LIVE_CONFIG:/config/live.yaml$RO" \
   --entrypoint python "$SERVER_IMAGE" - config --live /config/live.yaml \
   --out /canary/config.yaml --dir /canary/docs --manifest /canary/manifest.sqlite \
-  --top-n "$TOP_N" < "$HERE/canary.py" || die "could not write the canary config"
+  --top-n "$TOP_N" --rule "*=$CANARY_PROFILE" < "$HERE/canary.py" \
+  || die "could not write the canary config"
 CFG_READY=1
 
 if [ "$MODE" = "--drop" ]; then

@@ -6,8 +6,10 @@ into the image.
 
 from __future__ import annotations
 
+import json
 import os
 from dataclasses import dataclass, field
+from fnmatch import fnmatch
 
 import yaml
 
@@ -40,24 +42,54 @@ class QdrantCfg:
 
 @dataclass
 class ParseCfg:
-    """The `parse:` section. device, ocr and picture_text are REQUIRED, and ocr_mode +
-    ocr_lang with ocr on (plan §8 3b: no silent defaults); _parse() checks them.
-      ocr           RapidOCR (onnxruntime, CPU) over the regions Docling hands it
-      ocr_mode      which regions: pdf_aware_layout_regions (layout regions the PDF's
-                    own text does not cover -- pictures, scanned pages) |
+    """The `parse:` section: how the host parses, whatever the document. device is
+    REQUIRED, and ocr_backend whenever a profile has ocr on (plan §8 3b: no silent
+    defaults); _parse() checks them. HOW a document is parsed is its profile's
+    (ParseProfile), chosen per file by its subject's `parse:` rules.
+      device       cpu | cuda: Docling's layout and table models
+      ocr_backend  onnxruntime (the CPU: the image's onnxruntime has no CUDA) |
+                   torch (on `device`)"""
+    device: str
+    table_structure: bool = True   # keep: tables carry real content
+    ocr_backend: str | None = None
+
+
+@dataclass(frozen=True)
+class ParseProfile:
+    """One named way to ingest (`parse_profiles:`). ocr and picture_text are REQUIRED,
+    ocr_mode + ocr_lang with ocr on; _profiles() checks them.
+      ocr           RapidOCR over the regions Docling hands it (PDF), and over every
+                    picture of a DOCX/PPTX (Docling has no OCR for those)
+      ocr_mode      which PDF regions: pdf_aware_layout_regions (layout regions the
+                    PDF's own text does not cover -- pictures, scanned pages) |
                     layout_regions | full_page. Docling's `default` is not accepted:
                     an alias whose meaning is the library's to change.
-      ocr_lang      RapidOCR languages; [ch] is the recognizer bundled in the wheel
-                    (Chinese + Latin script), any other is downloaded at first use
-      picture_text  text Docling files INSIDE a picture (OCR'd, or the PDF's own text
-                    cells in a figure) joins the picture's caption -- otherwise the
-                    chunker drops it"""
-    device: str
+      ocr_lang      RapidOCR recognizers, from OCR_LANGS (the ones baked into the
+                    worker image)
+      picture_text  text INSIDE a picture (OCR'd, or the PDF's own text cells in a
+                    figure) joins the picture's caption -- otherwise the chunker
+                    drops it"""
+    name: str
     ocr: bool
     picture_text: bool
-    table_structure: bool = True   # keep: tables carry real content
     ocr_mode: str | None = None
-    ocr_lang: list[str] | None = None
+    ocr_lang: tuple[str, ...] | None = None
+
+    @property
+    def key(self) -> str:
+        """What the manifest records per document (docs.parse_key): the settings that
+        change the chunks, not the name -- renaming a profile re-parses nothing,
+        changing what it does re-parses every document under it. The OCR backend is
+        not in it: both read the same text (2026-12-07, [ch])."""
+        d = {"ocr": self.ocr, "picture_text": self.picture_text}
+        if self.ocr:
+            d.update(ocr_mode=self.ocr_mode, ocr_lang=list(self.ocr_lang or ()))
+        return json.dumps(d, sort_keys=True)
+
+
+# What every document was parsed with before profiles existed (OCR off, no picture
+# text): the manifest's NULL parse_key means this.
+LEGACY_PARSE_KEY = ParseProfile("legacy", ocr=False, picture_text=False).key
 
 
 @dataclass
@@ -126,6 +158,7 @@ class Config:
     embedding_dim: int
     chunk: ChunkCfg
     parse: ParseCfg
+    parse_profiles: dict[str, ParseProfile]
     qdrant: QdrantCfg
     ingest: IngestCfg
     subjects: list[Subject]
@@ -148,6 +181,17 @@ class Config:
         known = ", ".join(s.name for s in self.subjects) or "<none>"
         raise KeyError(f"unknown subject {name!r}; configured subjects: {known}")
 
+    def profile_for(self, subject: Subject, doc_id: str) -> ParseProfile:
+        """The profile of the subject's first `parse:` rule whose glob matches the
+        doc_id (fnmatch, so `*` spans `/`). A file no rule matches is an error: the
+        subject has not said how to ingest it."""
+        for pattern, profile in subject.parse:
+            if fnmatch(doc_id, pattern):
+                return self.parse_profiles[profile]
+        raise ValueError(f"subject {subject.name}: no parse rule matches {doc_id!r} "
+                         f"(rules: {', '.join(p for p, _ in subject.parse)}) -- add one, "
+                         f"e.g. {{match: '*', profile: <name>}} last")
+
 
 def _check_unique(subjects: list[Subject], path: str) -> None:
     """One name and one collection per subject. Two subjects MAY share a dir (each
@@ -169,6 +213,14 @@ def _check_unique(subjects: list[Subject], path: str) -> None:
 # Docling's OcrMode values, less `default` (ParseCfg). Spelled out here: the server
 # image has no docling to import them from.
 OCR_MODES = ("pdf_aware_layout_regions", "layout_regions", "full_page")
+OCR_BACKENDS = ("onnxruntime", "torch")
+# The RapidOCR recognizers images/ingest-worker/prefetch_models.py bakes in, for both
+# backends: any other would be downloaded from modelscope.cn mid-parse, which the
+# offline worker must not do. latin: English, Dutch and other Latin script; ch:
+# Chinese + Latin letters and digits (the one bundled in the wheel).
+OCR_LANGS = ("latin", "ch")
+# Keys `parse:` held before profiles; refused by name, never ignored.
+PARSE_MOVED = ("ocr", "picture_text", "ocr_mode", "ocr_lang")
 
 RERANK_REQUIRED = ("device", "precision", "bucket")
 PARSE_DEVICES = ("cpu", "cuda")
@@ -205,34 +257,88 @@ def _embed(raw: dict, top: dict, path: str) -> EmbedCfg:
     return cfg
 
 
-def _parse(raw: dict, path: str) -> ParseCfg:
+def _profiles(raw, path: str) -> dict[str, ParseProfile]:
+    """The `parse_profiles:` section: name -> ParseProfile, at least one, each
+    refusing anything missing or meaningless."""
+    if not isinstance(raw, dict) or not raw:
+        raise ValueError(f"parse_profiles not set in {path} -- required: named ways to "
+                         f"ingest, e.g. text: {{ocr: false, picture_text: false}}; each "
+                         f"subject's `parse:` rules pick one per file")
+    out: dict[str, ParseProfile] = {}
+    for name, p in raw.items():
+        where = f"parse_profiles.{name}"
+        if not isinstance(p, dict):
+            raise ValueError(f"{where} in {path}: a mapping of ocr, picture_text, ...")
+        unknown = set(p) - {"ocr", "picture_text", "ocr_mode", "ocr_lang"}
+        if unknown:
+            raise ValueError(f"{where}.{', '.join(sorted(unknown))} in {path}: unknown")
+        for k in ("ocr", "picture_text"):
+            if not isinstance(p.get(k), bool):
+                raise ValueError(f"{where}.{k} {p.get(k)!r} in {path}: true or false -- "
+                                 f"required, no default")
+        if not p["ocr"]:
+            stray = [k for k in ("ocr_mode", "ocr_lang") if k in p]
+            if stray:
+                raise ValueError(f"{where}.{', '.join(stray)} in {path}: meaningless "
+                                 f"with ocr: false -- remove")
+        else:
+            if p.get("ocr_mode") not in OCR_MODES:
+                raise ValueError(f"{where}.ocr_mode {p.get('ocr_mode')!r} in {path}: "
+                                 f"{' | '.join(OCR_MODES)} -- required with ocr: true")
+            lang = p.get("ocr_lang")
+            if (not isinstance(lang, list) or not lang
+                    or not all(x in OCR_LANGS for x in lang)):
+                raise ValueError(f"{where}.ocr_lang {lang!r} in {path}: a list of "
+                                 f"{' | '.join(OCR_LANGS)} (the recognizers baked into "
+                                 f"the worker image) -- required with ocr: true")
+        out[name] = ParseProfile(name=name, ocr=p["ocr"], picture_text=p["picture_text"],
+                                 ocr_mode=p.get("ocr_mode"),
+                                 ocr_lang=tuple(p["ocr_lang"]) if p["ocr"] else None)
+    return out
+
+
+def _parse(raw: dict, profiles: dict[str, ParseProfile], path: str) -> ParseCfg:
     """ParseCfg from the `parse:` section. device is required: Docling's own AUTO
     falls back to the CPU without a word when CUDA is missing, and a parse pass on the
     wrong device is not a thing to find out from the clock."""
+    moved = [k for k in PARSE_MOVED if k in raw]
+    if moved:
+        raise ValueError(f"parse.{', parse.'.join(moved)} in {path} moved to "
+                         f"parse_profiles (one per way to ingest, chosen per file by each "
+                         f"subject's `parse:` rules)")
     if raw.get("device") not in PARSE_DEVICES:
         raise ValueError(f"parse.device {raw.get('device')!r} in {path}: cpu or cuda -- "
                          f"required, no default (the device Docling's layout and table "
                          f"models run on)")
-    for k in ("ocr", "picture_text"):
-        if not isinstance(raw.get(k), bool):
-            raise ValueError(f"parse.{k} {raw.get(k)!r} in {path}: true or false -- "
-                             f"required, no default")
-    ocr_keys = ("ocr_mode", "ocr_lang")
-    if not raw["ocr"]:
-        stray = [k for k in ocr_keys if k in raw]
-        if stray:
-            raise ValueError(f"parse.{', parse.'.join(stray)} in {path}: meaningless "
-                             f"with parse.ocr: false -- remove")
-    else:
-        if raw.get("ocr_mode") not in OCR_MODES:
-            raise ValueError(f"parse.ocr_mode {raw.get('ocr_mode')!r} in {path}: "
-                             f"{' | '.join(OCR_MODES)} -- required with parse.ocr: true")
-        lang = raw.get("ocr_lang")
-        if (not isinstance(lang, list) or not lang
-                or not all(isinstance(x, str) and x for x in lang)):
-            raise ValueError(f"parse.ocr_lang {lang!r} in {path}: a list of RapidOCR "
-                             f"languages, e.g. [ch] -- required with parse.ocr: true")
+    if any(p.ocr for p in profiles.values()):
+        if raw.get("ocr_backend") not in OCR_BACKENDS:
+            raise ValueError(f"parse.ocr_backend {raw.get('ocr_backend')!r} in {path}: "
+                             f"{' | '.join(OCR_BACKENDS)} -- required when a profile has "
+                             f"ocr: true")
+    elif "ocr_backend" in raw:
+        raise ValueError(f"parse.ocr_backend in {path}: meaningless with no profile "
+                         f"that has ocr: true -- remove")
     return ParseCfg(**raw)
+
+
+def _rules(s: dict, profiles: dict[str, ParseProfile], path: str) -> tuple:
+    """A subject's `parse:` rules as ((glob, profile name), ...), in order."""
+    rules = s.get("parse")
+    if not isinstance(rules, list) or not rules:
+        raise ValueError(f"subject {s.get('name')!r} in {path}: `parse:` rules required "
+                         f"-- a list of {{match: <glob>, profile: <name>}}, first match "
+                         f"wins, e.g. {{match: '*', profile: text}}")
+    out = []
+    for r in rules:
+        if not isinstance(r, dict) or set(r) != {"match", "profile"}:
+            raise ValueError(f"subject {s.get('name')!r} in {path}: parse rule {r!r} -- "
+                             f"needs exactly match and profile")
+        if r["profile"] not in profiles:
+            raise ValueError(f"subject {s.get('name')!r} in {path}: parse rule profile "
+                             f"{r['profile']!r} is not in parse_profiles "
+                             f"({', '.join(profiles)})")
+        out.append((str(r["match"]), r["profile"]))
+    return tuple(out)
 
 
 def _rerank(raw: dict, path: str) -> RerankCfg:
@@ -258,7 +364,8 @@ def load(path: str | None = None) -> Config:
         raw = yaml.safe_load(fh) or {}
 
     chunk = ChunkCfg(**(raw.get("chunk") or {}))
-    parse = _parse(raw.get("parse") or {}, path)
+    profiles = _profiles(raw.get("parse_profiles"), path)
+    parse = _parse(raw.get("parse") or {}, profiles, path)
     qdrant = QdrantCfg(**(raw.get("qdrant") or {}))
     ingest = IngestCfg(**(raw.get("ingest") or {}))
     embed = _embed(raw.get("embed") or {}, raw, path)
@@ -273,6 +380,7 @@ def load(path: str | None = None) -> Config:
             description=(s.get("description") or "").strip(),
             include=tuple(s.get("include") or ()),
             exclude=tuple(s.get("exclude") or ()),
+            parse=_rules(s, profiles, path),
         )
         for s in (raw.get("subjects") or [])
     ]
@@ -288,6 +396,7 @@ def load(path: str | None = None) -> Config:
         embedding_dim=int(raw.get("embedding_dim", DEFAULT_EMBED_DIM)),
         chunk=chunk,
         parse=parse,
+        parse_profiles=profiles,
         qdrant=qdrant,
         ingest=ingest,
         subjects=subjects,
