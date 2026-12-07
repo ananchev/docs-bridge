@@ -68,6 +68,7 @@ def build_mcp(searcher: Searcher, cfg: Config):
     """The MCP tool surface (design §9). Thin wrappers over the shared Searcher so
     the MCP tools and the REST mirror are the identical retrieve->rerank path."""
     from fastmcp import FastMCP
+    from fastmcp.exceptions import ToolError
 
     # The MCP `instructions` steer the consuming LLM. Composed from the operator's
     # generic policy (cfg.server.instructions: grounding + citation + language) PLUS an
@@ -87,13 +88,12 @@ def build_mcp(searcher: Searcher, cfg: Config):
     mcp = FastMCP(name="docs-bridge", instructions=instructions)
     timeout_s = cfg.server.search_timeout_s
 
-    async def bounded(fn, *args):
+    async def bounded(fn, *args, **kwargs):
         # async tools + the threadpool: a search never blocks the event loop, so
         # /healthz and other sessions stay live (plan §6.1); the timeout turns a
         # search stuck in the queue into a clean tool error.
-        from fastmcp.exceptions import ToolError
         try:
-            return await run_bounded(timeout_s, fn, *args)
+            return await run_bounded(timeout_s, fn, *args, **kwargs)
         except TimeoutError:
             log.warning("%s timed out after %s s", fn.__name__, timeout_s)
             raise ToolError(f"docs-bridge is busy: the call did not finish within "
@@ -120,7 +120,8 @@ def build_mcp(searcher: Searcher, cfg: Config):
         than one is returned ONCE: `subjects` lists every pool it was found in and
         `also_in` their citations — e.g. text unchanged between two product versions.
         A pool missing from `subjects` does NOT mean the text differs there."""
-        return await bounded(searcher.search, subject, query, k)
+        return await bounded(searcher.search, subject, query, k,
+                             deadline=time.monotonic() + timeout_s)
 
     return mcp
 

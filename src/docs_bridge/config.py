@@ -102,7 +102,8 @@ class ServerCfg:
     search_timeout_s is REQUIRED (no silent defaults): a tool call still running
     after it fails with a clean MCP error (REST: 504) instead of hanging past the
     client's own timeout -- set it below LibreChat's MCP timeout. The abandoned search
-    finishes in its thread; it is not killed."""
+    is not killed: one already reranking finishes, one still queued for a rerank slot
+    gives up (Searcher.search's deadline)."""
     search_timeout_s: float
     host: str = "0.0.0.0"
     port: int = 8080

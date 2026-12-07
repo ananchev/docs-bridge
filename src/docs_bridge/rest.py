@@ -13,7 +13,9 @@ run_bounded, which the MCP tools share, so both surfaces time out alike.
 
 from __future__ import annotations
 
+import functools
 import logging
+import time
 from typing import Callable, TypeVar
 
 import anyio
@@ -29,13 +31,16 @@ log = logging.getLogger(__name__)
 T = TypeVar("T")
 
 
-async def run_bounded(timeout_s: float, fn: Callable[..., T], *args) -> T:
-    """fn(*args) in the threadpool, off the event loop (so /healthz and the MCP
+async def run_bounded(timeout_s: float, fn: Callable[..., T], *args, **kwargs) -> T:
+    """fn(*args, **kwargs) in the threadpool, off the event loop (so /healthz and the MCP
     stream stay live during a search), failing with TimeoutError after timeout_s.
     The thread cannot be killed: on timeout it is abandoned and finishes on its own
-    (abandon_on_cancel), its result discarded."""
+    (abandon_on_cancel), its result discarded -- Searcher.search's `deadline` keeps
+    an abandoned search from still taking a rerank slot. A call cancelled while it
+    waits for a free thread never starts."""
     with anyio.fail_after(timeout_s):
-        return await anyio.to_thread.run_sync(fn, *args, abandon_on_cancel=True)
+        return await anyio.to_thread.run_sync(
+            functools.partial(fn, *args, **kwargs), abandon_on_cancel=True)
 
 
 def build_rest_routes(searcher: Searcher, timeout_s: float) -> list[Route]:
@@ -61,7 +66,8 @@ def build_rest_routes(searcher: Searcher, timeout_s: float) -> list[Route]:
             )
         try:
             results = await run_bounded(
-                timeout_s, searcher.search, subject, query, body.get("k")
+                timeout_s, searcher.search, subject, query, body.get("k"),
+                deadline=time.monotonic() + timeout_s,
             )
         except TimeoutError:
             log.warning("search timed out after %s s: %r", timeout_s, query[:80])
