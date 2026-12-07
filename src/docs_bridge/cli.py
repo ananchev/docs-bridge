@@ -3,6 +3,7 @@
 Usage (design §8 / §15):
     ingest sync --subject aig
     ingest sync --subject all --verbose
+    ingest failures [--subject aig]
 
 Deployed as:
     docker run --rm ingest-worker sync --subject all
@@ -37,6 +38,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_sync.add_argument("-v", "--verbose", action="store_true")
 
+    p_fail = sub.add_parser(
+        "failures", help="the documents the latest sync could not ingest, and why")
+    p_fail.add_argument("--subject", default=None, help="one subject (default: all)")
+
     args = parser.parse_args(argv)
 
     if args.command == "sync":
@@ -52,10 +57,24 @@ def main(argv: list[str] | None = None) -> int:
         )
         results = sync_mod.sync(cfg, names)
 
-        noop = all(r.is_noop for r in results)
         print("\n".join(str(r) for r in results))
-        # Exit 0 always; the no-op line is the idempotency signal for §15.
-        return 0 if results or noop else 1
+        # The no-op line is the idempotency signal for §15. A document that failed
+        # does not fail the run: it is in the summary, the log and `ingest failures`.
+        return 0
+
+    if args.command == "failures":
+        from .manifest import Manifest
+
+        cfg = config.load(args.config)
+        if args.subject:
+            cfg.subject(args.subject)   # an unknown name is an error, not "none"
+        with Manifest(cfg.manifest_path) as manifest:
+            rows = manifest.failures(args.subject)
+        for r in rows:
+            print(f"{r['subject']}\t{r['doc_id']}\t{r['reason']}\t"
+                  f"since {r['first_seen'][:19]}Z\t{r['detail']}")
+        print(f"{len(rows)} failed document(s)", file=sys.stderr)
+        return 0
 
     parser.error(f"unknown command {args.command!r}")
     return 2

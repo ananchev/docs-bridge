@@ -34,7 +34,8 @@ There is no default target; a build without `--target` fails.
 `app` + `ingest` + `cpu`; torch from the PyTorch CPU index). `runtime-gpu` has its
 own, `requirements-amd64-gpu.lock`: the amd64 lock with torch's CUDA 13 build from
 PyPI and its `nvidia-*` libraries, nothing else changed (`lock.sh` checks it). All
-targets carry the CPU onnxruntime: RapidOCR runs on it.
+targets carry the CPU onnxruntime: RapidOCR runs on it with `parse.ocr_backend:
+onnxruntime`, or on torch (the GPU in `runtime-gpu`) with `torch`.
 
 Only Docling's layout and table models move to the GPU. The PDF backend
 (docling-parse) and the chunker stay on the CPU.
@@ -77,8 +78,15 @@ nothing host-specific.
 ## Notes
 
 - Volumes: corpora under `/data/docs/<subject>`, manifest at
-  `/data/state/manifest.sqlite`, model caches under `/data/cache` (so they
-  survive recreates).
+  `/data/state/manifest.sqlite`, `HOME` (torch's kernel cache) under `/data/cache`.
+- Models are in the image, not the cache: `prefetch_models.py` fills
+  `HF_HUB_CACHE=/opt/hf-hub` at build time (Docling layout + TableFormer, the
+  chunker's tokenizer) and the runtime is `HF_HUB_OFFLINE=1`, so a run never
+  contacts the Hugging Face Hub and a missing model fails by name. RapidOCR's
+  models, for every `config.OCR_LANGS` recognizer on both backends, are fetched by
+  the same script into its package dir (RapidOCR downloads from modelscope.cn,
+  which the offline flag does not stop); the config refuses any other `ocr_lang`,
+  so adding one means adding it to both lists.
 - Library API pins matter — the Docling chunker (`parse.py`'s API notes), and
   qdrant-client sparse models are pinned in `pyproject.toml`; re-verify on bump.
 - Collection layout (named `dense` + `sparse` vectors, `doc_id`/`subject` payload

@@ -1,6 +1,6 @@
 """Write the image-heavy canary PDF: facts that exist ONLY inside pictures.
 
-It measures whether OCR in the Docling ingest (parse.ocr, RapidOCR) recovers text
+It measures whether OCR in the Docling ingest (a parse profile with ocr, RapidOCR) recovers text
 that has no PDF text layer. Every planted fact (questions.yaml, needs_ocr: true) is
 drawn into a raster image; the PDF text layer carries headings, intros and captions
 in the same invented vocabulary but none of those answers. One fact (needs_ocr:
@@ -16,6 +16,8 @@ Pages (A4):
   4  heading + intro; a 4-column table rendered as a raster
   5  heading + intro; a badge image whose text the caption repeats (control)
   6  heading + intro; a small, low-contrast 1x status-bar screenshot (stretch)
+  7  Dutch heading + intro; a Dutch export dialog (2x HiDPI raster) whose planted
+     name carries a diaeresis (ë): the OCR recognizer must keep accents
 
 Deterministic: reportlab `invariant` mode fixes dates and the document ID; the
 rasters are drawn with Pillow from fixed coordinates and fonts, the scan noise comes
@@ -106,6 +108,13 @@ TABLE_ROWS = [
     ["Humidity", "20 Hz", "0 to 100 %RH", "VDN-H4452"],
     ["Vibration", "3200 Hz", "+/- 16 g", "VDN-V6624"],
 ]
+DUTCH_FIELDS = [                  # (label, value, widget)
+    ("Beheerder", "Daniëlle Vennëkamp", "text"),              # PLANTED (vdl-09)
+    ("Exportsleutel", "VX-58274", "text"),                    # PLANTED (vdl-10)
+    ("Bestandsformaat", "CSV (puntkomma)", "combo"),
+    ("Tijdzone", "Europa/Amsterdam", "combo"),
+    ("Bewaartermijn", "90 dagen", "spin"),
+]
 CAPTION_FACT = "Saffron Ridge"                             # PLANTED (vdl-c-pos)
 STRETCH_FACT = "Hawksbeard"                                # PLANTED (vdl-06, stretch)
 
@@ -169,20 +178,23 @@ def scanned_page() -> bytes:
     return buf.getvalue()
 
 
-def settings_dialog() -> Image.Image:
+def settings_dialog(title: str = "Hub Settings - Uplink",
+                    tabs=("General", "Uplink", "Probes", "Service"),
+                    fields=None, buttons=("Cancel", "Apply", "OK")) -> Image.Image:
     """A settings dialog, 2x HiDPI: 13 px labels at 100 % are 26 px here."""
+    fields = DIALOG_FIELDS if fields is None else fields
     s = 2
     w, h = 520 * s, 330 * s
     img = Image.new("RGB", (w, h), (236, 236, 236))
     d = ImageDraw.Draw(img)
     d.rectangle([0, 0, w - 1, h - 1], outline=(150, 150, 150), width=s)
     d.rectangle([0, 0, w - 1, 30 * s], fill=(52, 84, 132))
-    d.text((12 * s, 7 * s), "Hub Settings - Uplink", font=font(14 * s, bold=True), fill="white")
+    d.text((12 * s, 7 * s), title, font=font(14 * s, bold=True), fill="white")
     for i, c in enumerate([(230, 90, 80), (230, 190, 70), (110, 190, 90)]):
         d.ellipse([w - (22 + 18 * i) * s, 10 * s, w - (12 + 18 * i) * s, 20 * s], fill=c)
     # tabs
     tx = 12 * s
-    for i, t in enumerate(["General", "Uplink", "Probes", "Service"]):
+    for i, t in enumerate(tabs):
         tw = d.textlength(t, font=font(12 * s)) + 20 * s
         fill = (250, 250, 250) if i == 1 else (215, 215, 215)
         d.rectangle([tx, 40 * s, tx + tw, 62 * s], fill=fill, outline=(170, 170, 170))
@@ -191,7 +203,7 @@ def settings_dialog() -> Image.Image:
     d.rectangle([12 * s, 62 * s, w - 12 * s, 280 * s], fill=(250, 250, 250), outline=(170, 170, 170))
     lab, val = font(13 * s), font(13 * s)
     y = 78 * s
-    for label, value, widget in DIALOG_FIELDS:
+    for label, value, widget in fields:
         d.text((28 * s, y + 4 * s), label + ":", font=lab, fill=(40, 40, 40))
         x0, x1 = 190 * s, 480 * s
         d.rectangle([x0, y, x1, y + 24 * s], fill="white", outline=(160, 160, 160), width=s)
@@ -204,9 +216,9 @@ def settings_dialog() -> Image.Image:
             d.line([(x1 - 18 * s, y + 12 * s), (x1, y + 12 * s)], fill=(160, 160, 160), width=s)
         y += 38 * s
     # buttons
-    for i, t in enumerate(["Cancel", "Apply", "OK"]):
+    for i, t in enumerate(buttons):
         bx = w - (12 + 88 * (3 - i)) * s
-        prim = t == "OK"
+        prim = i == 2
         d.rounded_rectangle([bx, 290 * s, bx + 80 * s, 316 * s], radius=4 * s,
                             fill=(52, 120, 220) if prim else (248, 248, 248), outline=(140, 140, 140))
         tw = d.textlength(t, font=font(13 * s))
@@ -351,6 +363,11 @@ INTROS = {
          "figures for the hub that is selected. The text is deliberately faint so "
          "that it does not distract from the readings above it."],
         "Figure 4. The diagnostics bar of the operator console."),
+    7: ("7 Exportvenster",
+        ["Metingen worden vanuit de hub naar een bestand geëxporteerd. Het "
+         "exportvenster toont wie de export beheert en met welke sleutel het bestand "
+         "wordt ondertekend; die gegevens staan alleen in het venster zelf."],
+        "Figuur 5. Het exportvenster van de hub."),
 }
 
 
@@ -387,7 +404,10 @@ def _place(c, img: Image.Image, y_top, scale_px_per_pt, caption):
 def build(out: Path, pages_dir: Path | None = None) -> None:
     # (image, pixels per point); the 1200 px diagram at 2.4 so it fits the A4 width
     rasters = {1: (settings_dialog(), 2), 3: (diagram(), 2.4), 4: (table_image(), 2),
-               5: (badge(), 2), 6: (status_bar(), 1)}
+               5: (badge(), 2), 6: (status_bar(), 1),
+               7: (settings_dialog("Hub-instellingen - Export",
+                                   ("Algemeen", "Export", "Sensoren", "Service"),
+                                   DUTCH_FIELDS, ("Annuleren", "Toepassen", "OK")), 2)}
     scan = scanned_page()
     if pages_dir:
         pages_dir.mkdir(parents=True, exist_ok=True)
@@ -399,7 +419,7 @@ def build(out: Path, pages_dir: Path | None = None) -> None:
     c.setTitle(TITLE)
     c.setAuthor("Ostrakon Instruments (fictional)")
     c.setSubject("docs-bridge image canary")
-    for page in range(1, 7):
+    for page in range(1, 8):
         if page == 2:
             # The scanned page: one image, edge to edge, no text layer.
             c.drawImage(ImageReader(io.BytesIO(scan)), 0, 0, PAGE_W, PAGE_H)

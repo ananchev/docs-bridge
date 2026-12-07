@@ -24,8 +24,20 @@ chunk:
 
 parse:
   device: cpu             # REQUIRED: cpu | cuda (EC2: the runtime-gpu worker, --gpus all)
-  ocr: false              # OCR (EasyOCR) is slow on CPU; needless for digital PDFs
+  # ocr_backend: torch    # REQUIRED when a profile has ocr: true -- onnxruntime (CPU) |
+  #                       #   torch (on device)
   table_structure: true   # keep table detection (tables carry content)
+
+# REQUIRED: named ways to ingest; each subject's `parse:` rules pick one per file.
+parse_profiles:
+  text: { ocr: false, picture_text: false }
+  # imagery:                             # screenshots, scans, picture-heavy decks
+  #   ocr: true                          # PDF regions below; every DOCX/PPTX picture
+  #   picture_text: true                 # text inside pictures joins their caption
+  #   ocr_mode: pdf_aware_layout_regions # pictures + scanned pages | layout_regions |
+  #                                      #   full_page
+  #   ocr_lang: [ch]                     # ch (Chinese + Latin script; reads Dutch
+  #                                      #   accents on both backends) | latin
 
 qdrant:
   host: qdrant                    # service name on the container network
@@ -86,6 +98,8 @@ server:
 #       - "api/pages.html"
 #       - "api/dir_*.html"
 #       - "api/search*.html"
-subjects:
-  - { name: teamcenter-aig, dir: /data/docs/aig, collection: aig }
-  - { name: power-query,    dir: /data/docs/pq,  collection: pq }
+subjects:                         # parse: REQUIRED rules, first match wins
+  - { name: teamcenter-aig, dir: /data/docs/aig, collection: aig,
+      parse: [{ match: "*", profile: text }] }
+  - { name: power-query,    dir: /data/docs/pq,  collection: pq,
+      parse: [{ match: "*", profile: text }] }

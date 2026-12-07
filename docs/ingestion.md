@@ -8,6 +8,7 @@ cron, k8s CronJob) for nightly updates.
 ingest sync --subject all          # every configured subject
 ingest sync --subject teamcenter   # one subject
 ingest sync --subject all -v       # verbose (DEBUG) logging
+ingest failures                    # the documents the latest sync could not ingest
 ```
 
 Deployed form:
@@ -18,8 +19,11 @@ docker run --rm \
   ingest-worker:latest sync --subject all
 ```
 
-The CLI always exits `0`; the printed per-subject summary line is the signal a
-scheduler reads. Source: `cli.py`, `sync.py`.
+The printed per-subject summary line is the signal a scheduler reads. A document
+that cannot be ingested fails **alone** ([failed documents](#failed-documents)): the
+run goes on and still exits `0`. Only an error of the run itself (a config refused,
+Qdrant or the embedder unreachable, the embedder stamp refused) stops it with a
+traceback. Source: `cli.py`, `sync.py`.
 
 ## The sync algorithm
 
@@ -33,13 +37,19 @@ include/exclude filters (see [below](#file-filters)). The `doc_id` is the file's
 path **relative to the subject dir** (posix) — stable across runs and readable in
 citations.
 
-Each on-disk file is SHA-256 hashed, then compared against the manifest's known
-state to classify it:
+`parse.unsupported()` lists the files the filters keep but whose suffix is not in
+`suffixes` (an old `.doc`, a `.xlsx`): each is a [failed document](#failed-documents)
+(`unsupported`). Excluding such a file is how a subject says it is meant to stay out.
+
+Every file's [parse profile](configuration.md#parse_profiles-ingest--required) is
+resolved from its subject's `parse` rules before anything is parsed: a file no rule
+covers is a failed document (`no_parse_rule`). Each remaining file is SHA-256 hashed, then compared
+against the manifest's known state to classify it:
 
 | Class | Condition |
 |---|---|
 | **new** | `doc_id` not in the manifest |
-| **changed** | hash differs from the manifest |
+| **changed** | hash differs from the manifest, or its profile's settings differ from those it was parsed with (`docs.parse_key`) |
 | **deleted** | in the manifest but no longer on disk |
 | **unchanged** | hash matches — skipped entirely |
 
@@ -47,16 +57,58 @@ If nothing is new, changed, or deleted, the run is a **no-op**: it logs the summ
 and returns without parsing, embedding, or touching Qdrant. That is the idempotency
 guarantee — a re-sync of an unchanged corpus reports `0 / 0 / 0`.
 
+### Failed documents
+
+A document that cannot be ingested never fails the run. It is logged as an ERROR
+(a parse error with its traceback), counted in the summary line (`-- N FAILED, not
+ingested`) and recorded in the manifest's
+[`doc_failures`](data-model.md#doc_failures--documents-the-latest-run-could-not-ingest);
+the run goes on with the next document and exits `0`.
+
+| Reason | The document | Fix |
+|---|---|---|
+| `unsupported` | has a suffix not in `suffixes` (an old `.doc`, a `.xlsx`) | convert it, or exclude it to say it stays out |
+| `no_parse_rule` | matches none of its subject's `parse` rules | add a rule; end the rules with `{match: "*", ...}` |
+| `parse_error` | made Docling (or the OCR of its pictures) raise | the traceback in the run's log |
+
+A failed document is **left as it was**: a new one stays out of the index; a known
+one keeps its manifest row and its points, the last version that ingested, and is
+never treated as deleted. So every run tries it again, and the table always holds
+the latest run's failures: a document that now ingests, or is gone, drops out, and
+one that fails again keeps the date it first failed. `ingest failures [--subject
+<name>]` lists them.
+
 ### 2. Pass 1 — parse (Docling)
 
 Only **new + changed** documents are parsed. For each one, `parse.Parser`:
 
-- Converts the file with Docling (`DocumentConverter`). OCR is **off by default**
-  and, when on, is RapidOCR on onnxruntime and selective (full-page only for pages
-  that are mostly bitmap, otherwise just the bitmap regions); table-structure
-  detection stays on because tables carry real content. Both are config-toggled.
-  DOCX and PPTX get their own registered format options, so future enrichment flags
-  reach Office files too.
+- Converts the file with Docling (`DocumentConverter`), one converter per
+  [parse profile](configuration.md#parse_profiles-ingest--required), built the first
+  time a document needs it. With the profile's `ocr` on, RapidOCR (on
+  `parse.ocr_backend`) reads the PDF regions `ocr_mode` names, in the recognizers
+  `ocr_lang` names; table-structure detection stays on because tables carry real
+  content. DOCX and PPTX get their own registered format options, so future
+  enrichment flags reach Office files too.
+- **DOCX/PPTX pictures** are OCR'd by the same RapidOCR reader when the profile has
+  `ocr` on (`_ocr_office_pictures`): Docling reads their text, tables, charts and
+  grouped shapes from the file itself but has no OCR for them, so only the embedded
+  pictures (screenshots, scans) are left. The words are filed under the picture,
+  where Docling files its own OCR of a PDF picture.
+- **Text inside pictures** (OCR'd, or the PDF's own text cells in a figure) is
+  appended to the picture's caption as `Picture text: …` when the profile has
+  `picture_text` on; Docling files it under the picture, where the chunker never
+  looks.
+- **Page stats** for every PDF go to the manifest's `doc_stats`: pages, pages with no
+  text layer (under 50 characters), the median characters per page, and how much of
+  a page Docling's pictures cover, and the profile it was parsed with. A PDF with
+  textless pages under a profile without OCR logs a WARNING (their text is not
+  indexed: a parse rule with an OCR profile would); `tools/ingest/verify-corpus.py`
+  lists them. Data only: nothing gates on it.
+- **SmartArt** (DOCX/PPTX) is read by Docling not at all, so before converting,
+  `_inline_smartart` writes each diagram's text into the package as plain content
+  where the diagram stood: a paragraph per node in a DOCX, a text box in the
+  diagram's frame in a PPTX. The text is typed, not drawn (`diagrams/dataN.xml`), so
+  no profile setting is needed and no OCR reads it.
 - **Office content docling extracts but would drop** is put back into the text:
   PPTX **speaker notes** (docling files them in a `notes` layer the chunker skips —
   a notes-only deck would yield no chunks) are moved into the slide's body as
@@ -72,6 +124,9 @@ Only **new + changed** documents are parsed. For each one, `parse.Parser`:
   counted, so the budget holds. The chunk also carries its `section_path` (the joined
   heading trail, e.g. `Installation > Prerequisites`, for citation), the document
   content hash, and the file's mtime as `last_updated`.
+
+A document Docling (or the OCR of its pictures) raises on is a failed document
+(`parse_error`); the pass goes on with the next one.
 
 Each chunk is **staged to SQLite** (`staged_chunks` table) rather than held in
 memory. Once every document is parsed, the parser is dropped and `gc.collect()` is

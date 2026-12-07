@@ -83,6 +83,40 @@ def manifest_rows(path: str, subject: str) -> list[tuple[str, int]]:
         conn.close()
 
 
+def page_stats(path: str, subject: str) -> list[tuple] | None:
+    """doc_stats rows (pages without a text layer, picture cover), or None for a
+    manifest written by a worker that predates the table."""
+    conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' "
+                            "AND name='doc_stats'").fetchone():
+            return None
+        return list(conn.execute(
+            "SELECT doc_id, pages, pages_without_text, chars_per_page_median, "
+            "picture_cover, profile FROM doc_stats WHERE subject = ? ORDER BY doc_id",
+            (subject,)))
+    finally:
+        conn.close()
+
+
+def report_page_stats(rows: list[tuple] | None, quiet: bool) -> None:
+    """Text that exists only as pixels. Information, not drift: no exit status."""
+    print()
+    if rows is None:
+        print("pages      : no doc_stats table (the worker predates it)")
+        return
+    pages = sum(r[1] for r in rows)
+    textless = [r for r in rows if r[2]]
+    print(f"pages      : {len(rows)} PDFs, {pages} pages; "
+          f"{sum(r[2] for r in rows)} pages without a text layer in {len(textless)} PDFs")
+    if textless and not quiet:
+        print("NO TEXT LAYER — pages whose text is only pixels; under a profile without")
+        print("OCR it is not indexed (pages without text / pages, picture cover, the")
+        print("profile it was parsed with):")
+        for doc_id, n, nt, _med, cover, prof in sorted(textless, key=lambda r: -r[2] / r[1]):
+            print(f"   {nt:5d} / {n:5d}  cover {cover:4.0%}  {prof:12s}  {doc_id}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(
         description="Reconcile the ingest manifest against the Qdrant collection."
@@ -184,6 +218,8 @@ def main() -> int:
                 fh.write(doc_id + "\n")
         print()
         print(f">> wrote {len(broken)} doc_id(s) to {args.write_broken}")
+
+    report_page_stats(page_stats(args.manifest, args.subject), args.quiet)
 
     drift = bool(missing or partial or extra or orphan)
     print()

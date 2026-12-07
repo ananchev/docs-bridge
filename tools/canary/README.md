@@ -38,10 +38,12 @@ Run twice, it writes the same bytes; a different reportlab version may not.
 ## Running
 
 On the deployment host, from a checkout of this repo, with the stack up (Qdrant, and
-on EC2 the embedder). The engine is driven through `sudo`. Both images are required:
+on EC2 the embedder). The engine is driven through `sudo`. Both images are required,
+and the live parse profile the canary PDF goes through (`parse_profiles` in the live
+config; the canary is a digital PDF, so the profile of the live digital documents):
 
 ```bash
-SERVER_IMAGE=... WORKER_IMAGE=... tools/canary/run-canary.sh ec2       # or macmini
+SERVER_IMAGE=... WORKER_IMAGE=... CANARY_PROFILE=text tools/canary/run-canary.sh ec2   # or macmini
 ```
 
 Steps: write the canary config → check no `canary` collection is left over → ingest
@@ -54,7 +56,7 @@ A run that was killed before it could clean up leaves the `canary` collection
 behind, and the next run refuses to start until it is dropped:
 
 ```bash
-SERVER_IMAGE=... WORKER_IMAGE=... tools/canary/run-canary.sh ec2 --drop
+SERVER_IMAGE=... WORKER_IMAGE=... CANARY_PROFILE=text tools/canary/run-canary.sh ec2 --drop
 ```
 
 ### Which images
@@ -128,7 +130,8 @@ How to read a failure:
 
 - Retrieval quality on real documents (see above), or anything about corpora other
   than the canary's own collection.
-- Scanned PDFs and OCR (`parse.ocr`), DOCX/PPTX/HTML parsing.
+- Scanned PDFs and OCR (parse profiles with `ocr` on: `images/`), DOCX/PPTX/HTML
+  parsing.
 - Multi-subject search (`multi_top_n`, merging identical passages across pools).
 - The MCP / REST surface, auth, LibreChat: the canary calls `Searcher` directly in
   a fresh container, not the running server.

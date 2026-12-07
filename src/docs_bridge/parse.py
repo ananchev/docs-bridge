@@ -23,6 +23,22 @@ re-check all of them on the next bump:
   * Authored image alt-text (`descr` in DOCX/PPTX) is still ignored by docling:
     the `PictureItem` arrives with no caption and serializes to nothing
     (`_attach_alt_text`).
+  * Text inside a picture (OCR'd, or the PDF's own cells in a figure) is filed as
+    the `PictureItem`'s children, which the chunker never visits: a picture
+    serializes as its captions only (`_promote_picture_text`, parse.picture_text).
+  * `RapidOcrOptions(mode=OcrMode...)`; Docling's OcrMode.DEFAULT means
+    pdf_aware_layout_regions. rapidocr 3.10.0 breaks it (no PP_OCRV6_LANGS, an
+    ImportError when OCR loads); 3.9.2 works.
+  * SmartArt is not read at all: a PPTX diagram is skipped, a DOCX one only
+    rasterised when LibreOffice is installed (it is not). Its text is typed, in
+    diagrams/dataN.xml, so `_inline_smartart` writes it into the package as plain
+    paragraphs / a text box before Docling converts it.
+  * DOCX/PPTX: the simple pipeline has no OCR. Their text, tables, native charts
+    (as a table) and grouped shapes come from the file; pictures arrive as
+    `PictureItem`s with pixels (`item.image.pil_image`). `_ocr_office_pictures`
+    reads them with `RapidOcrModel(...).reader` -- Docling's own engine class, built
+    from the same RapidOcrOptions as the PDF pipeline; `reader(ndarray).txts` is the
+    lines.
 """
 
 from __future__ import annotations
@@ -37,8 +53,8 @@ from fnmatch import fnmatch
 from pathlib import Path
 from xml.etree import ElementTree
 
-from .config import Config
-from .models import Chunk, Subject
+from .config import Config, ParseProfile
+from .models import Chunk, PageStats, Subject
 
 log = logging.getLogger(__name__)
 
@@ -87,6 +103,24 @@ def scan(subject: Subject, cfg: Config) -> dict[str, Path]:
             continue
         found[doc_id] = p
     return found
+
+
+def unsupported(subject: Subject, cfg: Config) -> list[str]:
+    """doc_ids of the files under the subject dir that the include/exclude globs
+    keep but no parser reads (suffix not in cfg.suffixes): an old .doc, a .xlsx, a
+    stray .txt. sync records each one as a failed document (doc_failures); an
+    exclude glob is how a subject says a file is meant to stay out."""
+    root = Path(subject.dir)
+    if not root.is_dir():
+        return []
+    include = tuple(cfg.include) + subject.include
+    exclude = tuple(cfg.exclude) + subject.exclude
+    return [
+        doc_id_for(root, p)
+        for p in sorted(root.rglob("*"))
+        if p.is_file() and p.suffix.lower() not in cfg.suffixes
+        and _included(doc_id_for(root, p), include, exclude)
+    ]
 
 
 # The tokenizer HybridChunker counted chunk budgets with before docling-core made it
@@ -212,40 +246,278 @@ def _attach_alt_text(doc, path: Path) -> int:
     return attached
 
 
+def _promote_picture_text(doc) -> int:
+    """Text Docling files inside a picture -- OCR'd words, or the PDF's own text cells
+    in a figure region -- is appended to the picture's caption as
+    `Picture text: ...` (a new caption when it has none); returns how many pictures
+    got it.
+
+    Docling keeps that text as the PictureItem's children, and the chunker walks the
+    document without entering pictures (`iterate_items(traverse_pictures=False)`), so
+    it serializes a picture as its captions alone and the text is dropped. Measured on
+    tools/canary/images: OCR read the screenshot, the diagram labels and the status
+    bar, and none of it reached a chunk. Captions are children too; they are skipped
+    here because they are already serialized.
+
+    Appended, never a second caption: HybridChunker re-serializes a multi-item chunk
+    item by item (`_make_chunk_from_doc_items`), and a caption alone serializes to
+    nothing -- a picture with two captions loses both (docling-core 2.99)."""
+    from docling_core.types.doc import DocItemLabel, PictureItem, TextItem
+
+    pictures = [it for it, _ in doc.iterate_items() if isinstance(it, PictureItem)]
+    promoted = 0
+    for item in pictures:
+        caps = {c.cref for c in item.captions}
+        words = []
+        for ref in item.children:
+            if ref.cref in caps:
+                continue
+            kid = ref.resolve(doc)
+            if isinstance(kid, TextItem) and kid.text.strip():
+                words.append(kid.text.strip())
+        if not words:
+            continue
+        text = "Picture text: " + " ".join(words)
+        if item.captions:
+            cap = item.captions[-1].resolve(doc)
+            cap.text = f"{cap.text} {text}"
+            cap.orig = cap.text
+        else:
+            cap = doc.add_text(label=DocItemLabel.CAPTION, text=text, parent=item)
+            item.captions.append(cap.get_ref())
+        promoted += 1
+    return promoted
+
+
+# A page whose PDF text layer holds fewer characters than this counts as having no
+# text: a scan, or a page that is one big picture. Only its OCR'd words can reach
+# the index (PageStats; data only, nothing gates on it).
+TEXTLESS_PAGE_CHARS = 50
+
+
+def _page_stats(doc, path: Path) -> PageStats | None:
+    """PageStats for a PDF, None for any other format. The text layer is read with
+    pypdfium2 (Docling's own PDF backend dependency), so OCR'd text never counts as
+    text layer; picture cover comes from Docling's layout (its PictureItems)."""
+    if path.suffix.lower() != ".pdf":
+        return None
+    import statistics
+
+    import pypdfium2
+    from docling_core.types.doc import PictureItem
+
+    pdf = pypdfium2.PdfDocument(str(path))
+    try:
+        chars = [len(page.get_textpage().get_text_range().strip()) for page in pdf]
+    finally:
+        pdf.close()
+    covered: dict[int, float] = {}
+    for item, _ in doc.iterate_items():
+        if not isinstance(item, PictureItem):
+            continue
+        for prov in item.prov:
+            page = doc.pages.get(prov.page_no)
+            if page is None or not page.size.width or not page.size.height:
+                continue
+            share = prov.bbox.area() / (page.size.width * page.size.height)
+            covered[prov.page_no] = min(1.0, covered.get(prov.page_no, 0.0) + share)
+    n = len(chars)
+    return PageStats(
+        pages=n,
+        pages_without_text=sum(c < TEXTLESS_PAGE_CHARS for c in chars),
+        chars_per_page_median=float(statistics.median(chars)) if chars else 0.0,
+        picture_cover=round(sum(covered.values()) / n, 4) if n else 0.0,
+    )
+
+
+_NS_DGM = "http://schemas.openxmlformats.org/drawingml/2006/diagram"
+_NS_W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+_NS_P = "http://schemas.openxmlformats.org/presentationml/2006/main"
+
+
+def _smartart_lines(data: bytes) -> list[str]:
+    """The text of a SmartArt data part (diagrams/dataN.xml), one line per node, in
+    the diagram's own order: a walk of the parent-of connections from the `doc`
+    point, children by srcOrd. Transition and presentation points carry no text of
+    the author's; a node's paragraphs are joined by spaces."""
+    from lxml import etree
+
+    root = etree.fromstring(data)
+    ns = {"dgm": _NS_DGM, "a": _NS_A}
+    text, doc_id = {}, None
+    for pt in root.iterfind("dgm:ptLst/dgm:pt", ns):
+        kind = pt.get("type", "node")
+        if kind == "doc":
+            doc_id = pt.get("modelId")
+        elif kind in ("node", "asst"):
+            paras = [" ".join("".join(p.itertext()).split())
+                     for p in pt.iterfind("dgm:t/a:p", ns)]
+            text[pt.get("modelId")] = " ".join(p for p in paras if p)
+    children: dict[str, list[tuple[int, str]]] = {}
+    for cxn in root.iterfind("dgm:cxnLst/dgm:cxn", ns):
+        if cxn.get("type", "parOf") == "parOf":
+            children.setdefault(cxn.get("srcId"), []).append(
+                (int(cxn.get("srcOrd", "0")), cxn.get("destId")))
+    lines, stack = [], [doc_id]
+    while stack:
+        node = stack.pop()
+        if text.get(node):
+            lines.append(text[node])
+        stack.extend(d for _, d in sorted(children.get(node, []), reverse=True))
+    return lines
+
+
+def _inline_smartart(path: Path) -> tuple[bytes | None, int]:
+    """The DOCX/PPTX with every SmartArt replaced by its text, or (None, 0) if it has
+    none. Docling reads no SmartArt at all (2.130: a PPTX diagram is skipped, a DOCX
+    one only rasterised with LibreOffice), yet its words are typed, not drawn. So the
+    text goes back where the diagram stood, as content Docling does read: in a DOCX
+    a paragraph per node after the diagram's paragraph, in a PPTX a text box in the
+    diagram's frame on its slide. Returns the rewritten package and how many."""
+    from lxml import etree
+
+    try:
+        zin = zipfile.ZipFile(path)
+    except (zipfile.BadZipFile, OSError):
+        return None, 0
+    with zin:
+        names = zin.namelist()
+        parts = [n for n in names if re.match(r"(word/document|ppt/slides/slide\d+)\.xml$", n)]
+        changed: dict[str, bytes] = {}
+        count = 0
+        for part in parts:
+            raw = zin.read(part)
+            if _NS_DGM.encode() not in raw:
+                continue
+            folder, name = part.rsplit("/", 1)
+            rels_name = f"{folder}/_rels/{name}.rels"
+            rels = {r.get("Id"): r.get("Target")
+                    for r in etree.fromstring(zin.read(rels_name))} if rels_name in names else {}
+            root = etree.fromstring(raw)
+            for ids in list(root.iter(f"{{{_NS_DGM}}}relIds")):
+                target = rels.get(ids.get(f"{{{_NS_R}}}dm"))
+                data = re.sub(r"[^/]+/\.\./", "", f"{folder}/{target}") if target else None
+                if data not in names:
+                    continue
+                lines = _smartart_lines(zin.read(data))
+                if part.startswith("word/"):
+                    _docx_replace(ids, lines)
+                else:
+                    _pptx_replace(ids, lines)
+                count += 1
+            changed[part] = etree.tostring(root, xml_declaration=True,
+                                           encoding="UTF-8", standalone=True)
+        if not count:
+            return None, 0
+        out = io.BytesIO()
+        with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zout:
+            for info in zin.infolist():
+                zout.writestr(info, changed.get(info.filename) or zin.read(info.filename))
+        return out.getvalue(), count
+
+
+def _ancestor(el, tag: str):
+    while el is not None and el.tag != tag:
+        el = el.getparent()
+    return el
+
+
+def _docx_replace(ids, lines: list[str]) -> None:
+    """Drop the run holding the diagram; one paragraph per line after its paragraph,
+    which goes too if the diagram was all it held."""
+    from lxml import etree
+
+    run, para = _ancestor(ids, f"{{{_NS_W}}}r"), _ancestor(ids, f"{{{_NS_W}}}p")
+    if run is None or para is None:
+        return
+    run.getparent().remove(run)
+    for line in reversed(lines):
+        p = etree.Element(f"{{{_NS_W}}}p")
+        t = etree.SubElement(etree.SubElement(p, f"{{{_NS_W}}}r"), f"{{{_NS_W}}}t")
+        t.text = line
+        t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+        para.addnext(p)
+    if para.find(f".//{{{_NS_W}}}t") is None:
+        para.getparent().remove(para)
+
+
+def _pptx_replace(ids, lines: list[str]) -> None:
+    """Swap the diagram's graphicFrame for a text box with the same id, name and
+    position, one paragraph per line."""
+    from lxml import etree
+
+    frame = _ancestor(ids, f"{{{_NS_P}}}graphicFrame")
+    if frame is None:
+        return
+    P, A = f"{{{_NS_P}}}", f"{{{_NS_A}}}"
+    sp = etree.Element(f"{P}sp")
+    nv = etree.SubElement(sp, f"{P}nvSpPr")
+    old = frame.find(f"{P}nvGraphicFramePr/{P}cNvPr")
+    etree.SubElement(nv, f"{P}cNvPr", id=old.get("id"), name=old.get("name"))
+    etree.SubElement(nv, f"{P}cNvSpPr", txBox="1")
+    etree.SubElement(nv, f"{P}nvPr")
+    sppr = etree.SubElement(sp, f"{P}spPr")
+    xfrm = frame.find(f"{P}xfrm")
+    if xfrm is not None:
+        a_xfrm = etree.SubElement(sppr, f"{A}xfrm")
+        a_xfrm.extend(list(xfrm))
+    body = etree.SubElement(sp, f"{P}txBody")
+    etree.SubElement(body, f"{A}bodyPr")
+    for line in lines:
+        etree.SubElement(etree.SubElement(etree.SubElement(body, f"{A}p"), f"{A}r"),
+                         f"{A}t").text = line
+    frame.addprevious(sp)
+    frame.getparent().remove(frame)
+
+
+def _ocr_office_pictures(doc, reader) -> int:
+    """OCR every picture of a DOCX/PPTX and file the words as the picture's children,
+    where Docling files its own OCR of a PDF picture -- so _promote_picture_text treats
+    both alike. Docling has no OCR for office formats: their text is read from the
+    file itself, and only the embedded pictures (screenshots, scans) hold words it
+    cannot see. `reader` is the RapidOCR engine Docling builds for the PDF pipeline,
+    from the same options, so both formats read with one set of models. Pictures
+    with no decodable pixels (EMF/WMF) are skipped -- Docling has no image for them
+    either. Returns how many pictures yielded text."""
+    import numpy
+    from docling_core.types.doc import DocItemLabel, PictureItem
+
+    read = 0
+    for item, _ in doc.iterate_items():
+        if not isinstance(item, PictureItem) or item.image is None:
+            continue
+        pil = item.image.pil_image
+        if pil is None or min(pil.size) < OCR_MIN_PICTURE_PX:
+            continue
+        result = reader(numpy.array(pil.convert("RGB")))
+        txts = [t.strip() for t in (getattr(result, "txts", None) or ()) if t.strip()]
+        for t in txts:
+            doc.add_text(label=DocItemLabel.TEXT, text=t, parent=item)
+        read += bool(txts)
+    return read
+
+
+# A DOCX/PPTX picture narrower or lower than this many pixels (a bullet, an icon)
+# is not OCR'd.
+OCR_MIN_PICTURE_PX = 16
+OFFICE_SUFFIXES = (".docx", ".pptx")
+
+
 class Parser:
-    """Holds the Docling converter + chunker for the duration of the parse pass."""
+    """Holds the Docling converters + chunker for the duration of the parse pass: one
+    converter per parse profile, built the first time a document needs it. After
+    each parse(), `last_stats` holds that document's PageStats (None when it is not
+    a PDF)."""
 
     def __init__(self, cfg: Config) -> None:
         from docling.chunking import HybridChunker
-        from docling.datamodel.accelerator_options import (
-            AcceleratorDevice,
-            AcceleratorOptions,
-        )
-        from docling.datamodel.base_models import InputFormat
-        from docling.datamodel.pipeline_options import (
-            ConvertPipelineOptions,
-            PdfPipelineOptions,
-            RapidOcrOptions,
-        )
-        from docling.document_converter import (
-            DocumentConverter,
-            PdfFormatOption,
-            PowerpointFormatOption,
-            WordFormatOption,
-        )
         from docling_core.transforms.chunker.tokenizer.huggingface import (
             HuggingFaceTokenizer,
         )
 
         self.cfg = cfg
-        # OCR does NOT run on every page by default: with force_full_page_ocr=False
-        # docling OCRs a page in full only when bitmaps cover >75% of it, otherwise
-        # only the detected bitmap regions, and not at all when there are none. So
-        # on digital PDFs it costs little more than their figures. It stays a
-        # per-deployment switch (parse.ocr); when on, the engine is RapidOCR on
-        # onnxruntime — the runtime this stack already ships — not torch EasyOCR.
-        # Table-structure detection stays on (tables carry content).
-        pdf_opts = PdfPipelineOptions()
+        self.last_stats: PageStats | None = None
+        self._converters: dict[str, tuple] = {}   # profile name -> (convert, reader)
         # The layout and table models on parse.device. Docling's own choice (AUTO)
         # takes the CPU without a word when CUDA is missing -- a cuda config refuses
         # to start instead.
@@ -260,23 +532,6 @@ class Parser:
                 )
             log.info("parse on %s (torch %s, CUDA %s)", torch.cuda.get_device_name(0),
                      torch.__version__, torch.version.cuda)
-        pdf_opts.accelerator_options = AcceleratorOptions(
-            device=AcceleratorDevice(cfg.parse.device)
-        )
-        pdf_opts.do_ocr = cfg.parse.ocr
-        pdf_opts.ocr_options = RapidOcrOptions(backend="onnxruntime")
-        pdf_opts.do_table_structure = cfg.parse.table_structure
-        # Office formats get their own registered options. Without an entry here
-        # every future enrichment flag (picture description, Tier 3) silently
-        # no-ops on DOCX/PPTX (docling-jobkit #145) — the PDF-only map was that bug.
-        office_opts = ConvertPipelineOptions()
-        self._convert = DocumentConverter(
-            format_options={
-                InputFormat.PDF: PdfFormatOption(pipeline_options=pdf_opts),
-                InputFormat.DOCX: WordFormatOption(pipeline_options=office_opts),
-                InputFormat.PPTX: PowerpointFormatOption(pipeline_options=office_opts),
-            }
-        ).convert
         # Structure-aware chunking with the configured token budget. HybridChunker
         # merges undersized peers and splits oversized blocks to ~max_tokens.
         self._chunker = HybridChunker(
@@ -285,15 +540,96 @@ class Parser:
             )
         )
 
+    def _converter(self, profile: ParseProfile) -> tuple:
+        """(convert, OCR reader or None) for a profile, built on first use."""
+        if profile.name in self._converters:
+            return self._converters[profile.name]
+        from docling.datamodel.accelerator_options import (
+            AcceleratorDevice,
+            AcceleratorOptions,
+        )
+        from docling.datamodel.base_models import InputFormat
+        from docling.datamodel.pipeline_options import (
+            ConvertPipelineOptions,
+            OcrMode,
+            PdfPipelineOptions,
+            RapidOcrOptions,
+        )
+        from docling.document_converter import (
+            DocumentConverter,
+            PdfFormatOption,
+            PowerpointFormatOption,
+            WordFormatOption,
+        )
+
+        accel = AcceleratorOptions(device=AcceleratorDevice(self.cfg.parse.device))
+        # OCR, when the profile has it, names its mode and languages (ParseProfile):
+        # pdf_aware_layout_regions OCRs only the layout regions the PDF's text does
+        # not cover, i.e. pictures and scanned pages, so a digital PDF pays for its
+        # figures, not its pages. The engine is RapidOCR on parse.ocr_backend:
+        # onnxruntime (the CPU, ~2.4 s/page on 14.2's picture-heavy manuals) or torch
+        # (on parse.device, ~0.35 s/page on the T4). Table-structure detection stays
+        # on (tables carry content).
+        pdf_opts = PdfPipelineOptions()
+        pdf_opts.accelerator_options = accel
+        pdf_opts.do_ocr = profile.ocr
+        reader = None
+        if profile.ocr:
+            from docling.models.stages.ocr.rapid_ocr_model import RapidOcrModel
+
+            pdf_opts.ocr_options = RapidOcrOptions(
+                backend=self.cfg.parse.ocr_backend, mode=OcrMode(profile.ocr_mode),
+                lang=list(profile.ocr_lang),
+            )
+            reader = RapidOcrModel(
+                enabled=True, artifacts_path=None, options=pdf_opts.ocr_options,
+                accelerator_options=accel,
+            ).reader
+        pdf_opts.do_table_structure = self.cfg.parse.table_structure
+        # Office formats get their own registered options. Without an entry here
+        # every future enrichment flag (picture description, Tier 3) silently
+        # no-ops on DOCX/PPTX (docling-jobkit #145) — the PDF-only map was that bug.
+        office_opts = ConvertPipelineOptions()
+        convert = DocumentConverter(
+            format_options={
+                InputFormat.PDF: PdfFormatOption(pipeline_options=pdf_opts),
+                InputFormat.DOCX: WordFormatOption(pipeline_options=office_opts),
+                InputFormat.PPTX: PowerpointFormatOption(pipeline_options=office_opts),
+            }
+        ).convert
+        log.info("parse profile %s: %s%s", profile.name, profile.key,
+                 f" on {self.cfg.parse.ocr_backend}" if profile.ocr else "")
+        self._converters[profile.name] = (convert, reader)
+        return convert, reader
+
     def parse(
-        self, subject: Subject, doc_id: str, path: Path, content_hash: str
+        self, subject: Subject, doc_id: str, path: Path, content_hash: str,
+        profile: ParseProfile,
     ) -> list[Chunk]:
-        result = self._convert(str(path))
-        doc = result.document
+        convert, reader = self._converter(profile)
+        inlined, smartart = (_inline_smartart(path)
+                             if path.suffix.lower() in OFFICE_SUFFIXES else (None, 0))
+        if inlined is None:
+            doc = convert(str(path)).document
+        else:
+            from docling.datamodel.base_models import DocumentStream
+
+            doc = convert(DocumentStream(name=path.name, stream=io.BytesIO(inlined))).document
         notes = _promote_speaker_notes(doc)
         alts = _attach_alt_text(doc, path)
-        if notes or alts:
-            log.debug("%s: %d speaker notes, %d alt-texts", doc_id, notes, alts)
+        ocrd = (_ocr_office_pictures(doc, reader)
+                if reader is not None and path.suffix.lower() in OFFICE_SUFFIXES else 0)
+        pics = _promote_picture_text(doc) if profile.picture_text else 0
+        if smartart or notes or alts or ocrd or pics:
+            log.debug("%s: %d SmartArt, %d speaker notes, %d alt-texts, %d office "
+                      "pictures OCR'd, %d picture texts", doc_id, smartart, notes, alts,
+                      ocrd, pics)
+        self.last_stats = _page_stats(doc, path)
+        st = self.last_stats
+        if st is not None and st.pages_without_text and not profile.ocr:
+            log.warning("%s: %d of %d pages have no text layer and its profile %s has "
+                        "no OCR -- their text is not indexed", doc_id,
+                        st.pages_without_text, st.pages, profile.name)
         last_updated = datetime.fromtimestamp(
             path.stat().st_mtime, tz=timezone.utc
         ).isoformat()

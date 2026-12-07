@@ -58,7 +58,7 @@ second lookup:
 ## SQLite manifest
 
 One SQLite file at `manifest_path` (default `/data/state/manifest.sqlite`) holds
-three tables. Every key includes the `subject`, for the same reason the point ids
+five tables. Every key includes the `subject`, for the same reason the point ids
 do. Manifests written before 2026-10 keyed `docs` by `doc_id` alone, which let two
 subjects with the same layout overwrite each other's rows and re-embed every run;
 `Manifest` refuses to open such a file (`LegacyManifestError`) rather than migrate
@@ -76,13 +76,18 @@ CREATE TABLE docs (
     content_hash TEXT NOT NULL,   -- compared against the on-disk hash each run
     last_updated TEXT NOT NULL,
     chunk_count  INTEGER NOT NULL DEFAULT 0,
+    parse_key    TEXT,            -- the parse profile's settings it was parsed with
     PRIMARY KEY (subject, doc_id)
 );
 ```
 
-On each sync the worker reads `docs` for the subject and compares hashes to
-classify files as new / changed / deleted / unchanged
-([ingestion.md](ingestion.md#1-scan-and-classify)).
+On each sync the worker reads `docs` for the subject and compares hashes and parse
+keys to classify files as new / changed / deleted / unchanged
+([ingestion.md](ingestion.md#1-scan-and-classify)). `parse_key` is the JSON of the
+profile's settings (`config.ParseProfile.key`), not its name. It arrived with parse
+profiles and is added to an existing manifest in place (`ALTER TABLE`); NULL, a row
+written before, means `{"ocr": false, "picture_text": false}` — what every document
+was parsed with until then.
 
 ### `staged_chunks` — per-run scratch
 
@@ -129,6 +134,46 @@ new collection. The runtime versions are in the fingerprint because identical mo
 bytes still move dynamic-INT8 vectors across onnxruntime releases (Phase A step 4:
 cosine ~0.987 for 1.20 → 1.30). Changing the embedder is therefore always a
 deliberate re-embed into a new collection, never a silent mix.
+
+### `doc_stats` — how much of a PDF is pixels
+
+```sql
+CREATE TABLE doc_stats (
+    subject               TEXT NOT NULL,
+    doc_id                TEXT NOT NULL,
+    pages                 INTEGER NOT NULL,
+    pages_without_text    INTEGER NOT NULL,  -- text layer < 50 characters
+    chars_per_page_median REAL NOT NULL,
+    picture_cover         REAL NOT NULL,     -- mean share of a page under pictures
+    profile               TEXT NOT NULL,     -- the parse profile it was parsed with
+    recorded_at           TEXT NOT NULL,
+    PRIMARY KEY (subject, doc_id)
+);
+```
+
+Written by the parse pass for each PDF (`parse.PageStats`; other formats have no
+row), removed with the doc. The text layer is read with pypdfium2, so OCR'd text
+never counts; picture cover comes from Docling's layout. Information for deciding
+OCR per corpus — `tools/ingest/verify-corpus.py` reports it, nothing gates on it.
+
+### `doc_failures` — documents the latest run could not ingest
+
+```sql
+CREATE TABLE doc_failures (
+    subject     TEXT NOT NULL,
+    doc_id      TEXT NOT NULL,
+    reason      TEXT NOT NULL,   -- unsupported | no_parse_rule | parse_error
+    detail      TEXT NOT NULL,   -- the suffix, the rules, or the exception
+    first_seen  TEXT NOT NULL,   -- the first run that failed on it (in a row)
+    last_seen   TEXT NOT NULL,   -- the latest run, which failed on it again
+    PRIMARY KEY (subject, doc_id)
+);
+```
+
+Replaced per subject by every sync (`Manifest.record_failures`): a document that now
+ingests, or is gone, drops out. A failed document has no row in `docs` unless an
+earlier version ingested, and that row stays as it was
+([failed documents](ingestion.md#failed-documents)). `ingest failures` prints it.
 
 ## What is authoritative
 

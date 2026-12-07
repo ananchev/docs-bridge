@@ -2,7 +2,11 @@
 
 Flow (design §8):
   scan disk -> diff against manifest -> classify each doc as
-    new (hash unseen) | changed (hash differs) | deleted (gone from disk) | unchanged
+    new (hash unseen) | changed (hash or parse profile differs) | deleted (gone from
+    disk) | unchanged
+  A document that cannot be ingested (format, no parse rule, parse error) FAILS ALONE:
+  logged, recorded in the manifest's doc_failures, left as it was, and the run goes
+  on with the next one -- one bad file never fails a nightly.
   PASS 1 (parse):  parse new+changed docs with Docling, stage chunks to SQLite,
                    then release Docling.
   PASS 2 (embed):  load BGE-M3, drain staged chunks in batches, upsert to Qdrant;
@@ -20,11 +24,11 @@ import logging
 from pathlib import Path
 
 from . import qdrant_io
-from .config import Config
+from .config import Config, ParseProfile
 from .embed import get_embedder
 from .manifest import Manifest
 from .models import DocState, Subject, SyncStats
-from .parse import Parser, file_hash, scan
+from .parse import Parser, file_hash, scan, unsupported
 
 log = logging.getLogger(__name__)
 
@@ -32,15 +36,23 @@ log = logging.getLogger(__name__)
 def _classify(
     on_disk: dict[str, Path],
     hashes: dict[str, str],
+    profiles: dict[str, ParseProfile],
     known: dict[str, DocState],
+    failed: set[str],
 ) -> tuple[list[str], list[str], list[str]]:
+    """A doc whose file is unchanged but whose profile now parses it differently
+    (another rule matches, or the profile's settings changed) is `changed`: it is
+    re-parsed alone, the rest of its subject untouched. `on_disk` holds only the
+    docs that can be tried; a `failed` one is never `deleted` -- a known doc that
+    fails keeps its row and its points, the last version that ingested."""
     new, changed = [], []
     for doc_id in on_disk:
         if doc_id not in known:
             new.append(doc_id)
-        elif hashes[doc_id] != known[doc_id].content_hash:
+        elif (hashes[doc_id] != known[doc_id].content_hash
+              or profiles[doc_id].key != known[doc_id].parse_key):
             changed.append(doc_id)
-    deleted = [doc_id for doc_id in known if doc_id not in on_disk]
+    deleted = [doc_id for doc_id in known if doc_id not in on_disk and doc_id not in failed]
     return new, changed, deleted
 
 
@@ -101,10 +113,26 @@ def sync_subject(
                  subject.name, resumed)
 
     on_disk = scan(subject, cfg)
+    failed = stats.failed
+    for doc_id in unsupported(subject, cfg):
+        failed[doc_id] = ("unsupported", f"suffix {Path(doc_id).suffix or '(none)'} "
+                          f"not in suffixes; exclude the file to say it stays out")
+    # Every file's profile before anything is parsed; a file no rule covers fails
+    # alone, the rest of the subject is synced.
+    profiles = {}
+    for doc_id in on_disk:
+        try:
+            profiles[doc_id] = cfg.profile_for(subject, doc_id)
+        except ValueError as e:
+            failed[doc_id] = ("no_parse_rule", str(e))
+    for doc_id, (reason, detail) in failed.items():
+        log.error("%s: %s FAILED (%s), not ingested: %s", subject.name, doc_id,
+                  reason, detail)
+    on_disk = {d: p for d, p in on_disk.items() if d in profiles}
     known = manifest.docs_for_subject(subject.name)
     hashes = {doc_id: file_hash(p) for doc_id, p in on_disk.items()}
 
-    new, changed, deleted = _classify(on_disk, hashes, known)
+    new, changed, deleted = _classify(on_disk, hashes, profiles, known, set(failed))
     stats.new = len(new)
     stats.changed = len(changed)
     stats.deleted = len(deleted)
@@ -112,6 +140,7 @@ def sync_subject(
 
     log.info("%s", stats)
     if stats.is_noop:
+        manifest.record_failures(subject.name, failed)
         return stats  # nothing to parse, embed, or delete
 
     qdrant_io.ensure_collection(client, cfg, subject.collection)
@@ -123,9 +152,20 @@ def sync_subject(
         parser = Parser(cfg)
         for doc_id in to_parse:
             path = on_disk[doc_id]
-            log.debug("parsing %s", doc_id)
-            chunks = parser.parse(subject, doc_id, path, hashes[doc_id])
+            profile = profiles[doc_id]
+            log.debug("parsing %s (profile %s)", doc_id, profile.name)
+            try:
+                chunks = parser.parse(subject, doc_id, path, hashes[doc_id], profile)
+            except Exception as e:
+                # One document's failure is its own: record it, leave the doc as it
+                # was (a changed one keeps its old points), go on with the next.
+                log.exception("%s: %s FAILED (parse_error, profile %s), not ingested",
+                              subject.name, doc_id, profile.name)
+                failed[doc_id] = ("parse_error", f"{type(e).__name__}: {e}"[:2000])
+                continue
             manifest.stage_chunks(chunks)
+            manifest.record_page_stats(subject.name, doc_id, parser.last_stats,
+                                       profile.name)
             # Provisionally record the doc; chunk_count is finalised after embed.
             manifest.upsert_doc(
                 DocState(
@@ -135,10 +175,15 @@ def sync_subject(
                     content_hash=hashes[doc_id],
                     last_updated=chunks[0].last_updated if chunks else "",
                     chunk_count=len(chunks),
+                    parse_key=profile.key,
                 )
             )
         del parser
         gc.collect()  # ensure Docling is gone before BGE-M3 loads (two-pass)
+        stats.new -= sum(d in failed for d in new)
+        stats.changed -= sum(d in failed for d in changed)
+        changed = [d for d in changed if d not in failed]
+    manifest.record_failures(subject.name, failed)
 
     # --- PASS 2: check the embedder, delete stale points, then embed staged ----
     # The stamp check comes first: a refused embedder must not leave changed docs

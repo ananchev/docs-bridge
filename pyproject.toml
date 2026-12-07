@@ -55,6 +55,9 @@ ingest = [
     "docling-parse==7.22.1",            # PDF backend
     "transformers==5.17.0",             # the chunker's token counter (parse.CHUNK_TOKENIZER)
     "torch==2.14.0",                    # CPU (+cpu wheel); Docling layout/table models
+    "rapidocr==3.9.2",                  # NOT 3.10.0: docling 2.130 allows it, but 3.10
+                                        # drops PP_OCRV6_LANGS and OCR dies loading
+                                        # (ImportError) -- the amd64 locks had it
 ]
 
 # docs-bridge server image: the MCP + REST surface. No torch/Docling at RUNTIME —

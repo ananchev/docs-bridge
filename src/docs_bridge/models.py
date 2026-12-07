@@ -6,7 +6,7 @@ doc_id, source_path, subject, section_path, content_hash, last_updated.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -26,6 +26,9 @@ class Subject:
     # match one); exclude = blacklist (exclude wins). See scan() in parse.py.
     include: tuple[str, ...] = ()
     exclude: tuple[str, ...] = ()
+    # How each file is ingested: ((glob, parse profile name), ...), first match wins
+    # (Config.profile_for). Required in config; empty only for a Subject built in code.
+    parse: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass
@@ -62,6 +65,25 @@ class DocState:
     content_hash: str
     last_updated: str
     chunk_count: int
+    parse_key: str               # ParseProfile.key it was parsed with
+
+
+@dataclass
+class PageStats:
+    """How much of a PDF's text exists only as pixels (one row in `doc_stats`).
+    Recorded at parse time, data only: nothing gates on it yet (plan §8 3b)."""
+
+    pages: int
+    pages_without_text: int      # text layer under TEXTLESS_PAGE_CHARS characters
+    chars_per_page_median: float
+    picture_cover: float         # mean share of a page under Docling's pictures
+
+
+# Why a document is in `doc_failures`:
+#   unsupported    its suffix is not in `suffixes` (an old .doc, a .xlsx)
+#   no_parse_rule  none of its subject's `parse` rules matches it
+#   parse_error    Docling (or the OCR on its pictures) raised on it
+FAILURE_REASONS = ("unsupported", "no_parse_rule", "parse_error")
 
 
 @dataclass
@@ -75,6 +97,10 @@ class SyncStats:
     deleted: int = 0
     unchanged: int = 0
     chunks_embedded: int = 0
+    # Documents this run could not ingest: doc_id -> (reason, detail), reason one of
+    # FAILURE_REASONS. Each is logged and kept in the manifest (`doc_failures`);
+    # the run goes on with the next document and does not fail for them.
+    failed: dict[str, tuple[str, str]] = field(default_factory=dict)
 
     @property
     def is_noop(self) -> bool:
@@ -85,4 +111,6 @@ class SyncStats:
             f"[{self.subject}] {self.new} new / {self.changed} changed / "
             f"{self.deleted} deleted / {self.unchanged} unchanged "
             f"({self.chunks_embedded} chunks embedded)"
+            + (f" -- {len(self.failed)} FAILED, not ingested (ingest failures)"
+               if self.failed else "")
         )

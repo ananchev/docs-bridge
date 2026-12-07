@@ -21,7 +21,7 @@ the image — that is the whole portability model: change the config, not the co
 | `embedding_model` | `BAAI/bge-m3` | The embedding model identity. The stack is built around BGE-M3; changing it implies re-exporting the ONNX dirs. |
 | `embedding_dim` | `1024` | Dense vector size. Must match the model and the Qdrant collection. |
 | `manifest_path` | `/data/state/manifest.sqlite` | The SQLite manifest + staging DB. |
-| `suffixes` | `.pdf .html .htm .md .docx .pptx` | File suffixes considered for ingest. |
+| `suffixes` | `.pdf .html .htm .md .docx .pptx` | The formats ingested. A file under a subject dir that the filters keep but whose suffix is not listed (an old `.doc`, a `.xlsx`) is **not skipped quietly**: it is a [failed document](ingestion.md#failed-documents) (`unsupported`), logged, counted in the summary and listed by `ingest failures`; the run goes on. Exclude it to say it is meant to stay out. |
 | `include` / `exclude` | `[]` | Global glob filters, unioned with each subject's own. See [filters](#file-filters). |
 
 ## `embed` (worker and server) — required
@@ -50,11 +50,42 @@ refused too. See [embeddings.md](embeddings.md#where-the-embedder-runs).
 
 ## `parse` (ingest)
 
+How the host parses, whatever the document. *How* each document is parsed is its
+[profile's](#parse_profiles-ingest--required).
+
 | Key | Default | Notes |
 |---|---|---|
 | `device` | **required** | `cpu` or `cuda`: where Docling's layout and table models run. `cuda` needs the `runtime-gpu` worker image started with `--gpus all`, and the worker refuses to start when torch sees no GPU — Docling's own automatic choice would fall back to the CPU without a word. |
-| `ocr` | `false` | RapidOCR on onnxruntime (was EasyOCR/torch before 2026-09). Selective, not per page: a page is OCR'd in full only when bitmaps cover >75% of it, otherwise only its bitmap regions. Enable for corpora with scans. |
+| `ocr_backend` | **required when a profile has `ocr: true`**, refused otherwise | `onnxruntime`: the **CPU**, even with `device: cuda` (the image's onnxruntime has no CUDA provider). `torch`: on `device`. Measured on 14.2's picture-heavy manuals (T4 host, 4 vCPUs): 2.4 s/page on onnxruntime, ~0.35 s/page on torch, against 0.12 s/page without OCR. With `ocr_lang: [ch]` both read the same text; with `[latin]` they use different model generations (worker FINDINGS 7). |
 | `table_structure` | `true` | Keep table detection — tables carry real content. |
+
+`ocr`, `ocr_mode`, `ocr_lang` and `picture_text` moved to `parse_profiles` and are
+refused here by name.
+
+## `parse_profiles` (ingest) — required
+
+Named ways to ingest, at least one. Each subject's [`parse` rules](#subjects-required)
+pick one per file, so one corpus can hold digital manuals, picture-heavy decks and
+API docs, each parsed as it needs.
+
+```yaml
+parse_profiles:
+  text:    { ocr: false, picture_text: false }
+  imagery: { ocr: true, picture_text: true, ocr_mode: pdf_aware_layout_regions, ocr_lang: [ch] }
+```
+
+| Key | Default | Notes |
+|---|---|---|
+| `ocr` | **required** | `true` or `false`. PDF: RapidOCR over the regions `ocr_mode` names. DOCX/PPTX: RapidOCR over every embedded picture (Docling reads their text, charts and shapes from the file itself, and has no OCR of its own for them). Markdown and HTML: no effect. |
+| `ocr_mode` | **required with `ocr: true`**, refused with `false` | Which PDF regions are OCR'd: `pdf_aware_layout_regions` (the layout regions the PDF's own text does not cover: pictures and scanned pages), `layout_regions`, or `full_page`. Docling's `default` is not accepted: it is an alias whose meaning is the library's to change (in 2.130 it means `pdf_aware_layout_regions`). |
+| `ocr_lang` | **required with `ocr: true`**, refused with `false` | RapidOCR recognizers, a list of `latin` (English, Dutch and other Latin script) and `ch` (Chinese plus Latin script; the one bundled in RapidOCR's wheel). Measured 2026-12-07 on the image fixture (Dutch accents included): `ch` reads every planted fact on both backends; `latin` does on onnxruntime but not on torch, whose `latin` recognizer is two generations older (worker FINDINGS 7). Use `[ch]` (decided 2026-12-07; on the GPU `[latin]` loses facts). Only these two are accepted: they are the ones baked into the worker image (images/ingest-worker/prefetch_models.py); any other would be downloaded mid-parse. |
+| `picture_text` | **required** | `true` or `false`. Text **inside** a picture (OCR'd words, or the PDF's own text cells in a figure) is appended to the picture's caption as `Picture text: …`. Without it that text is dropped: the chunker serializes a picture as its captions only. On the image test PDF (tools/canary/images) OCR alone found 4/8 planted facts, OCR + `picture_text` 8/8. |
+
+The manifest records each document's profile settings (`docs.parse_key`): a sync
+re-parses a document whose file is unchanged when a different profile now covers it,
+or its profile's settings changed — that document alone. Renaming a profile changes
+nothing. Documents ingested before profiles existed count as
+`{ocr: false, picture_text: false}`.
 
 ## `qdrant`
 
@@ -113,6 +144,9 @@ subjects:
     include: []                 # optional per-subject whitelist globs
     exclude:                    # optional per-subject blacklist globs
       - "api/index.html"
+    parse:                      # required: a parse profile per file, first match wins
+      - { match: "slides/*", profile: imagery }
+      - { match: "*",        profile: text }
 ```
 
 | Field | Required | Notes |
@@ -122,6 +156,7 @@ subjects:
 | `collection` | yes | Qdrant collection name. |
 | `description` | no | Surfaced via `list_subjects` and composed into the MCP catalog so the model can pick the right subject. |
 | `include` / `exclude` | no | Per-subject glob filters, unioned with the global ones. |
+| `parse` | yes | Rules `{match: <glob>, profile: <name>}`, in order; the first whose glob matches the `doc_id` picks the file's [profile](#parse_profiles-ingest--required). A file no rule matches is a [failed document](ingestion.md#failed-documents) (`no_parse_rule`), the rest is synced: end with `{match: "*", profile: ...}` to cover the rest. Globs as in [file filters](#file-filters). |
 
 ### File filters
 
