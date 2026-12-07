@@ -1,0 +1,29 @@
+# What is exported to the code.siemens.com mirror (README.md). One path per line: a
+# tracked file, or a directory meaning everything tracked under it. Anything not
+# listed stays private. The export reads this file from the commit it exports.
+
+# Build and run
+.dockerignore
+.gitignore
+README.md
+config.example.yaml
+pyproject.toml
+src
+images
+docs
+
+# Model export: the model images are built from it
+tools/onnx-export
+
+# Post-deploy canary, and the two eval drivers it and the load test run
+tools/canary
+tools/eval/retrieval_ab.py
+tools/eval/load_test.py
+
+# Ingest: the generic tools, not the archive-specific copy/prune scripts
+tools/ingest/run-ingest.sh
+tools/ingest/verify-corpus.py
+tools/ingest/reingest-docs.py
+tools/ingest/doxy2md.py
+tools/ingest/javadoc2md.py
+tools/ingest/wsdl2md.py

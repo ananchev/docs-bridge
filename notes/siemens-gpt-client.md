@@ -45,7 +45,7 @@ search popover -> Register MCP) has four steps and no separate publish step: the
 | | Streaming | Yes |
 | Access and Connectivity | Auth | API Key (phase 1) |
 | | Endpoint | `https://<hostname>/mcp` -- hostname OPEN (gap 2; needs a registered hostname, process to be found) |
-| | Repository | OPEN: a curated mirror on code.siemens.com, not the personal GitHub repo |
+| | Repository | OPEN: the curated mirror on code.siemens.com (`tools/publish/`), not the personal GitHub repo; repo not created yet |
 | | Usage example | the call below |
 
 ARM's own example curl (no `jsonrpc`/`id`, no `Accept`) is not a valid MCP call.
