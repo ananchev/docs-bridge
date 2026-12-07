@@ -500,6 +500,8 @@ bulk-ingest wall clock from §5.4.
 **Unchanged contract:** `DOCS_BRIDGE_TOKENS` (plural, one per client, independently
 revocable) stays the auth surface; `/healthz` stays the only open route and is the
 health-check target; `/mcp` stays streamable HTTP with a bearer header.
+SiemensGPT adds a public HTTPS endpoint in front of the server and, in phase 2, Entra
+JWTs beside the static tokens (`siemens-gpt-client.md`).
 
 **Constraints the other repo must respect, and cannot see from the image:**
 
@@ -733,6 +735,15 @@ health-check target; `/mcp` stays streamable HTTP with a bearer header.
 6. **Bulk ingest** — one top-level library per run, `verify-corpus.py` after every
    batch, treating a clean exit as the unit of work (`work-archive-ingest-plan.md` §7).
 7. **Hand §7 to the AWS repo.**
+8. **SiemensGPT as a client** (`siemens-gpt-client.md`): an MCP tool in a private SGPT
+   workspace, registered through the ARM. Phase 1: a shared API key (SGPT's own token
+   in `DOCS_BRIDGE_TOKENS`), every user sees every corpus -- the server works this way
+   today. Phase 2: OAuth public client (PKCE) against an Entra app registration, access
+   per app role per subject, no re-ingest as long as subjects are cut along future
+   access boundaries. **Open:** gap 1, which header SGPT's API key arrives in (we accept
+   only `Authorization: Bearer`; user checks with SGPT); gap 2, no public HTTPS
+   endpoint (load balancer + certificate + SG for SGPT's egress, bnl-docs-bridge; next
+   work). The ARM/MCP request is submitted first, so its lead time runs meanwhile.
 
 Steps 2 and 3 can overlap only in the sense that §4's dependency resolution can be
 drafted while Gate 1 runs — Gate 1 must *measure* on the old pins.
@@ -757,8 +768,9 @@ drafted while Gate 1 runs — Gate 1 must *measure* on the old pins.
 - **A whole-page VLM pipeline, or switching parser.** Per
   `stack-upgrade-strategy.md` §4 and its "deliberately not doing".
 - **Per-user auth or rate limiting inside docs-bridge.** Tokens stay per-*client*;
-  user identity lives in LibreChat. Worth revisiting only if a per-user quota is
-  actually needed.
+  user identity lives in LibreChat. Superseded for SiemensGPT by
+  `siemens-gpt-client.md` §3 (per-user OAuth, access per subject); a per-user quota
+  stays out.
 - **Trusting manifest totals.** `verify-corpus.py` gates every ingest batch. The
   manifest records intent; Qdrant records fact.
 
