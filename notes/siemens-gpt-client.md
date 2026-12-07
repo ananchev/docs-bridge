@@ -45,7 +45,7 @@ search popover -> Register MCP) has four steps and no separate publish step: the
 | | Streaming | Yes |
 | Access and Connectivity | Auth | API Key (phase 1) |
 | | Endpoint | `https://<hostname>/mcp` -- hostname OPEN (gap 2; needs a registered hostname, process to be found) |
-| | Repository | OPEN: the curated mirror on code.siemens.com (`tools/publish/`), not the personal GitHub repo; repo not created yet |
+| | Repository | the curated mirror of this repo, `code.siemens.com/bnl-services/standardization/bnl-docs-bridge` (`tools/publish/`), not the personal GitHub repo. The deploy repo (`anton.nanchev/bnl-docs-bridge`) goes, sanitized, to `bnl-services/cloud-administration/` -- a separate step |
 | | Usage example | the call below |
 
 ARM's own example curl (no `jsonrpc`/`id`, no `Accept`) is not a valid MCP call.

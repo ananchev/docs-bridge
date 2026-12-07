@@ -746,7 +746,8 @@ JWTs beside the static tokens (`siemens-gpt-client.md`).
    work). The ARM/MCP request is submitted first, so its lead time runs meanwhile;
    its form values are in `siemens-gpt-client.md` §1a. **Open for the form:** the
    endpoint hostname (needs registering, process to be found) and the Repository
-   (a curated mirror on code.siemens.com).
+   (the curated mirror, `bnl-services/standardization/bnl-docs-bridge`, `tools/publish/`;
+   the sanitized deploy repo goes to `bnl-services/cloud-administration/` later).
 
 Steps 2 and 3 can overlap only in the sense that §4's dependency resolution can be
 drafted while Gate 1 runs — Gate 1 must *measure* on the old pins.
