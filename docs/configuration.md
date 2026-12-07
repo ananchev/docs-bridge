@@ -71,14 +71,14 @@ API docs, each parsed as it needs.
 ```yaml
 parse_profiles:
   text:    { ocr: false, picture_text: false }
-  imagery: { ocr: true, picture_text: true, ocr_mode: pdf_aware_layout_regions, ocr_lang: [latin] }
+  imagery: { ocr: true, picture_text: true, ocr_mode: pdf_aware_layout_regions, ocr_lang: [ch] }
 ```
 
 | Key | Default | Notes |
 |---|---|---|
 | `ocr` | **required** | `true` or `false`. PDF: RapidOCR over the regions `ocr_mode` names. DOCX/PPTX: RapidOCR over every embedded picture (Docling reads their text, charts and shapes from the file itself, and has no OCR of its own for them). Markdown and HTML: no effect. |
 | `ocr_mode` | **required with `ocr: true`**, refused with `false` | Which PDF regions are OCR'd: `pdf_aware_layout_regions` (the layout regions the PDF's own text does not cover: pictures and scanned pages), `layout_regions`, or `full_page`. Docling's `default` is not accepted: it is an alias whose meaning is the library's to change (in 2.130 it means `pdf_aware_layout_regions`). |
-| `ocr_lang` | **required with `ocr: true`**, refused with `false` | RapidOCR recognizers, a list of `latin` (English, Dutch and other Latin script) and `ch` (Chinese plus Latin script; the one bundled in RapidOCR's wheel). Measured 2026-12-07 on the image fixture (Dutch accents included): `ch` reads every planted fact on both backends; `latin` does on onnxruntime but not on torch, whose `latin` recognizer is two generations older (worker FINDINGS 7). On the GPU, use `[ch]`. Only these two are accepted: they are the ones baked into the worker image (images/ingest-worker/prefetch_models.py); any other would be downloaded mid-parse. |
+| `ocr_lang` | **required with `ocr: true`**, refused with `false` | RapidOCR recognizers, a list of `latin` (English, Dutch and other Latin script) and `ch` (Chinese plus Latin script; the one bundled in RapidOCR's wheel). Measured 2026-12-07 on the image fixture (Dutch accents included): `ch` reads every planted fact on both backends; `latin` does on onnxruntime but not on torch, whose `latin` recognizer is two generations older (worker FINDINGS 7). Use `[ch]` (decided 2026-12-07; on the GPU `[latin]` loses facts). Only these two are accepted: they are the ones baked into the worker image (images/ingest-worker/prefetch_models.py); any other would be downloaded mid-parse. |
 | `picture_text` | **required** | `true` or `false`. Text **inside** a picture (OCR'd words, or the PDF's own text cells in a figure) is appended to the picture's caption as `Picture text: …`. Without it that text is dropped: the chunker serializes a picture as its captions only. On the image test PDF (tools/canary/images) OCR alone found 4/8 planted facts, OCR + `picture_text` 8/8. |
 
 The manifest records each document's profile settings (`docs.parse_key`): a sync

@@ -87,5 +87,5 @@ Measured on the T4 the same day (image fixture, 15 questions; docs-bridge
 notes/ocr/profiles-e2e/): torch + `latin` 12/15 -- it reads "Vennëkamp" as
 "Vennékamp" (both Dutch names lost) and drops a line of the scanned page; torch +
 `ch`, onnxruntime + `latin` and onnxruntime + `ch` all 15/15.
-**Resolution:** on the GPU (`ocr_backend: torch`) use `ocr_lang: [ch]`; `[latin]`
-only on onnxruntime.
+**Resolution:** `ocr_lang: [ch]` (decided 2026-12-07), with `ocr_backend: torch` on
+the GPU; `[latin]` only ever on onnxruntime.

@@ -36,7 +36,8 @@ parse_profiles:
   #   picture_text: true                 # text inside pictures joins their caption
   #   ocr_mode: pdf_aware_layout_regions # pictures + scanned pages | layout_regions |
   #                                      #   full_page
-  #   ocr_lang: [latin]                  # latin (English, Dutch, ...) | ch
+  #   ocr_lang: [ch]                     # ch (Chinese + Latin script; reads Dutch
+  #                                      #   accents on both backends) | latin
 
 qdrant:
   host: qdrant                    # service name on the container network
