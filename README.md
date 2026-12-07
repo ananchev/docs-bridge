@@ -79,13 +79,14 @@ docker run --rm --network docs-bridge \
   ingest-worker:latest sync --subject all
 
 # 5. Serve. DOCS_BRIDGE_TOKEN gates every route except /healthz.
+export DOCS_BRIDGE_TOKEN="$(openssl rand -hex 32)"
 docker run -d --name docs-bridge --network docs-bridge -p 8080:8080 \
-  -e DOCS_BRIDGE_TOKEN=change-me \
+  -e DOCS_BRIDGE_TOKEN \
   -v "$PWD/config.yaml:/config/config.yaml:ro" -v "$PWD/data:/data" \
   docs-bridge:latest
 
 # 6. Query (REST mirror of the MCP search tool).
-curl -s localhost:8080/v1/search -H 'Authorization: Bearer change-me' \
+curl -s localhost:8080/v1/search -H "Authorization: Bearer $DOCS_BRIDGE_TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"subject": "all", "query": "how do I configure X?", "k": 6}'
 ```
