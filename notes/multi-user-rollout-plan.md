@@ -705,15 +705,27 @@ health-check target; `/mcp` stays streamable HTTP with a bearer header.
    the chunker drops text inside pictures; OCR + the new `parse.picture_text` finds 8/8,
    controls abstain. OCR costs 2.4 s/page on the CPU (0.12 without) and ~0.35 on the T4
    (RapidOCR's torch backend, not wired yet); rapidocr 3.10.0 in the amd64 locks
-   crashes it (pin 3.9.2). The OCR keys (required), picture text, page stats and the
-   offline worker are on the local branch `ocr-draft`, the inventory key on
-   bnl-docs-bridge `ocr-config-keys`: they land together with an image rebuild.
-   **Decisions pending:** OCR + picture text for 14.2, the GPU OCR backend, mode/lang,
-   picture description (recommended: drop), no image-only gate yet.
+   crashes it (pin 3.9.2). **Decided 2026-12-07:** named `parse_profiles`, picked per
+   file by each subject's `parse` rules (no image-only gate); picture description
+   dropped; GPU OCR = `ocr_backend: torch` + `ocr_lang: [ch]` (torch + latin 12/15 on
+   the fixture, ch 15/15 in 23 s, `notes/ocr/profiles-e2e/`); DOCX/PPTX pictures
+   OCR'd, SmartArt text read from the file (Docling skips it); a document that cannot
+   be ingested (format not in `suffixes`, no parse rule, parse error) fails alone in
+   `doc_failures`, the nightly goes on and exits 0. **Release** (local branch
+   `release-draft` = ec2-gpu + `ocr-draft` + `gate3-draft`; bnl-docs-bridge
+   `gate3-config-keys` = `ocr-config-keys` + the Gate 3 keys): one push, one deploy
+   (`--tags base,embedder,server,worker`), nothing re-parses (profile `text` = the old
+   parse). **Pending:** the first corpus with an OCR profile; the Gate 3 load test on
+   the new image.
 4. **Gate 2** (§5): embed determinism, reranker A/B, first-stage sanity, cost refresh
    off the pilot library.
 5. **Gate 3** (§6): the concurrency changes, the liveness test, pool statelessness;
-   GPU packaging (§6.3) only if Gate 1 said yes.
+   GPU packaging (§6.3) only if Gate 1 said yes. Baseline 2026-12-07
+   (`notes/gate3/`): at 30 users /healthz waits up to 6.6 s and list_subjects 15.4 s
+   (sync tools block the event loop), search p95 6.1 s. The fix (async tools via a
+   bounded threadpool, `rerank.concurrency`, `server.search_timeout_s`, stateless
+   HTTP; a timed-out search leaves the rerank queue) is in the release above; the
+   20/30-user re-run on the new image decides the p95 bar.
 6. **Bulk ingest** — one top-level library per run, `verify-corpus.py` after every
    batch, treating a clean exit as the unit of work (`work-archive-ingest-plan.md` §7).
 7. **Hand §7 to the AWS repo.**
