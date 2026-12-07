@@ -10,8 +10,10 @@ venv/
 .DS_Store
 *.md
 images/
-# ...except the dependency locks the Dockerfiles install (images/lock.sh)
+# ...except what the Dockerfiles COPY from images/: the dependency locks (images/lock.sh)
+# and the worker's model prefetch script
 !images/ingest-worker/requirements-*.lock
+!images/ingest-worker/prefetch_models.py
 !images/embedder/requirements.lock
 !images/docs-bridge/requirements-*.lock
 !images/models-export/requirements.lock
