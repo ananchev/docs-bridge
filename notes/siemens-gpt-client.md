@@ -26,6 +26,40 @@ the path from a shared API key to per-user OAuth. Status: plan
 - **Classification.** An ACP level (C0-C2) is picked on import; SGPT is certified up to
   ACP-2. Pick the level of the most sensitive corpus the server will hold.
 
+## 1a. The ARM registration form
+
+ARM's MCP form (entry: ARM page -> "Bring your MCP" -> Register a MCP Server, or the
+search popover -> Register MCP) has four steps and no separate publish step: the
+**Status** field alone controls visibility. The values for docs-bridge, and why:
+
+| Step | Field | Value |
+|---|---|---|
+| Basic Information | Name | `docs-bridge` |
+| | Description | what it searches, the two tools (`list_subjects`, `search(subject, query, k)` -> cited passages: source document, section, date), retrieval only, self-hosted on AWS with a GPU reranker |
+| | Platform | AWS |
+| | Status | Draft until the endpoint is live and SGPT's test connection passes (ask SGPT whether a workspace can import a Draft MCP) |
+| | Domain | from ARM's list |
+| Configuration | Owner / Deputy / Tech. Owner | Deputy a second person, so the entry does not hang on one |
+| Configuration (MCP) | Version | `2025-11-25`: MCP versions are dates, not `1.0`. The pinned `mcp==1.30.0` (server lock) supports 2024-11-05, 2025-03-26, 2025-06-18, 2025-11-25 (`mcp.shared.version.SUPPORTED_PROTOCOL_VERSIONS`); re-read it when the lock moves |
+| | Transport | **HTTP** (streamable HTTP at `/mcp`); the form defaults to WebSocket, and SSE is the older transport we do not serve |
+| | Streaming | Yes |
+| Access and Connectivity | Auth | API Key (phase 1) |
+| | Endpoint | `https://<hostname>/mcp` -- hostname OPEN (gap 2; needs a registered hostname, process to be found) |
+| | Repository | OPEN: a curated mirror on code.siemens.com, not the personal GitHub repo |
+| | Usage example | the call below |
+
+ARM's own example curl (no `jsonrpc`/`id`, no `Accept`) is not a valid MCP call.
+Ours, `tools/list` without `initialize` because the server is stateless (not yet run
+against a public endpoint -- check it when gap 2 closes):
+
+```
+curl -X POST https://<hostname>/mcp \
+  -H "Authorization: Bearer <api-key>" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
 ## 2. Phase 1: shared API key, every user sees every corpus
 
 The server already works this way: `server.py` `BearerAuth` accepts a set of static
