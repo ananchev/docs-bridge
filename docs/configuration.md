@@ -110,6 +110,7 @@ nothing. Documents ingested before profiles existed count as
 | `device` | **required** | `cpu` \| `cuda` (CUDA provider only, never a CPU fallback). |
 | `precision` | **required** | `cpu`: `int8` \| `fp32`; `cuda`: `fp16` \| `fp32`. The old `int8` key is refused. |
 | `bucket` | **required** | `0` = one batch; `N` = length-sorted sub-batches of N (EC2: 8; CPU INT8: 0 — bucketing moves INT8 scores). |
+| `concurrency` | **required** | Reranks allowed at once; further searches queue for a slot instead of oversubscribing the GPU or the cores (one T4: `1`). |
 | `enabled` | `true` | Off → results ordered by RRF fusion score. |
 | `model_dir` | `/opt/bge-reranker-onnx` | The cross-encoder dir in the image. |
 | `max_length` | `512` | Truncation length for each `(query, passage)` pair. |
@@ -120,6 +121,7 @@ nothing. Documents ingested before profiles existed count as
 
 | Key | Default | Notes |
 |---|---|---|
+| `search_timeout_s` | **required** | Seconds a tool call (MCP or REST) may run before it fails cleanly (MCP tool error, REST 504). Keep it below the MCP client's own timeout. The search is not killed: one already reranking finishes and its result is discarded; one still queued for a rerank slot gives up without reranking. |
 | `host` | `0.0.0.0` | Bind address. |
 | `port` | `8080` | |
 | `default_k` | `6` | Chunks returned when `search` is called without `k`. |

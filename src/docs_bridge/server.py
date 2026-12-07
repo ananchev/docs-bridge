@@ -29,7 +29,7 @@ from starlette.routing import Mount
 
 from . import config
 from .config import Config
-from .rest import build_rest_routes
+from .rest import build_rest_routes, run_bounded
 from .search import Searcher
 
 log = logging.getLogger(__name__)
@@ -68,6 +68,7 @@ def build_mcp(searcher: Searcher, cfg: Config):
     """The MCP tool surface (design §9). Thin wrappers over the shared Searcher so
     the MCP tools and the REST mirror are the identical retrieve->rerank path."""
     from fastmcp import FastMCP
+    from fastmcp.exceptions import ToolError
 
     # The MCP `instructions` steer the consuming LLM. Composed from the operator's
     # generic policy (cfg.server.instructions: grounding + citation + language) PLUS an
@@ -85,15 +86,27 @@ def build_mcp(searcher: Searcher, cfg: Config):
         )
     instructions = "\n\n".join(p for p in parts if p) or None
     mcp = FastMCP(name="docs-bridge", instructions=instructions)
+    timeout_s = cfg.server.search_timeout_s
+
+    async def bounded(fn, *args, **kwargs):
+        # async tools + the threadpool: a search never blocks the event loop, so
+        # /healthz and other sessions stay live (plan §6.1); the timeout turns a
+        # search stuck in the queue into a clean tool error.
+        try:
+            return await run_bounded(timeout_s, fn, *args, **kwargs)
+        except TimeoutError:
+            log.warning("%s timed out after %s s", fn.__name__, timeout_s)
+            raise ToolError(f"docs-bridge is busy: the call did not finish within "
+                            f"{timeout_s} s, try again") from None
 
     @mcp.tool
-    def list_subjects() -> list[dict]:
+    async def list_subjects() -> list[dict]:
         """List the available documentation corpora (subjects) and whether each has
         a populated vector collection."""
-        return searcher.list_subjects()
+        return await bounded(searcher.list_subjects)
 
     @mcp.tool
-    def search(
+    async def search(
         subject: str | list[str], query: str, k: int = cfg.server.default_k
     ) -> list[dict]:
         """Hybrid-retrieve (dense+sparse) then rerank the most relevant chunks for
@@ -107,7 +120,8 @@ def build_mcp(searcher: Searcher, cfg: Config):
         than one is returned ONCE: `subjects` lists every pool it was found in and
         `also_in` their citations — e.g. text unchanged between two product versions.
         A pool missing from `subjects` does NOT mean the text differs there."""
-        return searcher.search(subject, query, k)
+        return await bounded(searcher.search, subject, query, k,
+                             deadline=time.monotonic() + timeout_s)
 
     return mcp
 
@@ -162,14 +176,21 @@ def build_app(cfg: Config):
         # build or a CUDA provider that did not load stops the server here, not at
         # the first search. The run also pays CUDA's one-off initialisation (~1 s).
         searcher.reranker.score("startup check", ["startup check"])
+    # Create the Qdrant client now too: the lazy properties are unguarded, and the
+    # first concurrent searches must not race to build them.
+    searcher.client
     mcp = build_mcp(searcher, cfg)
-    mcp_app = mcp.http_app(path="/mcp")  # Starlette app exposing MCP at /mcp
+    # stateless_http: no MCP session state lives in this process, so any member of a
+    # pool behind a round-robin balancer can serve any request (plan §6.1) -- the
+    # tools are pure functions, nothing is kept between calls.
+    mcp_app = mcp.http_app(path="/mcp", stateless_http=True)
 
     # REST routes are matched first; the Mount is the catch-all that carries /mcp.
     # The MCP app owns the lifespan (its streamable-http session manager), so the
     # parent must run it.
     app = Starlette(
-        routes=[*build_rest_routes(searcher), Mount("/", app=mcp_app)],
+        routes=[*build_rest_routes(searcher, cfg.server.search_timeout_s),
+                Mount("/", app=mcp_app)],
         lifespan=mcp_app.lifespan,
     )
 

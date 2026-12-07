@@ -68,10 +68,13 @@ rerank:
   precision: fp16                     # cpu: int8 | fp32;  cuda: fp16 | fp32
   bucket: 8                           # 0 = one batch; N = length-sorted sub-batches of N
                                       # (EC2: 8; CPU INT8: 0 -- bucketing moves INT8 scores)
+  concurrency: 1                      # reranks at once; other searches queue (one T4: 1)
   max_length: 512                     # truncates each (query, passage) pair
   top_n: 30                           # rerank this many fused candidates, then cut to k
 
 server:
+  search_timeout_s: 30                # REQUIRED: a tool call fails cleanly after this
+                                      # (keep it below the MCP client's own timeout)
   host: 0.0.0.0
   port: 8080
   default_k: 6                        # search(..., k=6) (design §9)

@@ -22,6 +22,8 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
+import time
 
 from qdrant_client import models as qm
 
@@ -41,6 +43,9 @@ class Searcher:
         self._client = None
         self._embedder = None
         self._reranker = None
+        # Searches run in the threadpool (MCP tools and REST alike); only this many
+        # may rerank at once, the rest queue here (rerank.concurrency, plan §6.1).
+        self._rerank_slots = threading.BoundedSemaphore(cfg.rerank.concurrency)
 
     # --- lazily-loaded resources ---------------------------------------------
 
@@ -93,8 +98,12 @@ class Searcher:
         return out
 
     def search(
-        self, subject: "str | list[str]", query: str, k: int | None = None
+        self, subject: "str | list[str]", query: str, k: int | None = None,
+        deadline: float | None = None,
     ) -> list[dict]:
+        """`deadline` (time.monotonic()) is when the caller stops waiting: a search
+        still queued for a rerank slot then gives up instead of reranking for nobody
+        (the server's timeout abandons the thread, it cannot stop it). None waits."""
         k = k or self.cfg.server.default_k
         subjects = self._resolve_subjects(subject)   # raises on an unknown name
         multi = len(subjects) > 1
@@ -142,7 +151,14 @@ class Searcher:
         reranker = self.reranker
         if reranker is not None:
             texts = [(p.payload or {}).get("text", "") for p, _ in candidates]
-            scores = [float(x) for x in reranker.score(query, texts)]
+            wait = None if deadline is None else max(deadline - time.monotonic(), 0)
+            if not self._rerank_slots.acquire(timeout=wait):
+                log.info("rerank skipped: the caller stopped waiting (%r)", query[:80])
+                raise TimeoutError("deadline passed while queued for a rerank slot")
+            try:
+                scores = [float(x) for x in reranker.score(query, texts)]
+            finally:
+                self._rerank_slots.release()
         else:
             scores = [float(p.score or 0.0) for p, _ in candidates]
         order = sorted(range(len(candidates)), key=lambda i: scores[i], reverse=True)
