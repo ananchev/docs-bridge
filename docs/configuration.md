@@ -53,7 +53,10 @@ refused too. See [embeddings.md](embeddings.md#where-the-embedder-runs).
 | Key | Default | Notes |
 |---|---|---|
 | `device` | **required** | `cpu` or `cuda`: where Docling's layout and table models run. `cuda` needs the `runtime-gpu` worker image started with `--gpus all`, and the worker refuses to start when torch sees no GPU — Docling's own automatic choice would fall back to the CPU without a word. |
-| `ocr` | `false` | RapidOCR on onnxruntime (was EasyOCR/torch before 2026-09). Selective, not per page: a page is OCR'd in full only when bitmaps cover >75% of it, otherwise only its bitmap regions. Enable for corpora with scans. |
+| `ocr` | **required** | `true` or `false`. RapidOCR on onnxruntime, on the **CPU** even with `device: cuda` (the image's onnxruntime has no CUDA provider; RapidOCR logs that it falls back). Measured on 14.2 manuals (T4 host, 4 vCPUs): 2.4 s/page with OCR against 0.12 s without. |
+| `ocr_mode` | **required with `ocr: true`**, refused with `false` | Which regions are OCR'd: `pdf_aware_layout_regions` (the layout regions the PDF's own text does not cover: pictures and scanned pages), `layout_regions`, or `full_page`. Docling's `default` is not accepted: it is an alias whose meaning is the library's to change (in 2.130 it means `pdf_aware_layout_regions`). |
+| `ocr_lang` | **required with `ocr: true`**, refused with `false` | RapidOCR languages, a list. `[ch]` is the recognizer bundled in the wheel and reads Latin script too; any other (e.g. `[latin]`) is downloaded by RapidOCR from modelscope.cn at first use, which the worker image's offline setting does not cover (images/ingest-worker/prefetch_models.py). |
+| `picture_text` | **required** | `true` or `false`. Text Docling finds **inside** a picture (OCR'd words, or the PDF's own text cells in a figure) is appended to the picture's caption as `Picture text: …`. Without it that text is dropped: the chunker serializes a picture as its captions only. On the image test PDF (tools/canary/images) OCR alone found 4/8 planted facts, OCR + `picture_text` 8/8. |
 | `table_structure` | `true` | Keep table detection — tables carry real content. |
 
 ## `qdrant`

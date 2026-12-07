@@ -48,3 +48,31 @@ whole document while parsing it, and the largest manuals peak at 6.3-7.8 GiB RSS
 content, not by page count (945 pages: 7.83 GiB; 1,319 pages: 6.29 GiB).
 **Resolution:** the operator sizes the worker's memory cap above the corpus's
 largest peak (bnl-docs-bridge: 10g on the 15 GiB host, after 7g OOM-killed one).
+
+### 4. rapidocr 3.10.0 breaks Docling's OCR; the amd64 locks had it
+2026-12-07: with `parse.ocr: true` the runtime-gpu worker (gpu-988a636a3257) died
+before the first page: `ImportError: The installed rapidocr (3.10.0) does not expose
+PP_OCRV6_LANGS, which docling needs ...`. docling 2.130 declares `rapidocr>=3.9.1,<4`,
+so the resolver picked 3.10.0 for both amd64 locks; the arm64 lock had resolved 3.9.2
+earlier, which works. Nobody saw it because OCR was off everywhere.
+**Resolution:** `rapidocr==3.9.2` pinned in pyproject's `ingest` extra and the three
+worker locks (the same single py3 wheel and hash on every arch). The image test PDF
+(tools/canary/images) runs OCR end to end on every OCR change.
+
+### 5. Text inside pictures never reached a chunk
+2026-12-07, on tools/canary/images: OCR read the screenshot, the diagram labels and a
+faint status bar, and the chunks held none of it. Docling files a picture's OCR'd
+(and PDF-native) text as the PictureItem's children; the chunker walks the document
+with `traverse_pictures=False` and serializes a picture as its captions alone. A
+first fix, a second caption per picture, lost the original caption too: HybridChunker
+re-serializes a multi-item chunk item by item, and a caption alone serializes to
+nothing.
+**Resolution:** `parse.picture_text` appends the text to the picture's one caption
+(`parse._promote_picture_text`): 8/8 planted facts with OCR, against 4/8.
+
+### 6. The worker fetched its models at run time
+Every run asked the Hugging Face Hub for the layout model, TableFormer and the
+chunker's tokenizer ("unauthenticated requests" warning), into the cache volume.
+**Resolution:** baked at build time (`prefetch_models.py`, `HF_HUB_CACHE=/opt/hf-hub`)
+and `HF_HUB_OFFLINE=1` at run time. Checked 2026-12-07 with `--network none`: the
+image test PDF parses identically from the prefetched 507 MB.

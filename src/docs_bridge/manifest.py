@@ -27,7 +27,7 @@ import sqlite3
 from collections.abc import Iterator
 from datetime import datetime, timezone
 
-from .models import Chunk, DocState
+from .models import Chunk, DocState, PageStats
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS docs (
@@ -51,6 +51,18 @@ CREATE TABLE IF NOT EXISTS staged_chunks (
     last_updated TEXT NOT NULL,
     text         TEXT NOT NULL,
     PRIMARY KEY (subject, chunk_id)
+);
+
+CREATE TABLE IF NOT EXISTS doc_stats (
+    subject              TEXT NOT NULL,
+    doc_id               TEXT NOT NULL,
+    pages                INTEGER NOT NULL,
+    pages_without_text   INTEGER NOT NULL,
+    chars_per_page_median REAL NOT NULL,
+    picture_cover        REAL NOT NULL,
+    ocr                  INTEGER NOT NULL,   -- parse.ocr when it was recorded
+    recorded_at          TEXT NOT NULL,
+    PRIMARY KEY (subject, doc_id)
 );
 
 CREATE TABLE IF NOT EXISTS collections (
@@ -139,9 +151,27 @@ class Manifest:
         self.db.commit()
 
     def delete_doc(self, subject: str, doc_id: str) -> None:
-        self.db.execute(
-            "DELETE FROM docs WHERE subject = ? AND doc_id = ?", (subject, doc_id)
-        )
+        for table in ("docs", "doc_stats"):
+            self.db.execute(
+                f"DELETE FROM {table} WHERE subject = ? AND doc_id = ?", (subject, doc_id)
+            )
+        self.db.commit()
+
+    def record_page_stats(self, subject: str, doc_id: str, st: PageStats | None,
+                          ocr: bool) -> None:
+        """A PDF's page stats (Parser.last_stats); None (not a PDF) clears the row."""
+        if st is None:
+            self.db.execute("DELETE FROM doc_stats WHERE subject = ? AND doc_id = ?",
+                            (subject, doc_id))
+        else:
+            self.db.execute(
+                "INSERT OR REPLACE INTO doc_stats (subject, doc_id, pages, "
+                "pages_without_text, chars_per_page_median, picture_cover, ocr, "
+                "recorded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (subject, doc_id, st.pages, st.pages_without_text,
+                 st.chars_per_page_median, st.picture_cover, int(ocr),
+                 datetime.now(timezone.utc).isoformat()),
+            )
         self.db.commit()
 
     # --- embedder stamp (persistent) --------------------------------------------

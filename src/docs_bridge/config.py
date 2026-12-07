@@ -40,9 +40,24 @@ class QdrantCfg:
 
 @dataclass
 class ParseCfg:
-    device: str                    # REQUIRED: cpu | cuda -- Docling's layout + table models
-    ocr: bool = False              # OCR is slow on CPU + needless for digital PDFs
+    """The `parse:` section. device, ocr and picture_text are REQUIRED, and ocr_mode +
+    ocr_lang with ocr on (plan §8 3b: no silent defaults); _parse() checks them.
+      ocr           RapidOCR (onnxruntime, CPU) over the regions Docling hands it
+      ocr_mode      which regions: pdf_aware_layout_regions (layout regions the PDF's
+                    own text does not cover -- pictures, scanned pages) |
+                    layout_regions | full_page. Docling's `default` is not accepted:
+                    an alias whose meaning is the library's to change.
+      ocr_lang      RapidOCR languages; [ch] is the recognizer bundled in the wheel
+                    (Chinese + Latin script), any other is downloaded at first use
+      picture_text  text Docling files INSIDE a picture (OCR'd, or the PDF's own text
+                    cells in a figure) joins the picture's caption -- otherwise the
+                    chunker drops it"""
+    device: str
+    ocr: bool
+    picture_text: bool
     table_structure: bool = True   # keep: tables carry real content
+    ocr_mode: str | None = None
+    ocr_lang: list[str] | None = None
 
 
 @dataclass
@@ -151,6 +166,10 @@ def _check_unique(subjects: list[Subject], path: str) -> None:
             seen[v] = s.name
 
 
+# Docling's OcrMode values, less `default` (ParseCfg). Spelled out here: the server
+# image has no docling to import them from.
+OCR_MODES = ("pdf_aware_layout_regions", "layout_regions", "full_page")
+
 RERANK_REQUIRED = ("device", "precision", "bucket")
 PARSE_DEVICES = ("cpu", "cuda")
 EMBED_REQUIRED = {"service": ("url",), "local": ("device", "precision", "model_dir")}
@@ -194,6 +213,25 @@ def _parse(raw: dict, path: str) -> ParseCfg:
         raise ValueError(f"parse.device {raw.get('device')!r} in {path}: cpu or cuda -- "
                          f"required, no default (the device Docling's layout and table "
                          f"models run on)")
+    for k in ("ocr", "picture_text"):
+        if not isinstance(raw.get(k), bool):
+            raise ValueError(f"parse.{k} {raw.get(k)!r} in {path}: true or false -- "
+                             f"required, no default")
+    ocr_keys = ("ocr_mode", "ocr_lang")
+    if not raw["ocr"]:
+        stray = [k for k in ocr_keys if k in raw]
+        if stray:
+            raise ValueError(f"parse.{', parse.'.join(stray)} in {path}: meaningless "
+                             f"with parse.ocr: false -- remove")
+    else:
+        if raw.get("ocr_mode") not in OCR_MODES:
+            raise ValueError(f"parse.ocr_mode {raw.get('ocr_mode')!r} in {path}: "
+                             f"{' | '.join(OCR_MODES)} -- required with parse.ocr: true")
+        lang = raw.get("ocr_lang")
+        if (not isinstance(lang, list) or not lang
+                or not all(isinstance(x, str) and x for x in lang)):
+            raise ValueError(f"parse.ocr_lang {lang!r} in {path}: a list of RapidOCR "
+                             f"languages, e.g. [ch] -- required with parse.ocr: true")
     return ParseCfg(**raw)
 
 

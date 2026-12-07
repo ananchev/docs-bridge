@@ -65,6 +65,17 @@ class DocState:
 
 
 @dataclass
+class PageStats:
+    """How much of a PDF's text exists only as pixels (one row in `doc_stats`).
+    Recorded at parse time, data only: nothing gates on it yet (plan §8 3b)."""
+
+    pages: int
+    pages_without_text: int      # text layer under TEXTLESS_PAGE_CHARS characters
+    chars_per_page_median: float
+    picture_cover: float         # mean share of a page under Docling's pictures
+
+
+@dataclass
 class SyncStats:
     """Per-subject outcome. Powers the idempotency check (design §15):
     a no-change re-sync must report 0 new / 0 changed / 0 deleted."""

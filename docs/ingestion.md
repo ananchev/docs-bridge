@@ -51,12 +51,20 @@ guarantee — a re-sync of an unchanged corpus reports `0 / 0 / 0`.
 
 Only **new + changed** documents are parsed. For each one, `parse.Parser`:
 
-- Converts the file with Docling (`DocumentConverter`). OCR is **off by default**
-  and, when on, is RapidOCR on onnxruntime and selective (full-page only for pages
-  that are mostly bitmap, otherwise just the bitmap regions); table-structure
-  detection stays on because tables carry real content. Both are config-toggled.
-  DOCX and PPTX get their own registered format options, so future enrichment flags
-  reach Office files too.
+- Converts the file with Docling (`DocumentConverter`). OCR is a required switch
+  (`parse.ocr`) and, when on, RapidOCR on onnxruntime over the regions
+  `parse.ocr_mode` names, in the languages `parse.ocr_lang` names
+  ([configuration](configuration.md#parse-ingest)); table-structure detection stays
+  on because tables carry real content. DOCX and PPTX get their own registered
+  format options, so future enrichment flags reach Office files too.
+- **Text inside pictures** (OCR'd, or the PDF's own text cells in a figure) is
+  appended to the picture's caption as `Picture text: …` when `parse.picture_text`
+  is on; Docling files it under the picture, where the chunker never looks.
+- **Page stats** for every PDF go to the manifest's `doc_stats`: pages, pages with no
+  text layer (under 50 characters), the median characters per page, and how much of
+  a page Docling's pictures cover. A PDF with textless pages while `parse.ocr` is off
+  logs a WARNING (their text is not indexed); `tools/ingest/verify-corpus.py` lists
+  them. Data only: nothing gates on it.
 - **Office content docling extracts but would drop** is put back into the text:
   PPTX **speaker notes** (docling files them in a `notes` layer the chunker skips —
   a notes-only deck would yield no chunks) are moved into the slide's body as

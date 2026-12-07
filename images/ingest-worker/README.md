@@ -77,8 +77,14 @@ nothing host-specific.
 ## Notes
 
 - Volumes: corpora under `/data/docs/<subject>`, manifest at
-  `/data/state/manifest.sqlite`, model caches under `/data/cache` (so they
-  survive recreates).
+  `/data/state/manifest.sqlite`, `HOME` (torch's kernel cache) under `/data/cache`.
+- Models are in the image, not the cache: `prefetch_models.py` fills
+  `HF_HUB_CACHE=/opt/hf-hub` at build time (Docling layout + TableFormer, the
+  chunker's tokenizer) and the runtime is `HF_HUB_OFFLINE=1`, so a run never
+  contacts the Hugging Face Hub and a missing model fails by name. RapidOCR's
+  `[ch]` models ship in its wheel; another `parse.ocr_lang` must be added to
+  `prefetch_models.py` first (RapidOCR downloads from modelscope.cn, which the
+  offline flag does not stop).
 - Library API pins matter — the Docling chunker (`parse.py`'s API notes), and
   qdrant-client sparse models are pinned in `pyproject.toml`; re-verify on bump.
 - Collection layout (named `dense` + `sparse` vectors, `doc_id`/`subject` payload

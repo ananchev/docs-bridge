@@ -126,6 +126,8 @@ def sync_subject(
             log.debug("parsing %s", doc_id)
             chunks = parser.parse(subject, doc_id, path, hashes[doc_id])
             manifest.stage_chunks(chunks)
+            manifest.record_page_stats(subject.name, doc_id, parser.last_stats,
+                                       cfg.parse.ocr)
             # Provisionally record the doc; chunk_count is finalised after embed.
             manifest.upsert_doc(
                 DocState(

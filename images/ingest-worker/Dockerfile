@@ -22,8 +22,9 @@
 # requirements-amd64-gpu.lock.
 #
 # LAYER ORDER keeps an app-code change a SECONDS rebuild: the heavy dependency
-# install is keyed on the lock file only, the model copy on the models image only,
-# and src/ is copied and installed (--no-deps) in the very last layer.
+# install is keyed on the lock file only, Docling's models on the lock +
+# prefetch_models.py, the model copy on the models image only, and src/ is copied
+# and installed (--no-deps) in the very last layer.
 #
 # The BGE-M3 model is never exported here: it comes from a models image, so a
 # dependency bump can never change the model under stored vectors.
@@ -55,11 +56,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         fonts-liberation2 \
     && rm -rf /var/lib/apt/lists/*
 
-# HOME on the mounted data volume so the heavy model caches (HuggingFace + Docling
-# layout/table artifacts, the chunker's tokenizer) persist across container recreates
-# and are not re-downloaded on every run. RapidOCR's ONNX models ship inside its wheel.
+# HOME on the mounted data volume (torch's kernel cache, Hugging Face's own files).
+# The MODELS are not there: they are baked into the image (HF_HUB_CACHE, filled by
+# prefetch_models.py in the deps stages) and the runtime is HF_HUB_OFFLINE, so a run
+# never contacts the Hub and an image always parses with the models it was built with.
+# RapidOCR's [ch] ONNX models ship inside its wheel.
 ENV HOME=/data/cache \
     HF_HOME=/data/cache/huggingface \
+    HF_HUB_CACHE=/opt/hf-hub \
     PIP_NO_CACHE_DIR=1 \
     PYTHONUNBUFFERED=1
 
@@ -72,6 +76,9 @@ ARG TARGETARCH
 COPY images/ingest-worker/requirements-${TARGETARCH}.lock ./requirements.lock
 RUN pip install --no-cache-dir --require-hashes -r requirements.lock \
         --extra-index-url https://download.pytorch.org/whl/cpu
+COPY images/ingest-worker/prefetch_models.py /opt/prefetch_models.py
+RUN python /opt/prefetch_models.py
+ENV HF_HUB_OFFLINE=1
 
 # torch from PyPI, the CUDA 13 build, with the CUDA libraries as nvidia-* wheels --
 # no nvidia/cuda base image, like the server's runtime-gpu. Everything else is the
@@ -81,6 +88,9 @@ ARG TARGETARCH
 RUN [ "$TARGETARCH" = amd64 ] || { echo "runtime-gpu is linux/amd64 only" >&2; exit 1; }
 COPY images/ingest-worker/requirements-amd64-gpu.lock ./requirements.lock
 RUN pip install --no-cache-dir --require-hashes -r requirements.lock
+COPY images/ingest-worker/prefetch_models.py /opt/prefetch_models.py
+RUN python /opt/prefetch_models.py
+ENV HF_HUB_OFFLINE=1
 
 # --- runtime-gpu: EC2 — parses on CUDA, embeds through the embedder service -------
 FROM deps-gpu AS runtime-gpu

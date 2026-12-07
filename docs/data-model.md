@@ -130,6 +130,27 @@ bytes still move dynamic-INT8 vectors across onnxruntime releases (Phase A step 
 cosine ~0.987 for 1.20 → 1.30). Changing the embedder is therefore always a
 deliberate re-embed into a new collection, never a silent mix.
 
+### `doc_stats` — how much of a PDF is pixels
+
+```sql
+CREATE TABLE doc_stats (
+    subject               TEXT NOT NULL,
+    doc_id                TEXT NOT NULL,
+    pages                 INTEGER NOT NULL,
+    pages_without_text    INTEGER NOT NULL,  -- text layer < 50 characters
+    chars_per_page_median REAL NOT NULL,
+    picture_cover         REAL NOT NULL,     -- mean share of a page under pictures
+    ocr                   INTEGER NOT NULL,  -- parse.ocr when recorded
+    recorded_at           TEXT NOT NULL,
+    PRIMARY KEY (subject, doc_id)
+);
+```
+
+Written by the parse pass for each PDF (`parse.PageStats`; other formats have no
+row), removed with the doc. The text layer is read with pypdfium2, so OCR'd text
+never counts; picture cover comes from Docling's layout. Information for deciding
+OCR per corpus — `tools/ingest/verify-corpus.py` reports it, nothing gates on it.
+
 ## What is authoritative
 
 - **Qdrant** is the searchable index. Lose it and you re-ingest.

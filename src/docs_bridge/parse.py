@@ -23,6 +23,12 @@ re-check all of them on the next bump:
   * Authored image alt-text (`descr` in DOCX/PPTX) is still ignored by docling:
     the `PictureItem` arrives with no caption and serializes to nothing
     (`_attach_alt_text`).
+  * Text inside a picture (OCR'd, or the PDF's own cells in a figure) is filed as
+    the `PictureItem`'s children, which the chunker never visits: a picture
+    serializes as its captions only (`_promote_picture_text`, parse.picture_text).
+  * `RapidOcrOptions(mode=OcrMode...)`; Docling's OcrMode.DEFAULT means
+    pdf_aware_layout_regions. rapidocr 3.10.0 breaks it (no PP_OCRV6_LANGS, an
+    ImportError when OCR loads); 3.9.2 works.
 """
 
 from __future__ import annotations
@@ -38,7 +44,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from .config import Config
-from .models import Chunk, Subject
+from .models import Chunk, PageStats, Subject
 
 log = logging.getLogger(__name__)
 
@@ -212,8 +218,94 @@ def _attach_alt_text(doc, path: Path) -> int:
     return attached
 
 
+def _promote_picture_text(doc) -> int:
+    """Text Docling files inside a picture -- OCR'd words, or the PDF's own text cells
+    in a figure region -- is appended to the picture's caption as
+    `Picture text: ...` (a new caption when it has none); returns how many pictures
+    got it.
+
+    Docling keeps that text as the PictureItem's children, and the chunker walks the
+    document without entering pictures (`iterate_items(traverse_pictures=False)`), so
+    it serializes a picture as its captions alone and the text is dropped. Measured on
+    tools/canary/images: OCR read the screenshot, the diagram labels and the status
+    bar, and none of it reached a chunk. Captions are children too; they are skipped
+    here because they are already serialized.
+
+    Appended, never a second caption: HybridChunker re-serializes a multi-item chunk
+    item by item (`_make_chunk_from_doc_items`), and a caption alone serializes to
+    nothing -- a picture with two captions loses both (docling-core 2.99)."""
+    from docling_core.types.doc import DocItemLabel, PictureItem, TextItem
+
+    pictures = [it for it, _ in doc.iterate_items() if isinstance(it, PictureItem)]
+    promoted = 0
+    for item in pictures:
+        caps = {c.cref for c in item.captions}
+        words = []
+        for ref in item.children:
+            if ref.cref in caps:
+                continue
+            kid = ref.resolve(doc)
+            if isinstance(kid, TextItem) and kid.text.strip():
+                words.append(kid.text.strip())
+        if not words:
+            continue
+        text = "Picture text: " + " ".join(words)
+        if item.captions:
+            cap = item.captions[-1].resolve(doc)
+            cap.text = f"{cap.text} {text}"
+            cap.orig = cap.text
+        else:
+            cap = doc.add_text(label=DocItemLabel.CAPTION, text=text, parent=item)
+            item.captions.append(cap.get_ref())
+        promoted += 1
+    return promoted
+
+
+# A page whose PDF text layer holds fewer characters than this counts as having no
+# text: a scan, or a page that is one big picture. Only its OCR'd words can reach
+# the index (PageStats; data only, nothing gates on it).
+TEXTLESS_PAGE_CHARS = 50
+
+
+def _page_stats(doc, path: Path) -> PageStats | None:
+    """PageStats for a PDF, None for any other format. The text layer is read with
+    pypdfium2 (Docling's own PDF backend dependency), so OCR'd text never counts as
+    text layer; picture cover comes from Docling's layout (its PictureItems)."""
+    if path.suffix.lower() != ".pdf":
+        return None
+    import statistics
+
+    import pypdfium2
+    from docling_core.types.doc import PictureItem
+
+    pdf = pypdfium2.PdfDocument(str(path))
+    try:
+        chars = [len(page.get_textpage().get_text_range().strip()) for page in pdf]
+    finally:
+        pdf.close()
+    covered: dict[int, float] = {}
+    for item, _ in doc.iterate_items():
+        if not isinstance(item, PictureItem):
+            continue
+        for prov in item.prov:
+            page = doc.pages.get(prov.page_no)
+            if page is None or not page.size.width or not page.size.height:
+                continue
+            share = prov.bbox.area() / (page.size.width * page.size.height)
+            covered[prov.page_no] = min(1.0, covered.get(prov.page_no, 0.0) + share)
+    n = len(chars)
+    return PageStats(
+        pages=n,
+        pages_without_text=sum(c < TEXTLESS_PAGE_CHARS for c in chars),
+        chars_per_page_median=float(statistics.median(chars)) if chars else 0.0,
+        picture_cover=round(sum(covered.values()) / n, 4) if n else 0.0,
+    )
+
+
 class Parser:
-    """Holds the Docling converter + chunker for the duration of the parse pass."""
+    """Holds the Docling converter + chunker for the duration of the parse pass.
+    After each parse(), `last_stats` holds that document's PageStats (None when it
+    is not a PDF)."""
 
     def __init__(self, cfg: Config) -> None:
         from docling.chunking import HybridChunker
@@ -224,6 +316,7 @@ class Parser:
         from docling.datamodel.base_models import InputFormat
         from docling.datamodel.pipeline_options import (
             ConvertPipelineOptions,
+            OcrMode,
             PdfPipelineOptions,
             RapidOcrOptions,
         )
@@ -238,13 +331,14 @@ class Parser:
         )
 
         self.cfg = cfg
-        # OCR does NOT run on every page by default: with force_full_page_ocr=False
-        # docling OCRs a page in full only when bitmaps cover >75% of it, otherwise
-        # only the detected bitmap regions, and not at all when there are none. So
-        # on digital PDFs it costs little more than their figures. It stays a
-        # per-deployment switch (parse.ocr); when on, the engine is RapidOCR on
-        # onnxruntime — the runtime this stack already ships — not torch EasyOCR.
-        # Table-structure detection stays on (tables carry content).
+        self.last_stats: PageStats | None = None
+        # OCR is a per-deployment switch (parse.ocr) and, when on, names its mode and
+        # languages (ParseCfg): Docling 2.130's own default mode is
+        # pdf_aware_layout_regions -- only the layout regions the PDF's text does not
+        # cover, i.e. pictures and scanned pages -- so a digital PDF pays for its
+        # figures, not its pages. The engine is RapidOCR on onnxruntime, the runtime
+        # this stack already ships. Table-structure detection stays on (tables carry
+        # content).
         pdf_opts = PdfPipelineOptions()
         # The layout and table models on parse.device. Docling's own choice (AUTO)
         # takes the CPU without a word when CUDA is missing -- a cuda config refuses
@@ -264,7 +358,11 @@ class Parser:
             device=AcceleratorDevice(cfg.parse.device)
         )
         pdf_opts.do_ocr = cfg.parse.ocr
-        pdf_opts.ocr_options = RapidOcrOptions(backend="onnxruntime")
+        if cfg.parse.ocr:
+            pdf_opts.ocr_options = RapidOcrOptions(
+                backend="onnxruntime", mode=OcrMode(cfg.parse.ocr_mode),
+                lang=list(cfg.parse.ocr_lang),
+            )
         pdf_opts.do_table_structure = cfg.parse.table_structure
         # Office formats get their own registered options. Without an entry here
         # every future enrichment flag (picture description, Tier 3) silently
@@ -292,8 +390,16 @@ class Parser:
         doc = result.document
         notes = _promote_speaker_notes(doc)
         alts = _attach_alt_text(doc, path)
-        if notes or alts:
-            log.debug("%s: %d speaker notes, %d alt-texts", doc_id, notes, alts)
+        pics = _promote_picture_text(doc) if self.cfg.parse.picture_text else 0
+        if notes or alts or pics:
+            log.debug("%s: %d speaker notes, %d alt-texts, %d picture texts",
+                      doc_id, notes, alts, pics)
+        self.last_stats = _page_stats(doc, path)
+        st = self.last_stats
+        if st is not None and st.pages_without_text and not self.cfg.parse.ocr:
+            log.warning("%s: %d of %d pages have no text layer and parse.ocr is off "
+                        "-- their text is not indexed", doc_id, st.pages_without_text,
+                        st.pages)
         last_updated = datetime.fromtimestamp(
             path.stat().st_mtime, tz=timezone.utc
         ).isoformat()
