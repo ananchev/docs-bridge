@@ -130,7 +130,8 @@ How to read a failure:
 
 - Retrieval quality on real documents (see above), or anything about corpora other
   than the canary's own collection.
-- Scanned PDFs and OCR (`parse.ocr`), DOCX/PPTX/HTML parsing.
+- Scanned PDFs and OCR (parse profiles with `ocr` on: `images/`), DOCX/PPTX/HTML
+  parsing.
 - Multi-subject search (`multi_top_n`, merging identical passages across pools).
 - The MCP / REST surface, auth, LibreChat: the canary calls `Searcher` directly in
   a fresh container, not the running server.

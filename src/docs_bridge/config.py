@@ -217,7 +217,7 @@ OCR_BACKENDS = ("onnxruntime", "torch")
 # The RapidOCR recognizers images/ingest-worker/prefetch_models.py bakes in, for both
 # backends: any other would be downloaded from modelscope.cn mid-parse, which the
 # offline worker must not do. latin: English, Dutch and other Latin script; ch:
-# Chinese + Latin letters and digits (the one bundled in the wheel).
+# Chinese + Latin script (the one bundled in the wheel).
 OCR_LANGS = ("latin", "ch")
 # Keys `parse:` held before profiles; refused by name, never ignored.
 PARSE_MOVED = ("ocr", "picture_text", "ocr_mode", "ocr_lang")
