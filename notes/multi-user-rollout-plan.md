@@ -682,7 +682,7 @@ health-check target; `/mcp` stays streamable HTTP with a bearer header.
    same three misses and the same control answering. It ranks two answers second that
    EC2 ranks first, and in both its first result also answers: tc142-022 the identical
    AM_ACL table in utilities_reference (label widened), tc142-002 a teamcenter_basics
-   chunk on viewing progress as a non-participant (label left to the user). The post-deploy canary (`tools/canary/`) passed its first
+   chunk on viewing progress as a non-participant (label widened, see below). The post-deploy canary (`tools/canary/`) passed its first
    run on EC2 (7/7 at rank 1, controls abstain, 33 s ingest).
    **The three misses, 2026-12-07** (`tools/eval/gold_ranks.py`): tc142-010 and -026
    never reach the reranker (the gold deep in both channels), tc142-025 does (fused 15

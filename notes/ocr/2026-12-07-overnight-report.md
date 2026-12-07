@@ -182,9 +182,8 @@ Each comes with my recommendation.
    - the inventory branch `ocr-config-keys`.
 
    Then decide how they land together with the image rebuild.
-7. **Still open from before:**
-   - the tc142-002 label (left to you);
-   - Gate 3 (keys, timeout, and LibreChat's MCP timeout to match).
+7. **Still open from before:** Gate 3 (keys, timeout, and LibreChat's MCP timeout to
+   match). The tc142-002 label is not open: it was widened in c3b243c.
 
 ## Suggested next steps
 
