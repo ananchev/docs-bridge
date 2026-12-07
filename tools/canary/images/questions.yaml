@@ -1,0 +1,132 @@
+# Image canary question set -- docs-bridge-images.pdf (tools/canary/images/make_images_pdf.py).
+#
+# Measures whether OCR (parse.ocr, RapidOCR in Docling) recovers text that exists
+# ONLY inside pictures. Every fact is planted by make_images_pdf.py and invented
+# (Vardelune / Ostrakon; no overlap with the text canary's Quellwind / Brannoch), so
+# the labels are `verified` by construction; change both files together.
+# NOT a retrieval-quality benchmark and NOT the deploy canary: with parse.ocr false
+# (the current default) every needs_ocr question is EXPECTED to miss.
+#
+# Schema: as ../questions.yaml (the one tools/eval/retrieval_ab.py reads):
+#   id, question, kind (fact | identifier | procedure | control), source, status,
+#   expect [{doc, section?, contains?}], evidence, table; plus
+#   needs_ocr  true when the answer is drawn only into an image (no text layer);
+#              false for the positive control, whose answer is also in a caption
+#   stretch    true for a probe of OCR limits (small, faint text): a miss there
+#              reads as an OCR limit, not a pipeline bug
+# retrieval_ab.py ignores the extra keys. `contains` strings avoid the glyphs OCR
+# confuses (O/0, l/1/I) and contain no spaces (RapidOCR drops some inter-word
+# spaces: "every38hours"); matched case-insensitively.
+# doc is the doc_id: the path relative to the subject dir, laid out as
+# canary-images/docs-bridge-images.pdf.
+#
+# Controls are out of domain and must ABSTAIN (best rerank score < 0).
+
+version: 1
+corpus: canary-images
+questions:
+
+  - id: vdl-01
+    question: "How often does the Vardelune hub repeat the drift sweep when no operator is logged on?"
+    kind: fact
+    table: false
+    needs_ocr: true          # page 2: full-page scan, no text layer
+    source: planted
+    status: verified
+    expect:
+      - {doc: "canary-images/docs-bridge-images.pdf", contains: "4862"}
+    evidence: "When no operator is logged on, the hub repeats the drift sweep every 4862 seconds; an operator can start one at any time from the service menu."
+
+  - id: vdl-02
+    question: "How do I reset a probe on the Vardelune hub?"
+    kind: procedure
+    table: false
+    needs_ocr: true          # page 2: numbered list on the scanned page
+    source: planted
+    status: verified
+    expect:
+      - {doc: "canary-images/docs-bridge-images.pdf", contains: "magenta"}
+    evidence: "3. Press and hold the Kestrel button until the ring turns magenta."
+
+  - id: vdl-03
+    question: "Which heartbeat profile is set on the Uplink tab of the Vardelune hub settings?"
+    kind: fact
+    table: false
+    needs_ocr: true          # page 1: settings-dialog screenshot (2x HiDPI)
+    source: planted
+    status: verified
+    expect:
+      - {doc: "canary-images/docs-bridge-images.pdf", contains: "Marrowgate"}
+    evidence: "Settings dialog, Uplink tab: Heartbeat profile: Marrowgate"
+
+  - id: vdl-04
+    question: "Which broker forwards telemetry from the Vardelune hub to the archive store?"
+    kind: fact
+    table: false
+    needs_ocr: true          # page 3: label inside a box of the architecture diagram
+    source: planted
+    status: verified
+    expect:
+      - {doc: "canary-images/docs-bridge-images.pdf", contains: "Corvantis"}
+    evidence: "Figure 2 (diagram): Vardelune Hub --MQTT--> [Corvantis Broker / port 29563] --batches--> Archive store"
+
+  - id: vdl-05
+    question: "Which TCP port does the Vardelune site broker listen on?"
+    kind: identifier
+    table: false
+    needs_ocr: true          # page 3: sub-label of the broker box
+    source: planted
+    status: verified
+    expect:
+      - {doc: "canary-images/docs-bridge-images.pdf", contains: "29563"}
+    evidence: "Figure 2 (diagram): Corvantis Broker box, sub-label 'port 29563'"
+
+  - id: vdl-06
+    question: "What alarm code does the Barometric channel of the Vardelune hub raise?"
+    kind: identifier
+    table: true              # page 4: a ruled table drawn as a picture
+    needs_ocr: true
+    source: planted
+    status: verified
+    expect:
+      - {doc: "canary-images/docs-bridge-images.pdf", contains: "A7385"}
+    evidence: "Table 1 (image): Barometric | 625 Hz | 300 to 1100 hPa | VDN-A7385"
+
+  - id: vdl-07
+    question: "Which firmware release channel does the Vardelune hub follow?"
+    kind: fact
+    table: false
+    needs_ocr: false         # page 5: POSITIVE CONTROL, the caption repeats the badge text
+    source: planted
+    status: verified
+    expect:
+      - {doc: "canary-images/docs-bridge-images.pdf", contains: "Saffron Ridge"}
+    evidence: "Figure 3. The enclosure badge. This hub follows the Saffron Ridge firmware channel."
+
+  - id: vdl-08
+    question: "Which fallback codec does the Vardelune diagnostics bar show?"
+    kind: fact
+    table: false
+    needs_ocr: true
+    stretch: true            # page 6: 9 px, light grey on white, 1x raster -- OCR limit probe
+    source: planted
+    status: verified
+    expect:
+      - {doc: "canary-images/docs-bridge-images.pdf", contains: "Hawksbeard"}
+    evidence: "Figure 4 (faint status bar): Fallback codec Hawksbeard    Last sweep 06:14"
+
+  - id: vdl-c01
+    question: "What pigment do plants use to absorb light during photosynthesis?"
+    kind: control
+    source: planted
+    status: verified
+    expect: []
+    evidence: "Out of domain: nothing in the image canary is about biology."
+
+  - id: vdl-c02
+    question: "Who won the 1972 World Chess Championship match in Reykjavik?"
+    kind: control
+    source: planted
+    status: verified
+    expect: []
+    evidence: "Out of domain: nothing in the image canary is about chess or history."

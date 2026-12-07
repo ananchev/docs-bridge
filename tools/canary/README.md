@@ -21,6 +21,7 @@ ranks real documents. Quality is measured on the labelled corpora
 | `questions.yaml` | 7 questions + 2 controls, in the schema `retrieval_ab.py` reads. 3 answers live only in a table cell; one also checks the section trail. |
 | `canary.py` | The runner's helpers: `config` (canary config from the live one), `absent`, `points`, `drop` (inside the server image), `gate` (stdlib, pass/fail from the result). |
 | `run-canary.sh` | The runner, for the EC2 and the Mac mini deployment. |
+| `images/` | A separate image-heavy test PDF for OCR (text inside screenshots, a scan, a diagram, a table image). Not used by the runner; see [`images/README.md`](images/README.md). |
 
 ## Regenerating the PDF
 
