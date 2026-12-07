@@ -21,9 +21,15 @@ docker run --rm \
 
 The printed per-subject summary line is the signal a scheduler reads. A document
 that cannot be ingested fails **alone** ([failed documents](#failed-documents)): the
-run goes on and still exits `0`. Only an error of the run itself (a config refused,
-Qdrant or the embedder unreachable, the embedder stamp refused) stops it with a
-traceback. Source: `cli.py`, `sync.py`.
+run goes on and still exits `0`. The run fails only for what no single document
+did:
+
+| Exit | When |
+|---|---|
+| `1` | a subject's dir is missing (an unmounted volume): that subject is not synced and nothing of it is deleted, the other subjects are; or an error of the run itself (a config refused, Qdrant or the embedder unreachable, the embedder stamp refused, a converter that cannot be built), with a traceback |
+| `4` | every parse the run tried failed (two or more): the worker is broken, not the documents |
+
+Source: `cli.py`, `sync.py`.
 
 ## The sync algorithm
 

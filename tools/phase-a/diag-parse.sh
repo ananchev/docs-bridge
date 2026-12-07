@@ -32,7 +32,9 @@ threading.Thread(target=sampler, daemon=True).start()
 
 cfg = config.load("/config/config.yaml"); p = Parser(cfg)
 phase[0] = "convert"; t1 = time.time()
-doc = p._convert(sys.argv[1]).document
+subj = next(s for s in cfg.subjects if Path(s.dir).name == "teamcenter-2512")
+convert, _ = p._converter(cfg.profile_for(subj, Path(sys.argv[1]).name))
+doc = convert(sys.argv[1]).document
 print(f"CONVERT done in {time.time()-t1:.0f}s: {len(doc.pages)} pages, {len(doc.tables)} tables, "
       f"{len(doc.pictures)} pictures, {len(doc.texts)} text items; rss {rss()} MB", flush=True)
 big = sorted(((t.data.num_rows * t.data.num_cols, t.data.num_rows, t.data.num_cols,

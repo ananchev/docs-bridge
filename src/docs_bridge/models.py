@@ -101,12 +101,18 @@ class SyncStats:
     # FAILURE_REASONS. Each is logged and kept in the manifest (`doc_failures`);
     # the run goes on with the next document and does not fail for them.
     failed: dict[str, tuple[str, str]] = field(default_factory=dict)
+    parsed: int = 0              # documents Docling parsed this run
+    # Set when the subject could not be synced at all (its dir is missing); the
+    # run goes on with the next subject, then fails (cli).
+    error: str | None = None
 
     @property
     def is_noop(self) -> bool:
         return self.new == 0 and self.changed == 0 and self.deleted == 0
 
     def __str__(self) -> str:
+        if self.error:
+            return f"[{self.subject}] NOT SYNCED: {self.error}"
         return (
             f"[{self.subject}] {self.new} new / {self.changed} changed / "
             f"{self.deleted} deleted / {self.unchanged} unchanged "

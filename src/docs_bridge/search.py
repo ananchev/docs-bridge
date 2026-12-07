@@ -37,6 +37,13 @@ log = logging.getLogger(__name__)
 _SNIPPET_CHARS = 320
 
 
+def _check_deadline(deadline: float | None, query: str) -> None:
+    """Stop a search whose caller has stopped waiting, before its next step."""
+    if deadline is not None and time.monotonic() > deadline:
+        log.info("search dropped: the caller stopped waiting (%r)", query[:80])
+        raise TimeoutError("deadline passed")
+
+
 class Searcher:
     def __init__(self, cfg: Config) -> None:
         self.cfg = cfg
@@ -101,9 +108,10 @@ class Searcher:
         self, subject: "str | list[str]", query: str, k: int | None = None,
         deadline: float | None = None,
     ) -> list[dict]:
-        """`deadline` (time.monotonic()) is when the caller stops waiting: a search
-        still queued for a rerank slot then gives up instead of reranking for nobody
-        (the server's timeout abandons the thread, it cannot stop it). None waits."""
+        """`deadline` (time.monotonic()) is when the caller stops waiting: past it,
+        the search stops before its next step (embed, each Qdrant query, the rerank
+        slot) instead of working for nobody -- the server's timeout abandons the
+        thread, it cannot stop it. None waits."""
         k = k or self.cfg.server.default_k
         subjects = self._resolve_subjects(subject)   # raises on an unknown name
         multi = len(subjects) > 1
@@ -112,6 +120,7 @@ class Searcher:
         # aren't squeezed out. Bounded regardless of pool count (rerank is the cost).
         budget = self.cfg.rerank.multi_top_n if multi else self.cfg.rerank.top_n
 
+        _check_deadline(deadline, query)
         dense_list, sparse_list = self.embedder.encode([query])
         dense, sparse = dense_list[0], sparse_list[0]
 
@@ -119,6 +128,7 @@ class Searcher:
         # its subject so results stay attributable.
         per_subject: list[list[tuple[object, str]]] = []
         for s in subjects:
+            _check_deadline(deadline, query)
             if not self.client.collection_exists(s.collection):
                 log.warning("collection %s missing (subject %s); skipped", s.collection, s.name)
                 continue

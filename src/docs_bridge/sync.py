@@ -85,9 +85,17 @@ def _drain_staged(cfg: Config, subject: Subject, manifest: Manifest, client,
     return done
 
 
+class SubjectDirMissing(RuntimeError):
+    """The subject's dir is not there (an unmounted volume, a typo). Not an empty
+    corpus: synced as one, every document of the subject would be deleted."""
+
+
 def sync_subject(
     cfg: Config, subject: Subject, manifest: Manifest, client
 ) -> SyncStats:
+    if not Path(subject.dir).is_dir():
+        raise SubjectDirMissing(f"dir {subject.dir} does not exist -- nothing was "
+                                f"deleted; mount or create it")
     stats = SyncStats(subject=subject.name)
 
     # RESUME (closes the resume gap): a previous run may have been interrupted during
@@ -138,7 +146,9 @@ def sync_subject(
     stats.deleted = len(deleted)
     stats.unchanged = len(on_disk) - len(new) - len(changed)
 
-    log.info("%s", stats)
+    log.info("%s: to parse %d new + %d changed, %d to delete, %d unchanged, %d failed "
+             "already", subject.name, stats.new, stats.changed, stats.deleted,
+             stats.unchanged, len(failed))
     if stats.is_noop:
         manifest.record_failures(subject.name, failed)
         return stats  # nothing to parse, embed, or delete
@@ -150,6 +160,10 @@ def sync_subject(
     to_parse = new + changed
     if to_parse:
         parser = Parser(cfg)
+        # Outside the per-document try: a converter that cannot be built fails the
+        # run, it is not recorded as every document's parse_error.
+        for profile in {profiles[d].name: profiles[d] for d in to_parse}.values():
+            parser.prepare(profile)
         for doc_id in to_parse:
             path = on_disk[doc_id]
             profile = profiles[doc_id]
@@ -163,6 +177,7 @@ def sync_subject(
                               subject.name, doc_id, profile.name)
                 failed[doc_id] = ("parse_error", f"{type(e).__name__}: {e}"[:2000])
                 continue
+            stats.parsed += 1
             manifest.stage_chunks(chunks)
             manifest.record_page_stats(subject.name, doc_id, parser.last_stats,
                                        profile.name)
@@ -209,5 +224,9 @@ def sync(cfg: Config, subject_names: list[str]) -> list[SyncStats]:
     results: list[SyncStats] = []
     with Manifest(cfg.manifest_path) as manifest:
         for name in subject_names:
-            results.append(sync_subject(cfg, cfg.subject(name), manifest, client))
+            try:
+                results.append(sync_subject(cfg, cfg.subject(name), manifest, client))
+            except SubjectDirMissing as e:
+                log.error("subject %s NOT SYNCED: %s", name, e)
+                results.append(SyncStats(subject=name, error=str(e)))
     return results

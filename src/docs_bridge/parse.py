@@ -602,13 +602,26 @@ class Parser:
         self._converters[profile.name] = (convert, reader)
         return convert, reader
 
+    def prepare(self, profile: ParseProfile) -> None:
+        """Build the profile's converter (and OCR reader) now. sync calls it before
+        its per-document loop: a converter that cannot be built (an import, a model
+        missing offline, CUDA) is the worker's failure, not every document's."""
+        self._converter(profile)
+
     def parse(
         self, subject: Subject, doc_id: str, path: Path, content_hash: str,
         profile: ParseProfile,
     ) -> list[Chunk]:
         convert, reader = self._converter(profile)
-        inlined, smartart = (_inline_smartart(path)
-                             if path.suffix.lower() in OFFICE_SUFFIXES else (None, 0))
+        inlined, smartart = None, 0
+        if path.suffix.lower() in OFFICE_SUFFIXES:
+            # An extra, not the parse: if it raises, Docling still reads the file
+            # as it is -- the document loses its SmartArt text, not its place.
+            try:
+                inlined, smartart = _inline_smartart(path)
+            except Exception:
+                log.warning("%s: SmartArt not read, the file is parsed without it",
+                            doc_id, exc_info=True)
         if inlined is None:
             doc = convert(str(path)).document
         else:
@@ -624,7 +637,11 @@ class Parser:
             log.debug("%s: %d SmartArt, %d speaker notes, %d alt-texts, %d office "
                       "pictures OCR'd, %d picture texts", doc_id, smartart, notes, alts,
                       ocrd, pics)
-        self.last_stats = _page_stats(doc, path)
+        try:
+            self.last_stats = _page_stats(doc, path)
+        except Exception:   # data only (doc_stats): never fails the document
+            log.warning("%s: page stats not recorded", doc_id, exc_info=True)
+            self.last_stats = None
         st = self.last_stats
         if st is not None and st.pages_without_text and not profile.ocr:
             log.warning("%s: %d of %d pages have no text layer and its profile %s has "

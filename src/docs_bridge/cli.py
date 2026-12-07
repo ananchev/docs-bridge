@@ -60,6 +60,15 @@ def main(argv: list[str] | None = None) -> int:
         print("\n".join(str(r) for r in results))
         # The no-op line is the idempotency signal for §15. A document that failed
         # does not fail the run: it is in the summary, the log and `ingest failures`.
+        # The run fails for what no document did: a subject not synced at all, or
+        # a worker that parsed nothing it tried (2+ attempts, every one an error).
+        if any(r.error for r in results):
+            return 1
+        errors = sum(v[0] == "parse_error" for r in results for v in r.failed.values())
+        if errors >= 2 and not any(r.parsed for r in results):
+            print(f"every parse failed ({errors} documents) -- the worker, not the "
+                  f"documents: see the log", file=sys.stderr)
+            return 4
         return 0
 
     if args.command == "failures":

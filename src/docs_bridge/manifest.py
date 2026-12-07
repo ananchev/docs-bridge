@@ -207,9 +207,13 @@ class Manifest:
         Every run re-checks every failed document (none is in `docs` in its failed
         state), so the table is always the latest run's view."""
         now = datetime.now(timezone.utc).isoformat()
-        self.db.execute(
-            f"DELETE FROM doc_failures WHERE subject = ? AND doc_id NOT IN "
-            f"({', '.join('?' * len(failed))})", (subject, *failed))
+        # Row by row, not one `NOT IN (?, ...)`: a subject can fail more documents
+        # than SQLite takes variables in one statement (32766).
+        gone = [(subject, r["doc_id"]) for r in self.db.execute(
+            "SELECT doc_id FROM doc_failures WHERE subject = ?", (subject,))
+            if r["doc_id"] not in failed]
+        self.db.executemany(
+            "DELETE FROM doc_failures WHERE subject = ? AND doc_id = ?", gone)
         for doc_id, (reason, detail) in failed.items():
             self.db.execute(
                 "INSERT INTO doc_failures (subject, doc_id, reason, detail, first_seen, "

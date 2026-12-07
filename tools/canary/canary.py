@@ -165,7 +165,8 @@ def gate(args) -> int:
     fails = []
     for q in out["questions"]:
         if q["kind"] == "control":
-            if (q["max_score"] or 0) >= 0:
+            # No result at all (max_score None) is an abstention too.
+            if q["max_score"] is not None and q["max_score"] >= 0:
                 fails.append(f"{q['id']}: control ANSWERS (best rerank score "
                              f"{q['max_score']:+.2f}, must be < 0)")
         elif not q["first_hit_rank"]:
