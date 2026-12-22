@@ -57,10 +57,33 @@ SUBJECT=polarion NC_USER=youruser ~/ingest-copy.sh
 | `ingest-prune.sh` | NC | Reconcile the whole target to the tagged set: delete anything tagged neither `to_ingest` nor `ingested`. Dry-run by default; `--apply` to delete. Never walks the archive (tag query + a `find` of the small target). |
 | `ingest-flip-tag.sh` | NC | After ingest + verify, move `to_ingest` → `ingested` (the "done" marker). Covers files and folders. |
 | `nextcloud-import.sh` | NC | Register files dropped onto the data dir over SSH: chown to the web user (33:33) + normalise perms, `occ files:scan` the subtree, then `occ fulltextsearch:index`. Needs root (chown) + docker access. Run before tagging. |
-| `run-ingest.sh` | runtime | One-shot worker `sync` with wall-clock timing; logs to `~/ingest-logs/`. Built for `screen`/`tmux`. |
+| `run-ingest.sh` | runtime | One-shot worker `sync` with wall-clock timing; logs to `~/ingest-logs/`. Built for `screen`/`tmux`. Host paths, network, engine and log dir are environment overrides ([below](#run-ingestsh-on-another-layout)). |
 | `resume-embed.sh` | runtime | Recovery for a `sync` killed/crashed mid-Pass-2 (embed). Drains the already-staged chunks straight to embed→Qdrant (no re-parse), since a plain re-`sync` no-ops (see resume gap below). Idempotent + re-runnable; retries each upsert with reconnect/backoff so a Qdrant restart doesn't abort the drain. Logs to `~/ingest-logs/resume_*.log`; built for `screen`/`tmux`. |
 | `verify-corpus.py` | runtime | Reconcile the manifest against what Qdrant actually holds: per doc, recorded `chunk_count` vs real point count. Names the docs that are MISSING (manifest says done, index has nothing), PARTIAL, over-count, or ORPHAN. Stdlib-only, read-only. Exit 1 on drift, so it can gate a scheduled run. `--write-broken FILE` feeds `reingest-docs.py`. Also lists the PDFs with pages that have no text layer (`doc_stats`, recorded at parse): information only, never part of the exit status. |
 | `reingest-docs.py` | runtime | Force named docs to be re-ingested: deletes their manifest rows (+ any staged rows) so the next `sync` classifies them NEW. The repair for a doc whose manifest row is a lie — hash-delta would otherwise skip it forever. Dry-run by default, `--apply` to act; backs the manifest up first; `--purge-points` also clears stale points. Needs write access to the manifest (root-owned → `sudo`). |
+
+## `run-ingest.sh` on another layout
+
+The defaults are the deployed host's. Each can be set in the environment:
+
+| Variable | Default |
+|---|---|
+| `DATA_ROOT` | `/data/docs-bridge-payload` (holds `docs/`, `state/`, `cache/`) |
+| `CONFIG` | `/data/docker/docs-bridge/config/config.yaml` |
+| `NET` | `docs-bridge-net` |
+| `ENGINE` | `sudo docker` (split on spaces) |
+| `IMAGE` | `localhost/ingest-worker:latest` |
+| `LOG_DIR` | `~/ingest-logs` |
+
+Arguments after the subject are passed to `$ENGINE run`:
+
+```bash
+ENGINE=podman DATA_ROOT=/srv/work CONFIG=/srv/work/config/config.yaml NET=mynet \
+    ./run-ingest.sh mysubject --security-opt label=disable -v /srv/pdfs:/data/docs/mysubject:ro
+```
+
+A local folder of PDFs on a fresh host, with its own Qdrant:
+[`../bundle/`](../bundle/).
 
 ## Resume after an interrupted Pass 2
 
