@@ -1,4 +1,4 @@
-"""Compare a reduced-precision export against its own fp32 graph, on the CUDA provider.
+"""Compare a reduced-precision export against its own fp32 graph, on one provider.
 
 The export's acceptance check, run on the GPU host right after the export (in the
 exporter image, `--gpus all`). It answers one question per model dir: does
@@ -17,6 +17,7 @@ with their 40 RRF candidates -- real chunk lengths, real vocabulary.
 NO CPU FALLBACK: only CUDAExecutionProvider is requested, and the script fails unless
 the session reports it. A CUDA/cuDNN mismatch otherwise makes onnxruntime run on CPU
 with a warning, and an fp16 graph on CPU is a different (and far slower) computation.
+All of the above is `--device cuda`, the default; `--device cpu` is below.
 
 Before that, FIDELITY: model.onnx against the HF model itself (torch fp32 on CPU, at
 the revision in meta.json, from the exporter's HF cache) on the first query's texts --
@@ -39,6 +40,16 @@ Bars (fixed here, not flags, so a run cannot quietly loosen them):
           tie (duplicate chunks score identically), so a 0.002 shift can reorder rank 6
           (FINDINGS.md finding 4). Whether a reordering matters is rerank_ab.py's call,
           with the fp32 judge over the deep pool.
+
+`--device cpu` (the CPU line, build-cpu-models.sh): CPUExecutionProvider only, and it
+is model.int8.onnx that is compared with model.onnx. Dynamic INT8 is lossy and its
+activation scales come from the batch, so a score depends on what it was batched with:
+the fp16 bars do not apply. Fidelity and fp32 padding stay binding. INT8 vs fp32 and
+INT8 solo vs batched are REPORTED, with one sanity bar that catches a broken
+quantisation: embed dense cosine mean >= 0.95, rerank median |logit delta| <= 0.5.
+fp32 is slow on CPU, so the work is limited (recorded in the JSON as `limits`): embed
+at most 64 texts spread over the length range, batch 8; rerank at most 3 queries with
+20 candidates each.
 """
 
 from __future__ import annotations
@@ -56,19 +67,32 @@ FIDELITY_COS_MIN = 0.9999
 FIDELITY_DELTA_MAX = 0.001
 RERANK_DELTA_MAX = 0.05
 TOP_K = 6
-VARIANTS = {"fp32": "model.onnx", "fp16": "model.fp16.onnx"}
+INT8_EMBED_COS_MEAN_MIN = 0.95
+INT8_RERANK_MEDIAN_MAX = 0.5
+CPU_EMBED_TEXTS, CPU_EMBED_BATCH = 64, 8
+CPU_QUERIES, CPU_CANDIDATES = 3, 20
+# The reduced variant each device checks against fp32.
+REDUCED = {"cuda": ("fp16", "model.fp16.onnx"), "cpu": ("int8", "model.int8.onnx")}
+PROVIDERS = {"cuda": "CUDAExecutionProvider", "cpu": "CPUExecutionProvider"}
+DEVICE = "cuda"  # set once by main() from --device
+
+
+def variants() -> dict:
+    return dict([("fp32", "model.onnx"), REDUCED[DEVICE]])
 
 
 def session(path: str):
     import onnxruntime as ort
 
-    if hasattr(ort, "preload_dlls"):
+    if DEVICE == "cuda" and hasattr(ort, "preload_dlls"):
         ort.preload_dlls()  # the CUDA/cuDNN libraries from the nvidia-* wheels
     so = ort.SessionOptions()
     so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-    s = ort.InferenceSession(path, sess_options=so, providers=["CUDAExecutionProvider"])
+    s = ort.InferenceSession(path, sess_options=so, providers=[PROVIDERS[DEVICE]])
     got = s.get_providers()
-    if not got or got[0] != "CUDAExecutionProvider":
+    if DEVICE == "cpu" and got != [PROVIDERS["cpu"]]:
+        raise SystemExit(f"{path}: session providers are {got}, not CPU only")
+    if not got or got[0] != PROVIDERS[DEVICE]:
         raise SystemExit(f"{path}: session providers are {got}, not CUDA -- refusing to "
                          "compare (onnxruntime fell back to CPU; check the driver, "
                          "--gpus, and the CUDA/cuDNN majors onnxruntime-gpu expects)")
@@ -117,14 +141,14 @@ def padding_rerank(s, tok, names, fx) -> float:
 
 
 def fidelity(kind: str, model_dir: str, meta: dict, fx: dict) -> float:
-    """ONNX fp32 (CUDA) vs the HF model in torch fp32 (CPU), on the first query's texts:
+    """ONNX fp32 (--device) vs the HF model in torch fp32 (CPU), on the first query's texts:
     embed -> min dense cosine, rerank -> max |logit delta|."""
     import torch
     from transformers import AutoModel, AutoModelForSequenceClassification, AutoTokenizer
 
     q = fx["queries"][0]
     texts = [c["text"] for c in q["candidates"][:8]]
-    s = session(os.path.join(model_dir, VARIANTS["fp32"]))
+    s = session(os.path.join(model_dir, variants()["fp32"]))
     names = {i.name for i in s.get_inputs()}
     hf = AutoTokenizer.from_pretrained(meta["model_id"], revision=meta["revision"])
     with torch.no_grad():
@@ -150,10 +174,15 @@ def fidelity(kind: str, model_dir: str, meta: dict, fx: dict) -> float:
 def check_embed(model_dir: str, fx: dict, batch: int) -> dict:
     texts = sorted({q["query"] for q in fx["queries"]}
                    | {c["text"] for q in fx["queries"] for c in q["candidates"]}, key=len)
+    low = REDUCED[DEVICE][0]
+    if DEVICE == "cpu" and len(texts) > CPU_EMBED_TEXTS:
+        # evenly spaced over the length-sorted list: shortest and longest included
+        texts = [texts[round(i * (len(texts) - 1) / (CPU_EMBED_TEXTS - 1))]
+                 for i in range(CPU_EMBED_TEXTS)]
     tok = tokenizer(model_dir, 8192)
     sp = np.load(os.path.join(model_dir, "sparse_linear.npz"))
     res, secs, pad = {}, {}, {}
-    for v, f in VARIANTS.items():
+    for v, f in variants().items():
         s = session(os.path.join(model_dir, f))
         names = {i.name for i in s.get_inputs()}
         s.run(None, feeds(tok.encode_batch(texts[:2]), names))  # warm-up: CUDA init
@@ -170,29 +199,40 @@ def check_embed(model_dir: str, fx: dict, batch: int) -> dict:
         res[v] = (np.concatenate(dense), sparse)
         pad[v] = padding_embed(s, tok, names, fx)
         del s
-    cos = np.sum(res["fp32"][0] * res["fp16"][0], axis=1)
-    sp_delta = max(float(np.max(np.abs(a - b))) for a, b in zip(res["fp32"][1], res["fp16"][1]))
+    cos = np.sum(res["fp32"][0] * res[low][0], axis=1)
+    sp_delta = max(float(np.max(np.abs(a - b))) for a, b in zip(res["fp32"][1], res[low][1]))
     sp_max = max(float(np.max(a)) for a in res["fp32"][1])
-    ok = bool(cos.min() >= EMBED_COS_MIN) and all(c >= EMBED_COS_MIN for c in pad.values())
+    if DEVICE == "cpu":
+        ok = bool(cos.mean() >= INT8_EMBED_COS_MEAN_MIN) and pad["fp32"] >= EMBED_COS_MIN
+        bar = (f"int8 dense_cos_mean >= {INT8_EMBED_COS_MEAN_MIN}, "
+               f"fp32 padding_cos_min >= {EMBED_COS_MIN}")
+    else:
+        ok = bool(cos.min() >= EMBED_COS_MIN) and all(c >= EMBED_COS_MIN for c in pad.values())
+        bar = f"dense_cos_min and padding_cos_min >= {EMBED_COS_MIN}"
     return {"texts": len(texts), "batch": batch,
             "dense_cos_min": float(cos.min()), "dense_cos_mean": float(cos.mean()),
             "sparse_weight_max_delta": sp_delta, "sparse_weight_max": sp_max,
             "padding_cos_min": pad,
             "seconds": secs,
-            "bar": f"dense_cos_min and padding_cos_min >= {EMBED_COS_MIN}", "pass": ok}
+            "bar": bar, "pass": ok}
 
 
 def check_rerank(model_dir: str, fx: dict) -> dict:
     max_length = fx["meta"]["baseline"]["max_length"]
     tok = tokenizer(model_dir, max_length)
     scores, secs, pad = {}, {}, {}
-    for v, f in VARIANTS.items():
+    low = REDUCED[DEVICE][0]
+    queries = fx["queries"]
+    if DEVICE == "cpu":
+        queries = [{**q, "candidates": q["candidates"][:CPU_CANDIDATES]}
+                   for q in queries[:CPU_QUERIES]]
+    for v, f in variants().items():
         s = session(os.path.join(model_dir, f))
         names = {i.name for i in s.get_inputs()}
         q0 = fx["queries"][0]
         s.run(None, feeds(tok.encode_batch([(q0["query"], "warm-up")]), names))
         scores[v], secs[v] = [], []
-        for q in fx["queries"]:
+        for q in queries:
             encs = tok.encode_batch([(q["query"], c["text"]) for c in q["candidates"]])
             out, dt = timed(s, feeds(encs, names))
             scores[v].append(out.reshape(-1))
@@ -200,19 +240,31 @@ def check_rerank(model_dir: str, fx: dict) -> dict:
         pad[v] = padding_rerank(s, tok, names, fx)
         del s
     per_query = []
-    for q, a, b in zip(fx["queries"], scores["fp32"], scores["fp16"]):
+    for q, a, b in zip(queries, scores["fp32"], scores[low]):
         top_a = list(np.argsort(-a)[:TOP_K])
         top_b = list(np.argsort(-b)[:TOP_K])
         per_query.append({"query": q["query"][:60], "max_delta": float(np.max(np.abs(a - b))),
                           "top6_identical": top_a == top_b})
+        if DEVICE == "cpu":
+            per_query[-1]["top6_overlap"] = len(set(top_a) & set(top_b)) / len(top_a)
     worst = max(p["max_delta"] for p in per_query)
     same = sum(p["top6_identical"] for p in per_query)
-    ok = worst <= RERANK_DELTA_MAX and all(d <= RERANK_DELTA_MAX for d in pad.values())
+    extra = {}
+    if DEVICE == "cpu":
+        median = float(np.median(np.abs(np.concatenate(scores["fp32"])
+                                        - np.concatenate(scores[low]))))
+        extra = {"median_delta": median,
+                 "top6_overlap_mean": statistics.mean(p["top6_overlap"] for p in per_query)}
+        ok = median <= INT8_RERANK_MEDIAN_MAX and pad["fp32"] <= RERANK_DELTA_MAX
+        bar = (f"int8 median_delta <= {INT8_RERANK_MEDIAN_MAX}, "
+               f"fp32 padding_max_delta <= {RERANK_DELTA_MAX}")
+    else:
+        ok = worst <= RERANK_DELTA_MAX and all(d <= RERANK_DELTA_MAX for d in pad.values())
+        bar = f"max_delta and padding_max_delta <= {RERANK_DELTA_MAX}"
     return {"queries": per_query, "max_delta": worst,
             "top6_identical": f"{same}/{len(per_query)}", "padding_max_delta": pad,
             "median_s_per_query": {v: statistics.median(t) for v, t in secs.items()},
-            "bar": f"max_delta and padding_max_delta <= {RERANK_DELTA_MAX}",
-            "pass": ok}
+            **extra, "bar": bar, "pass": ok}
 
 
 def main() -> int:
@@ -221,11 +273,18 @@ def main() -> int:
     ap.add_argument("--kind", required=True, choices=["embed", "rerank"])
     ap.add_argument("--model-dir", required=True)
     ap.add_argument("--fixture", required=True, help="the Gate 1 rerank fixture.json")
-    ap.add_argument("--batch", type=int, default=16, help="embed: texts per run")
+    ap.add_argument("--batch", type=int, default=16,
+                    help=f"embed: texts per run (--device cpu: always {CPU_EMBED_BATCH})")
+    ap.add_argument("--device", choices=["cuda", "cpu"], default="cuda",
+                    help="cuda: fp16 vs fp32 (default); cpu: int8 vs fp32")
     ap.add_argument("--json", dest="json_out", required=True)
     args = ap.parse_args()
+    global DEVICE
+    DEVICE = args.device
+    if DEVICE == "cpu":
+        args.batch = CPU_EMBED_BATCH
 
-    for f in VARIANTS.values():
+    for f in variants().values():
         if not os.path.exists(os.path.join(args.model_dir, f)):
             raise SystemExit(f"{args.model_dir}/{f} not found")
     fx = json.load(open(args.fixture))
@@ -241,9 +300,13 @@ def main() -> int:
                   f"{FIDELITY_COS_MIN if args.kind == 'embed' else FIDELITY_DELTA_MAX}; "
                   + res["bar"])
     res["pass"] = bool(res["pass"] and fid_ok)
+    if DEVICE == "cpu":
+        res["limits"] = ({"max_texts": CPU_EMBED_TEXTS, "batch": CPU_EMBED_BATCH}
+                         if args.kind == "embed" else
+                         {"max_queries": CPU_QUERIES, "max_candidates": CPU_CANDIDATES})
     res = {"kind": args.kind, "model_id": meta["model_id"], "revision": meta["revision"],
-           "files": {f: meta["files"][f]["sha256"] for f in VARIANTS.values()},
-           "onnxruntime": ort.__version__, "provider": "CUDAExecutionProvider",
+           "files": {f: meta["files"][f]["sha256"] for f in variants().values()},
+           "onnxruntime": ort.__version__, "provider": PROVIDERS[DEVICE],
            "fixture_created_utc": fx["meta"]["created_utc"], **res}
     with open(args.json_out, "w") as fh:
         json.dump(res, fh, indent=2)

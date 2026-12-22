@@ -22,10 +22,9 @@
 # reranker's fp32 export stays in --work: check_precision.py's reference, not served.
 set -euo pipefail
 
-# The pinned HF commits. Both models' last change is mid-2024; Gate 1's GPU runs and
-# the Mac mini's frozen INT8 models used these same commits (via `main`).
-BGE_M3_REV=5617a9f61b028005a4858fdac845db406aefb181
-RERANKER_REV=953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e
+# The pinned HF commits (BGE_M3_REV, RERANKER_REV), shared with the CPU build.
+# shellcheck source=revisions.sh
+. "$(dirname "$0")/revisions.sh"
 
 die() { echo "build-gpu-models.sh: $*" >&2; exit 1; }
 

@@ -2,10 +2,12 @@
 #
 # A TOOL image, never deployed. It holds no scripts and no models: the docs-bridge
 # checkout is mounted at /src and a work dir at /work, so what ran is the commit that
-# was checked out (tools/onnx-export/build-gpu-models.sh records it). Run with
-# `--gpus all`: check_precision.py runs the fp16 graph on the CUDA provider.
+# was checked out (tools/onnx-export/build-gpu-models.sh and build-cpu-models.sh record
+# it). The GPU build runs it with `--gpus all`: check_precision.py runs the fp16 graph
+# on the CUDA provider. The CPU build runs it on a host without a GPU, no `--gpus`:
+# check_precision.py --device cpu uses the CPU provider onnxruntime-gpu includes.
 #
-# x86_64 only -- it runs on the EC2 GPU host. torch is the +cpu wheel (an export needs
+# x86_64 only. torch is the +cpu wheel (an export needs
 # no GPU, and the CUDA torch would add ~4 GB); the CUDA libraries come with
 # onnxruntime-gpu's [cuda,cudnn] extras as nvidia-* wheels, CUDA 13 / cuDNN 9, which
 # the host's driver (595, CUDA 13.2) runs. No nvidia/cuda base image needed.
