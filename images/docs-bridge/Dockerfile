@@ -11,7 +11,8 @@
 #
 # Two TARGETS, chosen explicitly (`--target`; a build without one fails):
 #   runtime-cpu  INT8 embedder + reranker on CPU, linux/arm64 (the Mac mini) or
-#                linux/amd64; TARGETARCH picks the lock. MODELS_IMAGE: frozen-2026-09.
+#                linux/amd64; TARGETARCH picks the lock. MODELS_IMAGE: frozen-2026-09 or
+#                a cpu-<yyyy-mm> tag.
 #   runtime-gpu  the fp16 reranker on CUDA, linux/amd64 (EC2), from a GPU models tag:
 #       docker build -f images/docs-bridge/Dockerfile --target runtime-gpu \
 #           --build-arg MODELS_IMAGE=localhost/docs-bridge-models:gpu-2026-10 \
@@ -64,6 +65,12 @@ COPY --from=models /opt/bge-reranker-onnx/model.int8.onnx \
                    /opt/bge-reranker-onnx/tokenizer.json \
                    /opt/bge-reranker-onnx/meta.json \
                    /opt/bge-reranker-onnx/
+# The models manifest, when the models image has one (frozen-2026-09 does not, and a
+# COPY of a missing file fails the build).
+RUN --mount=type=bind,from=models,source=/opt,target=/models-opt \
+    if [ -f /models-opt/docs-bridge-models.json ]; then \
+        cp /models-opt/docs-bridge-models.json /opt/docs-bridge-models.json; \
+    fi
 COPY pyproject.toml ./
 COPY src ./src
 RUN pip install --no-cache-dir --no-deps .

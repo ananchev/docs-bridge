@@ -56,8 +56,12 @@ def installed_build() -> str:
     return builds[0]
 
 
-def open_session(path: str, device: str, threads: int | None = None):
-    """An InferenceSession on `device` ('cpu' | 'cuda'), or an exception that says why not."""
+def open_session(path: str, device: str, threads: int | None = None,
+                 cpu_mem_arena: bool = True):
+    """An InferenceSession on `device` ('cpu' | 'cuda'), or an exception that says why not.
+
+    `cpu_mem_arena` False switches off onnxruntime's CPU memory arena for this session,
+    which otherwise keeps the largest working memory any run has needed."""
     import onnxruntime as ort
 
     if device not in PROVIDERS:
@@ -72,6 +76,8 @@ def open_session(path: str, device: str, threads: int | None = None):
     if threads:
         so.intra_op_num_threads = threads
     so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+    if not cpu_mem_arena:
+        so.enable_cpu_mem_arena = False
     want = PROVIDERS[device]
     session = ort.InferenceSession(path, sess_options=so, providers=[want])
     got = session.get_providers()

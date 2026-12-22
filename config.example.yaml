@@ -68,6 +68,11 @@ rerank:
   precision: fp16                     # cpu: int8 | fp32;  cuda: fp16 | fp32
   bucket: 8                           # 0 = one batch; N = length-sorted sub-batches of N
                                       # (EC2: 8; CPU INT8: 0 -- bucketing moves INT8 scores)
+  # OPTIONAL, to bound reranker memory on the CPU (docs/configuration.md):
+  # batch_size: 8                     # 0 (default) = one batch; N = sub-batches of N in
+                                      # candidate order; not with bucket > 0
+  # cpu_mem_arena: false              # default true; cpu only: false = no onnxruntime
+                                      # memory arena for the reranker
   concurrency: 1                      # reranks at once; other searches queue (one T4: 1)
   max_length: 512                     # truncates each (query, passage) pair
   top_n: 30                           # rerank this many fused candidates, then cut to k

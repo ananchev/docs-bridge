@@ -125,7 +125,12 @@ class RerankCfg:
       bucket     0 = one batch; N = length-sorted sub-batches of N (rerank.py)
       concurrency  reranks allowed to run at once (a semaphore in search.py): the
                  searches in the threadpool queue for it instead of oversubscribing
-                 the GPU or the cores (plan §6.1; one T4: 1)"""
+                 the GPU or the cores (plan §6.1; one T4: 1)
+    OPTIONAL, both there to bound the reranker's memory on the CPU (rerank.py):
+      batch_size     0 (default) = one batch; N = sub-batches of N in the candidates'
+                     original order. Refused together with bucket > 0.
+      cpu_mem_arena  true (default, onnxruntime's own) | false: no CPU memory arena
+                     for the reranker session. Refused with device: cuda."""
     device: str
     precision: str
     bucket: int
@@ -140,6 +145,8 @@ class RerankCfg:
     # cost). Bigger than top_n so cross-pool hits aren't squeezed out; single-pool
     # search still uses top_n unchanged.
     multi_top_n: int = 60
+    batch_size: int = 0            # 0 = one batch; N = original-order sub-batches
+    cpu_mem_arena: bool = True     # device cpu only
 
 
 @dataclass
@@ -370,6 +377,20 @@ def _rerank(raw: dict, path: str) -> RerankCfg:
     if not isinstance(cfg.concurrency, int) or isinstance(cfg.concurrency, bool) \
             or cfg.concurrency < 1:
         raise ValueError(f"rerank.concurrency {cfg.concurrency!r} in {path}: a positive int")
+    if not isinstance(cfg.batch_size, int) or isinstance(cfg.batch_size, bool) \
+            or cfg.batch_size < 0:
+        raise ValueError(f"rerank.batch_size {cfg.batch_size!r} in {path}: 0 or a "
+                         f"positive int")
+    if cfg.batch_size and cfg.bucket:
+        raise ValueError(f"rerank.batch_size {cfg.batch_size} with rerank.bucket "
+                         f"{cfg.bucket} in {path}: one or the other -- set one to 0")
+    if "cpu_mem_arena" in raw:
+        if not isinstance(cfg.cpu_mem_arena, bool):
+            raise ValueError(f"rerank.cpu_mem_arena {cfg.cpu_mem_arena!r} in {path}: "
+                             f"true or false")
+        if cfg.device == "cuda":
+            raise ValueError(f"rerank.cpu_mem_arena in {path}: meaningless with "
+                             f"rerank.device cuda -- remove")
     return cfg
 
 

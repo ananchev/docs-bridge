@@ -1,0 +1,51 @@
+# docs-bridge server config for the CPU INT8 line (the runtime-cpu image).
+#
+# An EXAMPLE, complete except for two keys the deploying role adds:
+#
+#   manifest_path: /data/state/manifest.sqlite
+#   subjects:                      # at least one; parse: rules are REQUIRED
+#     - name: teamcenter
+#       dir: /data/docs/teamcenter
+#       collection: teamcenter
+#       description: what this corpus is (shown to the model)     # optional
+#       parse: [{match: "*", profile: text}]
+#
+# Every key: docs/configuration.md. Mounted at /config/config.yaml.
+
+embed:                          # queries are embedded in this process
+  mode: local
+  device: cpu
+  precision: int8
+  model_dir: /opt/bge-m3-onnx
+
+rerank:
+  enabled: true
+  model_dir: /opt/bge-reranker-onnx
+  device: cpu
+  precision: int8
+  bucket: 0                     # length-sorted sub-batches: not with batch_size
+  batch_size: 8                 # bounds memory: sub-batches in candidate order
+  cpu_mem_arena: true           # false: do not keep the peak working memory
+  concurrency: 1                # reranks at once
+  max_length: 384
+  top_n: 30
+  multi_top_n: 60               # search across several subjects
+
+server:
+  search_timeout_s: 60          # keep it below the MCP client's own timeout
+  host: 0.0.0.0
+  port: 8080
+  default_k: 6
+  prefetch_limit: 50
+
+qdrant:
+  host: qdrant
+  port: 6333
+  on_disk_vectors: true
+  quantization: scalar
+
+# The server never parses, but the loader requires both sections.
+parse:
+  device: cpu
+parse_profiles:
+  text: {ocr: false, picture_text: false}

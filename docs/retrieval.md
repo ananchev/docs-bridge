@@ -49,6 +49,12 @@ sees the query and passage *together*, so it is the real quality lever — and t
 expensive one. That is why it runs only over the pooled top candidates, not the
 whole collection. The top `k` by rerank score are returned.
 
+By default all candidates are scored as one batch. `rerank.bucket` (length-sorted
+sub-batches, for speed) or `rerank.batch_size` (sub-batches in candidate order, to
+bound memory) splits them, and `rerank.cpu_mem_arena: false` stops onnxruntime from
+keeping its peak working memory on the CPU. Under dynamic INT8, splitting changes the
+scores. See [configuration.md](configuration.md#rerank-server-only).
+
 If reranking is disabled (`rerank.enabled: false`), the server falls back to the
 RRF fusion score for ordering.
 

@@ -19,6 +19,21 @@ sub-batch pads only to its own longest pair, which cut padding — 60% of the FL
 the fixture — and halved fp16 latency on the T4 (Gate 1; 0.89 -> 0.40 s/search on ORT
 CUDA, Gate 1 measurements). Under dynamic INT8 it moves scores (activation
 scales are per batch), so the CPU INT8 line runs with bucket 0.
+
+Memory: onnxruntime needs working memory for the whole batch at once, and its CPU
+memory arena keeps the largest it has needed, so scoring all top_n pairs in one batch
+costs gigabytes of RAM on the CPU line. Two settings bound it:
+
+`batch_size` > 0 scores the candidates in sub-batches of that size in their ORIGINAL
+order (no sorting by length), each padded only to its own longest pair. It excludes
+`bucket`. Under dynamic INT8 the logits are NOT those of the single batch: activation
+scales are computed per batch tensor, so a different batch composition (and padding
+width) gives different scores, and the ranking can differ. fp32 differs by float
+noise only.
+
+`cpu_mem_arena` False turns the CPU memory arena off for this session
+(ort_session.open_session), so a run's working memory is released after it instead of
+being kept at its peak. The arithmetic is unchanged.
 """
 
 from __future__ import annotations
@@ -45,11 +60,16 @@ class OnnxReranker:
         bucket: int,
         max_length: int,
         threads: int | None = None,
+        batch_size: int = 0,
+        cpu_mem_arena: bool = True,
     ) -> None:
         from tokenizers import Tokenizer
 
         if precision not in FILES:
             raise ValueError(f"precision {precision!r}: expected one of {', '.join(FILES)}")
+        if batch_size and bucket:
+            raise ValueError(f"batch_size {batch_size} and bucket {bucket}: one or the "
+                             f"other -- two ways to cut the candidates into sub-batches")
         onnx_path = os.path.join(model_dir, FILES[precision])
         if not os.path.exists(onnx_path):
             raise FileNotFoundError(
@@ -58,13 +78,16 @@ class OnnxReranker:
             )
         meta = json.load(open(os.path.join(model_dir, "meta.json")))
         log.info(
-            "loading ONNX reranker %s (%s on %s, bucket=%s, %s@%s)",
-            onnx_path, precision, device, bucket,
+            "loading ONNX reranker %s (%s on %s, bucket=%s, batch_size=%s, "
+            "cpu_mem_arena=%s, %s@%s)",
+            onnx_path, precision, device, bucket, batch_size, cpu_mem_arena,
             meta.get("model_id"), str(meta.get("revision"))[:12],
         )
-        self.session = open_session(onnx_path, device, threads)
+        self.session = open_session(onnx_path, device, threads,
+                                    cpu_mem_arena=cpu_mem_arena)
         self._input_names = {i.name for i in self.session.get_inputs()}
         self.bucket = bucket
+        self.batch_size = batch_size
 
         self.tokenizer = Tokenizer.from_file(os.path.join(model_dir, "tokenizer.json"))
         self.tokenizer.enable_truncation(max_length=max_length)
@@ -88,16 +111,19 @@ class OnnxReranker:
         encs = self.tokenizer.encode_batch([(query, p) for p in passages])
         input_ids = np.array([e.ids for e in encs], dtype=np.int64)
         attn = np.array([e.attention_mask for e in encs], dtype=np.int64)
-        if not self.bucket:
+        if not (self.bucket or self.batch_size):
             return self._run(input_ids, attn).tolist()
 
         # Padding is on the right, so a sub-batch is the same rows cut to its own
         # longest pair -- identical tokens to encoding the sub-batch on its own.
         lens = attn.sum(axis=1)
-        order = np.argsort(lens, kind="stable")
+        if self.bucket:
+            order, size = np.argsort(lens, kind="stable"), self.bucket
+        else:  # batch_size: the candidates as they came
+            order, size = np.arange(len(passages)), self.batch_size
         out = np.empty(len(passages), dtype=np.float32)
-        for i in range(0, len(order), self.bucket):
-            idx = order[i:i + self.bucket]
+        for i in range(0, len(order), size):
+            idx = order[i:i + size]
             width = int(lens[idx].max())
             out[idx] = self._run(input_ids[idx, :width], attn[idx, :width])
         return out.tolist()

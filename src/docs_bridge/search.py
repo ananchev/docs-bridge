@@ -79,6 +79,8 @@ class Searcher:
                 precision=self.cfg.rerank.precision,
                 bucket=self.cfg.rerank.bucket,
                 max_length=self.cfg.rerank.max_length,
+                batch_size=self.cfg.rerank.batch_size,
+                cpu_mem_arena=self.cfg.rerank.cpu_mem_arena,
             )
         return self._reranker
 

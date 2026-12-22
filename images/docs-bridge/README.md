@@ -11,7 +11,7 @@ There is no default target and no default `MODELS_IMAGE`; a build without either
 
 | Target | Arch | Lock | Models | Rerank config |
 |---|---|---|---|---|
-| `runtime-cpu` | arm64 (Mac mini) or amd64 | `requirements-<arch>.lock` (`onnxruntime`) | `frozen-2026-09`: INT8 bge-m3 + reranker | `device: cpu, precision: int8, bucket: 0` |
+| `runtime-cpu` | arm64 (Mac mini) or amd64 | `requirements-<arch>.lock` (`onnxruntime`) | `frozen-2026-09` or a `cpu-<yyyy-mm>` tag: INT8 bge-m3 + reranker | `device: cpu, precision: int8, bucket: 0` |
 | `runtime-gpu` | amd64 only | `requirements-amd64-gpu.lock` (`onnxruntime-gpu[cuda,cudnn]`) | a GPU tag, e.g. `gpu-2026-10`: the fp16 reranker only | `device: cuda, precision: fp16, bucket: 8` |
 
 The embed config goes with the target: `runtime-cpu` embeds queries in-process
@@ -29,6 +29,36 @@ docker run --gpus all -v <dir with config.yaml>:/config:ro -e DOCS_BRIDGE_TOKEN=
 
 Locks come from `images/lock.sh`, which also refuses a GPU lock holding the CPU
 `onnxruntime` too, or a different onnxruntime version than the CPU locks.
+
+## Ship the CPU image
+
+An amd64 `runtime-cpu` image, built from a clean checkout and carried to the target
+host as a file. The label `tcai.src` records the commit it was built from.
+
+```bash
+test -z "$(git status --porcelain)" || { echo "checkout not clean" >&2; exit 1; }
+MODELS_TAG=cpu-<yyyy-mm>                 # the models image to build from
+COMMIT=$(git rev-parse HEAD)
+IMAGE=localhost/docs-bridge:cpu-$(git rev-parse --short HEAD)
+
+podman build --platform linux/amd64 -f images/docs-bridge/Dockerfile \
+    --target runtime-cpu \
+    --build-arg MODELS_IMAGE=localhost/docs-bridge-models:$MODELS_TAG \
+    --label tcai.src=$COMMIT -t $IMAGE .
+podman image inspect --format '{{index .Labels "tcai.src"}}' $IMAGE   # = $COMMIT
+podman save -o docs-bridge-cpu.tar $IMAGE
+```
+
+On the target host:
+
+```bash
+podman load -i docs-bridge-cpu.tar       # prints the loaded image name
+podman image inspect --format '{{index .Labels "tcai.src"}}' <loaded image>
+```
+
+A server config for this image: [server-config.cpu.yaml](server-config.cpu.yaml); add
+`subjects` and `manifest_path` to it. For the reranker's memory settings in it
+(`rerank.batch_size`, `rerank.cpu_mem_arena`), see FINDINGS 4.
 
 ## Startup checks
 
