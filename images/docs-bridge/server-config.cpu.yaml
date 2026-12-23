@@ -24,8 +24,8 @@ rerank:
   device: cpu
   precision: int8
   bucket: 0                     # length-sorted sub-batches: not with batch_size
-  batch_size: 8                 # bounds memory: sub-batches in candidate order
-  cpu_mem_arena: true           # false: do not keep the peak working memory
+  batch_size: 1                 # one pair at a time: least memory, fastest (FINDINGS 4)
+  cpu_mem_arena: true           # false saves little at batch_size 1 (FINDINGS 4)
   concurrency: 1                # reranks at once
   max_length: 384
   top_n: 30
