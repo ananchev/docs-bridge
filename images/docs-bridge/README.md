@@ -11,7 +11,7 @@ There is no default target and no default `MODELS_IMAGE`; a build without either
 
 | Target | Arch | Lock | Models | Rerank config |
 |---|---|---|---|---|
-| `runtime-cpu` | arm64 (Mac mini) or amd64 | `requirements-<arch>.lock` (`onnxruntime`) | `frozen-2026-09` or a `cpu-<yyyy-mm>` tag: INT8 bge-m3 + reranker | `device: cpu, precision: int8, bucket: 0` |
+| `runtime-cpu` | arm64 (Mac mini) or amd64 | `requirements-<arch>.lock` (`onnxruntime`) | `frozen-2026-09` or a `cpu-<yyyy-mm>` tag: INT8 bge-m3 + reranker | `device: cpu, precision: int8, bucket: 0`, on amd64 `batch_size: 1` (FINDINGS 4) |
 | `runtime-gpu` | amd64 only | `requirements-amd64-gpu.lock` (`onnxruntime-gpu[cuda,cudnn]`) | a GPU tag, e.g. `gpu-2026-10`: the fp16 reranker only | `device: cuda, precision: fp16, bucket: 8` |
 
 The embed config goes with the target: `runtime-cpu` embeds queries in-process

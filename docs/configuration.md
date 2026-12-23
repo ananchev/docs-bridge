@@ -110,7 +110,7 @@ nothing. Documents ingested before profiles existed count as
 | `device` | **required** | `cpu` \| `cuda` (CUDA provider only, never a CPU fallback). |
 | `precision` | **required** | `cpu`: `int8` \| `fp32`; `cuda`: `fp16` \| `fp32`. The old `int8` key is refused. |
 | `bucket` | **required** | `0` = one batch; `N` = length-sorted sub-batches of N (EC2: 8; CPU INT8: 0 — bucketing moves INT8 scores). |
-| `batch_size` | `0` | `0` = one batch; `N` = sub-batches of N in the candidates' original order, each padded to its own longest pair: bounds the reranker's working memory. Refused with `bucket` > 0. Under INT8 the scores, and possibly the ranking, differ from the single batch (activation scales are per batch). |
+| `batch_size` | `0` | `0` = one batch; `N` = sub-batches of N in the candidates' original order, each padded to its own longest pair: bounds the reranker's working memory. Refused with `bucket` > 0. Under INT8 the scores, and possibly the ranking, differ from the single batch (activation scales are per batch). CPU INT8 on amd64: `1` measured best (`images/docs-bridge/FINDINGS.md` 4). |
 | `cpu_mem_arena` | `true` | `false` switches off onnxruntime's CPU memory arena for the reranker session only, so memory is not held at its peak between searches. Refused with `device: cuda`. |
 | `concurrency` | **required** | Reranks allowed at once; further searches queue for a slot instead of oversubscribing the GPU or the cores (one T4: `1`). |
 | `enabled` | `true` | Off → results ordered by RRF fusion score. |

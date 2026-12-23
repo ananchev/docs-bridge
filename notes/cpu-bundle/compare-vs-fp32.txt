@@ -1,0 +1,51 @@
+reference fp32
+  memory GiB: peak 2.00, after last round 2.00 (anon 1.99), VmHWM 2.15; s/query median 22.22 max 34.73
+
+b0-on vs fp32 (7 non-control queries)
+  top-1 same 6/7, top-3 ordered identical 6/7
+  top-5 set: mean Jaccard 0.823, slots changed 4/35
+  top-6 set: mean Jaccard 0.741, slots changed 7/42
+  |logit delta| max 0.9064, median 0.2231
+  memory GiB: peak 2.46, after last round 2.46 (anon 2.45), VmHWM 2.49; s/query median 5.30 max 8.13
+
+b8-on vs fp32 (7 non-control queries)
+  top-1 same 5/7, top-3 ordered identical 4/7
+  top-5 set: mean Jaccard 0.750, slots changed 6/35
+  top-6 set: mean Jaccard 0.886, slots changed 4/42
+  |logit delta| max 1.1432, median 0.1983
+  memory GiB: peak 1.24, after last round 1.24 (anon 1.24), VmHWM 1.27; s/query median 4.57 max 5.76
+
+b4-on vs fp32 (7 non-control queries)
+  top-1 same 5/7, top-3 ordered identical 4/7
+  top-5 set: mean Jaccard 0.776, slots changed 5/35
+  top-6 set: mean Jaccard 0.847, slots changed 4/42
+  |logit delta| max 1.1160, median 0.1932
+  memory GiB: peak 1.06, after last round 1.05 (anon 1.05), VmHWM 1.09; s/query median 3.94 max 6.35
+
+b1-on vs fp32 (7 non-control queries)
+  top-1 same 6/7, top-3 ordered identical 5/7
+  top-5 set: mean Jaccard 0.823, slots changed 4/35
+  top-6 set: mean Jaccard 0.816, slots changed 5/42
+  |logit delta| max 0.8090, median 0.2030
+  memory GiB: peak 0.97, after last round 0.97 (anon 0.97), VmHWM 1.00; s/query median 1.87 max 3.72
+
+k8-on vs fp32 (7 non-control queries)
+  top-1 same 6/7, top-3 ordered identical 6/7
+  top-5 set: mean Jaccard 0.823, slots changed 4/35
+  top-6 set: mean Jaccard 0.864, slots changed 4/42
+  |logit delta| max 0.8238, median 0.1589
+  memory GiB: peak 1.21, after last round 1.20 (anon 1.20), VmHWM 1.24; s/query median 2.04 max 2.76
+
+new-b0 vs fp32 (7 non-control queries)
+  top-1 same 6/7, top-3 ordered identical 4/7
+  top-5 set: mean Jaccard 0.857, slots changed 3/35
+  top-6 set: mean Jaccard 0.918, slots changed 2/42
+  |logit delta| max 1.2252, median 0.2007
+  memory GiB: peak 3.27, after last round 3.27 (anon 2.75), VmHWM 2.79; s/query median 11.47 max 11.75
+
+new-b1 vs fp32 (7 non-control queries)
+  top-1 same 6/7, top-3 ordered identical 5/7
+  top-5 set: mean Jaccard 0.823, slots changed 4/35
+  top-6 set: mean Jaccard 0.888, slots changed 3/42
+  |logit delta| max 0.8618, median 0.1936
+  memory GiB: peak 0.95, after last round 0.95 (anon 0.91), VmHWM 0.95; s/query median 3.28 max 5.60

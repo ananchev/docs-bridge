@@ -1,0 +1,129 @@
+{
+  "tag": "cpu-2026-12",
+  "docs_bridge_commit": "7c049dc8c6a82ce5d3d36a0eba54db4f65e22a66",
+  "exporter_image": "localhost/docs-bridge-models-export:7c049dc8c6a8",
+  "models": {
+    "bge-m3-onnx": {
+      "model_id": "BAAI/bge-m3",
+      "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+      "files": {
+        "meta.json": {
+          "sha256": "cd3d3cfc6df8b0559a7a65ca25c0eac60ba1b9cf659b97856c4ae2d8c2918b37",
+          "bytes": 1540
+        },
+        "model.int8.onnx": {
+          "sha256": "d4dc2a7923fdc082f446793ef6ae2beb9afcd82efca02d531b68eaeb8cc2a3a4",
+          "bytes": 568508188
+        },
+        "sparse_linear.npz": {
+          "sha256": "31eec453b1bed92daefc6f5df8f0bf7c32361285a1a5d977004cd88bf2362fa2",
+          "bytes": 4606
+        },
+        "tokenizer.json": {
+          "sha256": "5df1f55d60c9705a501ab9a75550728625740741fe4be308dac4806c16b7d51d",
+          "bytes": 17098085
+        }
+      },
+      "toolchain": {
+        "torch": "2.14.0+cpu",
+        "transformers": "5.17.0",
+        "onnx": "1.23.2",
+        "onnxconverter-common": "1.16.0",
+        "onnxruntime-gpu": "1.30.0",
+        "tokenizers": "0.23.2",
+        "numpy": "2.4.6"
+      }
+    },
+    "bge-reranker-onnx": {
+      "model_id": "BAAI/bge-reranker-v2-m3",
+      "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+      "files": {
+        "meta.json": {
+          "sha256": "c4d79189b91c206a311ba5c43e8c26078684383a6a09e80a745199de053b2c7a",
+          "bytes": 1391
+        },
+        "model.int8.onnx": {
+          "sha256": "9928cae68b5007bd22913bd01778caa83794078544ec505c4197d4fdc828ab8d",
+          "bytes": 569651274
+        },
+        "tokenizer.json": {
+          "sha256": "5df1f55d60c9705a501ab9a75550728625740741fe4be308dac4806c16b7d51d",
+          "bytes": 17098085
+        }
+      },
+      "toolchain": {
+        "torch": "2.14.0+cpu",
+        "transformers": "5.17.0",
+        "onnx": "1.23.2",
+        "onnxconverter-common": "1.16.0",
+        "onnxruntime-gpu": "1.30.0",
+        "tokenizers": "0.23.2",
+        "numpy": "2.4.6"
+      }
+    }
+  },
+  "check_embed": {
+    "kind": "embed",
+    "model_id": "BAAI/bge-m3",
+    "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "files": {
+      "model.onnx": "f5e334af8ec4f1b8942b8f5ea6cb808c0df7a9aad4eb69b0200e607d817dea99",
+      "model.int8.onnx": "d4dc2a7923fdc082f446793ef6ae2beb9afcd82efca02d531b68eaeb8cc2a3a4"
+    },
+    "onnxruntime": "1.30.0",
+    "provider": "CPUExecutionProvider",
+    "fixture_created_utc": "2026-12-23T00:00:00Z",
+    "texts": 64,
+    "batch": 8,
+    "dense_cos_min": 0.9678075909614563,
+    "dense_cos_mean": 0.9761704206466675,
+    "sparse_weight_max_delta": 0.13935047388076782,
+    "sparse_weight_max": 0.3515872359275818,
+    "padding_cos_min": {
+      "fp32": 0.9999999403953552,
+      "int8": 0.9775912165641785
+    },
+    "seconds": {
+      "fp32": 40.47966784000005,
+      "int8": 17.644539002999636
+    },
+    "bar": "fidelity cos >= 0.9999; int8 dense_cos_mean >= 0.95, fp32 padding_cos_min >= 0.999",
+    "pass": true,
+    "fidelity_vs_torch_fp32": 0.9999999403953552,
+    "limits": {
+      "max_texts": 64,
+      "batch": 8
+    }
+  },
+  "check_rerank": {
+    "kind": "rerank",
+    "model_id": "BAAI/bge-reranker-v2-m3",
+    "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "files": {
+      "model.onnx": "a193aee89e3669c4aba06c97c45dc5d87663f07d0a953ff8633073ffb5b95cc6",
+      "model.int8.onnx": "9928cae68b5007bd22913bd01778caa83794078544ec505c4197d4fdc828ab8d"
+    },
+    "onnxruntime": "1.30.0",
+    "provider": "CPUExecutionProvider",
+    "fixture_created_utc": "2026-12-23T00:00:00Z",
+    "max_delta": 0.9985837936401367,
+    "top6_identical": "0/3",
+    "padding_max_delta": {
+      "fp32": 0.0,
+      "int8": 0.5525250434875488
+    },
+    "median_s_per_query": {
+      "fp32": 20.95373420399983,
+      "int8": 9.83790929099996
+    },
+    "median_delta": 0.18993496894836426,
+    "top6_overlap_mean": 0.9444444444444444,
+    "bar": "fidelity |delta| <= 0.001; int8 median_delta <= 0.5, fp32 padding_max_delta <= 0.05",
+    "pass": true,
+    "fidelity_vs_torch_fp32": 4.947185516357422e-06,
+    "limits": {
+      "max_queries": 3,
+      "max_candidates": 20
+    }
+  }
+}

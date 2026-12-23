@@ -79,3 +79,17 @@ the scripts pass `dynamo=False` and get a DeprecationWarning.
 **Resolution:** kept for now — it is the exporter every model dir so far came from.
 When it is removed, switching exporter produces a different graph, i.e. a new model
 identity: re-run both checks and treat bge-m3 as a re-embed.
+
+### 9. Dynamic INT8 is byte-reproducible, but not the frozen CPU tag
+`cpu-2026-12` was built twice on 2026-12-23 on one amd64 host, each from its own clone, an
+exporter image built with `--no-cache` and an empty HF cache: all 13 files of both model
+dirs, fp32 and INT8, have the same sha256 (`compare_models.py`). About 10 minutes a build
+on 8 vCPU.
+**Resolution:** a lost CPU tag can be rebuilt from its commit, checked against its recorded
+manifest. Not tested: another CPU type or another exporter lock; compare the sha256s.
+
+`frozen-2026-09` holds other bytes from the same HF weights, made by an older toolchain:
+`model.int8.onnx` of both models and both `tokenizer.json` differ; the sparse head is the
+same. On 56 real texts the token ids are identical and INT8 dense vectors agree to cosine
+0.991 mean, 0.982 min. That is close, but a different embedder: a collection stamped with
+the frozen model needs a server built from it, or a re-embed.

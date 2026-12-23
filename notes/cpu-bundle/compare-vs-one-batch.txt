@@ -1,0 +1,58 @@
+reference b0-on
+  memory GiB: peak 2.46, after last round 2.46 (anon 2.45), VmHWM 2.49; s/query median 5.30 max 8.13
+
+b0-off vs b0-on (7 non-control queries)
+  top-1 same 7/7, top-3 ordered identical 7/7
+  top-5 set: mean Jaccard 1.000, slots changed 0/35
+  top-6 set: mean Jaccard 1.000, slots changed 0/42
+  |logit delta| max 0.0000, median 0.0000
+  memory GiB: peak 2.44, after last round 1.78 (anon 1.77), VmHWM 2.46; s/query median 5.46 max 8.36
+
+b8-on vs b0-on (7 non-control queries)
+  top-1 same 4/7, top-3 ordered identical 3/7
+  top-5 set: mean Jaccard 0.716, slots changed 7/35
+  top-6 set: mean Jaccard 0.722, slots changed 8/42
+  |logit delta| max 0.8964, median 0.2010
+  memory GiB: peak 1.24, after last round 1.24 (anon 1.24), VmHWM 1.27; s/query median 4.57 max 5.76
+
+b8-off vs b0-on (7 non-control queries)
+  top-1 same 4/7, top-3 ordered identical 3/7
+  top-5 set: mean Jaccard 0.716, slots changed 7/35
+  top-6 set: mean Jaccard 0.722, slots changed 8/42
+  |logit delta| max 0.8964, median 0.2010
+  memory GiB: peak 1.64, after last round 1.47 (anon 1.47), VmHWM 1.67; s/query median 5.49 max 7.60
+
+b4-on vs b0-on (7 non-control queries)
+  top-1 same 5/7, top-3 ordered identical 4/7
+  top-5 set: mean Jaccard 0.707, slots changed 7/35
+  top-6 set: mean Jaccard 0.765, slots changed 6/42
+  |logit delta| max 1.0155, median 0.2085
+  memory GiB: peak 1.06, after last round 1.05 (anon 1.05), VmHWM 1.09; s/query median 3.94 max 6.35
+
+b4-off vs b0-on (7 non-control queries)
+  top-1 same 5/7, top-3 ordered identical 4/7
+  top-5 set: mean Jaccard 0.707, slots changed 7/35
+  top-6 set: mean Jaccard 0.765, slots changed 6/42
+  |logit delta| max 1.0155, median 0.2085
+  memory GiB: peak 1.59, after last round 0.97 (anon 0.96), VmHWM 1.62; s/query median 4.15 max 4.83
+
+b1-on vs b0-on (7 non-control queries)
+  top-1 same 7/7, top-3 ordered identical 6/7
+  top-5 set: mean Jaccard 0.810, slots changed 4/35
+  top-6 set: mean Jaccard 0.765, slots changed 6/42
+  |logit delta| max 0.8271, median 0.1629
+  memory GiB: peak 0.97, after last round 0.97 (anon 0.97), VmHWM 1.00; s/query median 1.87 max 3.72
+
+b1-off vs b0-on (7 non-control queries)
+  top-1 same 7/7, top-3 ordered identical 6/7
+  top-5 set: mean Jaccard 0.810, slots changed 4/35
+  top-6 set: mean Jaccard 0.765, slots changed 6/42
+  |logit delta| max 0.8271, median 0.1629
+  memory GiB: peak 1.05, after last round 0.88 (anon 0.88), VmHWM 1.08; s/query median 2.91 max 3.99
+
+k8-on vs b0-on (7 non-control queries)
+  top-1 same 7/7, top-3 ordered identical 7/7
+  top-5 set: mean Jaccard 0.741, slots changed 6/35
+  top-6 set: mean Jaccard 0.765, slots changed 6/42
+  |logit delta| max 0.9072, median 0.1580
+  memory GiB: peak 1.21, after last round 1.20 (anon 1.20), VmHWM 1.24; s/query median 2.04 max 2.76
