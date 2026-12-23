@@ -174,9 +174,11 @@ mv "$CONFIG.tmp" "$CONFIG"
 
 # --- Qdrant ----------------------------------------------------------------------
 say "Qdrant $QNAME on 127.0.0.1:$PORT"
+# 9>&-: the container's monitor process outlives this script; holding the lock's
+# descriptor it would keep the work dir locked, and refuse every re-run.
 has_network || "${engine[@]}" network create "$NET" >/dev/null || die "could not create network $NET"
 if has_container; then
-  "${engine[@]}" start "$QNAME" >/dev/null || die "could not start $QNAME"
+  "${engine[@]}" start "$QNAME" >/dev/null 9>&- || die "could not start $QNAME"
   echo "reusing the existing container"
   bound=$("${engine[@]}" port "$QNAME" 6333/tcp)
   [ "$bound" = "127.0.0.1:$PORT" ] \
@@ -184,7 +186,7 @@ if has_container; then
 else
   "${engine[@]}" run -d --pull=never --name "$QNAME" --network "$NET" \
     --network-alias qdrant -p "127.0.0.1:$PORT:6333" \
-    -v "$WORK/qdrant:/qdrant/storage:z" "$QDRANT_IMAGE" >/dev/null \
+    -v "$WORK/qdrant:/qdrant/storage:z" "$QDRANT_IMAGE" >/dev/null 9>&- \
     || die "could not start Qdrant"
 fi
 QURL="http://127.0.0.1:$PORT"
