@@ -74,5 +74,7 @@ sending a response`. Qdrant closes an idle connection after about 5 s, and the c
 send on it at that moment. Reproduced: idle gaps of 4.99 and 4.995 s failed in 3 of 240
 calls; gaps of 2-4.98 s and 5-5.5 s in 0 of 1020. It needs searches that follow each other
 at that interval, which back-to-back 5 s searches do.
-**Open:** older than the settings above and not fixed here. Closing idle client
-connections earlier than Qdrant does, or one retry of the read, would remove it.
+**Resolution:** httpx, under the Qdrant client, also drops idle connections after 5 s by
+default, so both ends let go at the same moment. `qdrant_io.connect` now drops them after
+2 s. Measured 2026-12-25 against Qdrant 1.18.2 at gaps of 4.986-5.0 s: 12 of 7200 calls
+failed before, 0 of 7200 after.
