@@ -20,6 +20,7 @@ import logging
 import time
 import uuid
 
+import httpx
 from qdrant_client import QdrantClient
 from qdrant_client import models as qm
 
@@ -41,13 +42,21 @@ _NS = uuid.UUID("6f9619ff-8b86-d011-b42d-00c04fc964ff")  # fixed namespace for i
 _UPSERT_MAX_ATTEMPTS = 8
 _UPSERT_BACKOFF_CAP = 60.0
 
+# Qdrant closes a connection idle for 5 s, and httpx drops one after 5 s too, so a call
+# made almost exactly 5 s after the previous one could go out on a connection Qdrant was
+# just closing: "Server disconnected without sending a response", an HTTP 500 for that
+# search. Expiring ours well before Qdrant's leaves no such moment; a reconnect is
+# sub-millisecond on the container network. The other two values are httpx's defaults.
+_LIMITS = httpx.Limits(max_connections=100, max_keepalive_connections=20,
+                       keepalive_expiry=2.0)
+
 
 def point_id(subject: str, chunk_id: str) -> str:
     return str(uuid.uuid5(_NS, f"{subject}/{chunk_id}"))
 
 
 def connect(cfg: Config) -> QdrantClient:
-    return QdrantClient(host=cfg.qdrant.host, port=cfg.qdrant.port)
+    return QdrantClient(host=cfg.qdrant.host, port=cfg.qdrant.port, limits=_LIMITS)
 
 
 def ensure_collection(client: QdrantClient, cfg: Config, collection: str) -> None:
